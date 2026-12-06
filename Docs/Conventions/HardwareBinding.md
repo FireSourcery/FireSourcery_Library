@@ -18,6 +18,7 @@ shape the rules produce for a sequenced scan is [HwSequencedScan.md](../Patterns
 | 8 | One name and one table per fact | alias defines, repeated tables, rename-only accessors | [WrapperSurface.md](../Patterns/WrapperSurface.md) |
 | 9 | Place code by what it names | `extern` instances, and setup reaching into the application | |
 | 10 | Compose in one place, select in one place | config structs, long init signatures, wide mode tests | [InterfaceSegregation.md](../Principles/InterfaceSegregation.md), [GuardedCall.md](../Patterns/GuardedCall.md) |
+| 11 | Put each variant's facts in a file of its own, as plain values; one include selects the file | a macro that picks a variant's value with `? :` | [ConditionalCompilation.md](ConditionalCompilation.md) |
 
 ---
 
@@ -117,3 +118,17 @@ own translation unit.
   `#if` chooses which record is first, and guards the one call that only one mode makes.
 - Instead of: config structs of 8 fields, inits with 7 parameters, and a mode `#if` around whole
   ISRs and hooks, one of them an empty stub.
+
+## 11. Put each variant's facts in a file of its own
+
+No macro definition evaluates a condition. A variant's facts are plain values, grouped as units in
+that variant's own file, and one include point selects the file. Each variant's file then shows its
+facts directly, and the selection stays in one place instead of spreading through the common header
+as logic.
+- A board family splits in two layers: one header for what the MCU defines and what every board on
+  it shares, and one file per PCB for everything that PCB's schematic defines: its nets, analog
+  front end, the peripheral instances its pins route to, and its channel maps. A role that matches
+  another PCB today is still written in each file: nets common by coincidence carry no guarantee
+  across revisions, so restating a fact per variant is accepted.
+- Instead of: a pin macro that takes a host value and picks the pin with `? :`.
+- From: the owner's ruling, 2026-11-29; the two-layer split applied to the S32K1 boards 2026-11-30.

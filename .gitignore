@@ -63,7 +63,8 @@ Build/
 !.vscode/cspell.json
 !.vscode/project-words.txt
 
-.claude/
+.claude/*
+!.claude/settings.local.example.json
 Docs/.notes/
 **/.obsidian/
 

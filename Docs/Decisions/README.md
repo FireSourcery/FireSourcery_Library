@@ -8,7 +8,8 @@ What we chose, and why. One record per decision. A record is not rewritten once 
 The format follows Nygard's architecture decision records ("Documenting Architecture Decisions", 2011).
 
 Settled outcomes live here: accepted, rejected or superseded. An open question waits as a brief in
-[../Proposals/](../Proposals/README.md), and its outcome lands here.
+the checkout's local `.claude/Proposals/` ([PlannedItemBrief](../Patterns/PlannedItemBrief.md)), and its outcome lands
+here.
 
 ---
 

@@ -131,7 +131,7 @@ of ids, not a data object ([0012](../Decisions/0012_VarEnumNaming.md)).
 
 - **A state within a state:** Stage, as the note proposed, or Substate, as the code has it
   (`StateMachine_Branch_EnterSubstate`, `MotorController_LockSubStateId_T`). The ids are in
-  [SubStateIds.md](../Proposals/SubStateIds.md).
+  the SubStateIds brief (`.claude/Proposals/SubStateIds.md`, local).
 
 ### Not taken
 

@@ -39,7 +39,7 @@
 ### Self-Improvement Loop
 - After ANY correction from the user: save it as a feedback memory, one fact with its why, written to prevent the same mistake
 - Memory is current state: trim it, and expire what no longer holds
-- A settled rule moves to its `Docs/` entry and leaves memory; one applied every session also gets a bullet here. Map: § Where knowledge goes in `README.md` of the Claude home, the folder that holds `.claude/memory/` (`autoMemoryDirectory`)
+- A settled rule moves to its `Docs/` entry and leaves memory; one applied every session also gets a bullet here. Map: § Where knowledge goes in the `embedded-c` plugin's `README.md` (`firesourcery` marketplace)
 - Research patterns before starting to code.
 
 ## Task Management
