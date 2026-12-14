@@ -8,7 +8,6 @@
 - **Declarative functions**. Favor less local variables, particularly in cases that do not impact optimization. Function body should look like the equation in its docstring, not reconstruct it.
 - **Simplicity First**: Make every change as simple as possible. Impact minimal code. Favor regularity. Simplicity is measured on the resulting design (fewer concepts and adapters), not on the diff. Minimal Impact keeps unrelated code untouched; it does not veto the general form.
 - **No Laziness**: Find root causes. No temporary fixes. Senior developer standards.
-- **Minimal Impact**: Changes should only touch what's necessary. Avoid introducing bugs.
 
 ### Demand Elegance
 - For non-trivial changes: pause and ask "is there a more elegant way?"
@@ -30,7 +29,7 @@
 - **Rows and columns expose symmetry.** Where clauses share a form (the cases of one parameter, a value and its complement, one quantity per phase), set them as rows, one case per row, the shared parts aligned in columns. Apply it unsparingly: two parallel clauses are enough. C comments align with spaces; markdown uses a table. [Docs/Conventions/Comments.md](Docs/Conventions/Comments.md#layout)
 - Extensive descriptions go in a separate markdown file, such as architecture notes.
 - Architecture notes and findings live in `Docs/`: Principles, Conventions, Patterns, Decisions, Findings, References. Index: [Docs/README.md](Docs/README.md).
-- A module's notes live beside its source, not in `Docs/`: `<Topic>.md` is the sheet, `<Topic>.exp.md` its detail and record. [Docs/Modules/README.md](Docs/Modules/README.md)
+- A module's notes live beside its source, not in `Docs/`: `<Topic>.md` is the sheet, `<Topic>.exp.md` its detail and record. [Docs/README.md](Docs/README.md)
 - A doc leads with a reference sheet of what is the case: facts, rules, options and their defaults, limits, and what is not measured. Derivations, each experiment, and verification logs go in files of their own.
 - **Keep dated material apart from reference material.** History (logs, results, decisions, finished plans) is kept apart from documents that describe how things are now.
 - Simulations go in `Motor/Docs/Simulation/<topic>/` with their plots; conventions in its [README.md](Motor/Docs/Simulation/README.md).
@@ -39,23 +38,21 @@
 ### Self-Improvement Loop
 - After ANY correction from the user: save it as a feedback memory, one fact with its why, written to prevent the same mistake
 - Memory is current state: trim it, and expire what no longer holds
-- A settled rule moves to its `Docs/` entry and leaves memory; one applied every session also gets a bullet here. Map: § Where knowledge goes in the `embedded-c` plugin's `README.md` (`firesourcery` marketplace)
+- A settled rule moves to its `Docs/` entry and leaves memory; one applied every session also gets a bullet here. Where each kind goes: the knowledge map `CLAUDE.local.md` names
 - Research patterns before starting to code.
 
 ## Task Management
-1. **Plan First**: Write plan to `.claude/tasks/todo.md` with checkable items
+1. **Plan First**: Write plan to `tasks/todo.md` in the project's `.claude` (`CLAUDE.local.md` says where) with checkable items
 2. **Verify Plan**: Check in before starting implementation
 3. **Track Progress**: Mark items complete as you go
 4. **Explain Changes**: High-level summary at each step
-5. **Document Results**: Add review section to `.claude/tasks/todo.md`
-6. **Capture Corrections**: a feedback memory after each correction
+5. **Document Results**: Add review section to that `todo.md`
 
 ## Build & Toolchain
 - **Compiler:** ARM GCC (`arm-none-eabi-gcc` 15.2.1)
 - **Target Architecture:** ARM Cortex-M4/M0+
 - **Build:** none in this repo, sources only (`Build/` is empty, `library.json` is parked). It compiles inside the board project that consumes it; verify a change in that build.
 - **C Standard:** C23
-- **No dynamic allocation** — all memory is statically allocated
 
 ## Key Conventions
 
@@ -70,7 +67,7 @@
 - **Untypedef'd structs are the pure layer's multiple returns**, e.g. `struct foc_dq`, `struct foc_alphabeta`, `struct sta_axis`. A pure function returns one by value, and the caller unpacks it into its own fields at the call.
     The stateful layer never stores one as a field, and never takes or returns one in its functions, private helpers included.
 - Utility functions pass context that is the closest layer the logic requires. No tramp parameters. Don't pass bool: [Docs/Principles/BooleanBlindness.md](Docs/Principles/BooleanBlindness.md)
-- **Expression style**: Prefer concise, declarative expressions over procedural manipulation. Use library primitives (`math_clamp`, `fract16_div`, `fract16_mul`, `math_min/max`) composed into single expressions that mirror the domain formula. Avoid early-return ladders and temporaries that break a formula into steps. Function body should look like the equation in its docstring, not reconstruct it.
+- **Expression style**: Prefer concise, declarative expressions over procedural manipulation. Use library primitives (`math_clamp`, `fract16_div`, `fract16_mul`, `math_min/max`) composed into single expressions that mirror the domain formula. Avoid early-return ladders and temporaries that break a formula into steps.
 - For functions called with known constant values at compile time, input parameter correctness is a part of the API contract. favor `assert` instead of runtime error checking logic
 - **Adding logic to a working function is a decision.** Removing logic needs no case. A repair goes in place; a constraint every caller meets is the `assert` above; any other check for correctness wraps the function in another one, so the original keeps its direct expression (`_Motor_Electrical_RateOfSi` wraps `angle16_of_arc`). A different behavior gets its own name. [Docs/Conventions/AddingLogic.md](Docs/Conventions/AddingLogic.md)
 - No token pasting technique for preprocessor macros. VA_ARGS for generic handling ergonomics is okay.
@@ -103,11 +100,10 @@
 - Types earn themselves by holding state or enforcing invariants, not by re-exporting another type's API.
 - For value-embedded members (`Outer_T { Inner_T Base; }`), forwarders are acceptable to keep inner layout private. Never return a mutable pointer to a value-embedded member.
 - **Interface tables point straight at regular-signature functions.** Give the function the table's shape (context first) and cast once at the row (`(OD_GetInfoFn_T)PDO_OdGetInfo`); no static adapter wrappers. A check that needs data the call chain doesn't own goes where that data is used, not threaded through every intermediate signature.
-- Architecture notes behind these rules: `Docs/` Principles, Conventions, Patterns, Decisions.
 
 ## API Scoping
 - **Parameters declare dependencies.** A function takes the narrowest struct that contains every field it reads or writes. `f(Input_T *)` states "reads only config."
-- **Multiple access levels per module is expected. Consistency is within a scope, not across scopes.
+- **Multiple access levels per module is expected.** Consistency is within a scope, not across scopes.
 - **Name by scope when disambiguation helps.** `Motor_Config_DegOfRpm` — the middle identifier says which struct-level. Reserve leading underscore for module-internal helpers, not narrower-scope public API.
 - **Promote to a wider scope only on demand.** Add `Motor_DegOfRpm(const Motor_State_T *)` as a thin forwarder only when a real caller has the wider handle often enough that the extra typing matters.
 - **Primary structs are exempt for clean ergonomics** e.g. `*_State_T`, `*_Config_T`

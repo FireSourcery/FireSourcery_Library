@@ -1,15 +1,13 @@
 # Patterns
 
 How this codebase solves a recurring problem, and when to apply the solution. Each entry is marked
-with a level: the three from *Pattern-Oriented Software Architecture* (Buschmann et al., 1996),
-plus `Process`, this project's own addition:
+with a level, one of the three from *Pattern-Oriented Software Architecture* (Buschmann et al., 1996):
 
 | Level | Scope | Example |
 |---|---|---|
 | Architectural | The structure of the whole system | Pure math layer, const descriptors |
 | Design | A component and how it works with others | Equation in a struct, Config / State / Ref |
 | Idiom | A shape the C language itself forces | Snapshot before an edge poll, cast at the function pointer |
-| Process | How the work itself is carried, not a shape in code | The planned-item brief |
 
 Record a pattern once it is decided and has at least one instance in code.
 
@@ -24,7 +22,7 @@ One file per pattern, named for what it is (`EquationStruct.md`).
 
 The force and the answer in one sentence; the index's Use when column quotes it.
 
-**Level** — architectural, design, idiom or process.
+**Level** — architectural, design or idiom.
 **Force** — what varies, what must stay still.
 **Shape** — the minimal C form.
 **In code** — `Name` of each real instance, with its path.
@@ -54,7 +52,6 @@ diagram where the structure is not obvious from the shape.
 | [HwSequencedScan.md](HwSequencedScan.md) | Design | A Hw trigger converts one of several channel sets and a transfer copies them: sets as records, the selection in the library, one completion ISR |
 | [WriterOwns.md](WriterOwns.md) | Design | A value crossing threads is held by the module whose thread writes it, with the only mutable path; a module on another thread holds a `const` pointer, `volatile` where the write is asynchronous to its reads |
 | [ParameterizedFunction.md](ParameterizedFunction.md) | Idiom | A parameter earns its place in two ways: on the API it trims the surface, one function over the values of one body; behind the API it lets internals reuse one implementation, its optional slots never reaching a caller. A parameter that picks which logic runs is a flag, and its variants stay separate functions |
-| [PlannedItemBrief.md](PlannedItemBrief.md) | Process | A block is deferred: one self-contained brief per block — context, a drawn design, a code sketch, and the owner's boxes — that seeds the implementation |
 
 ---
 

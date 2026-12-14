@@ -6,13 +6,17 @@
     "deny": [
       "Read(/Exclude/**)",
       "Read(/External/**)",
-      "Read(/Release/**)"
+      "Read(/Release/**)",
+      "Edit(//<coder folder>/Motor/**)",
+      "Edit(//<coder folder>/Coding/**)"
     ],
-    "additionalDirectories": []
+    "additionalDirectories": [
+      "<the project's .claude folder>",
+      "<coder folder>"
+    ]
   },
   "enabledPlugins": {
-    "embedded-c@firesourcery": true,
     "workflow@firesourcery": true
   },
-  "autoMemoryDirectory": "<absolute path to this checkout>/.claude/memory"
+  "autoMemoryDirectory": "<the project's .claude folder>/memory"
 }

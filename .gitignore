@@ -65,6 +65,7 @@ Build/
 
 .claude/*
 !.claude/settings.local.example.json
+CLAUDE.local.md
 Docs/.notes/
 **/.obsidian/
 
