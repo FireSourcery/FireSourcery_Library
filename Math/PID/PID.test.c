@@ -6,8 +6,8 @@
             Math/PID/PID.test.c Math/PID/PID.c Math/Fixed/fixed.c External/Unity/unity.c -o Build/Test/PID.test.exe
         Build/Test/PID.test.exe
 
-    The clamp under test is the sliding form, Docs/Decisions/0004_PiSlidingAntiWindup.md.
-    The cascade tests are the speed loop's hold at the Iq loop's bound, PID_CaptureOutputHold (the 0004 amendment, form A1i).
+    The clamp under test is the sliding form, Decision 0004.
+    The cascade tests are the speed loop's hold at the Iq loop's bound, PID_CaptureOutputHold, Decision 0014.
 */
 #include "Math/PID/PID.h"
 #include "Math/math_general.h"

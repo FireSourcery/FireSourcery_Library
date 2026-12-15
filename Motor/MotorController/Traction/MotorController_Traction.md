@@ -14,7 +14,7 @@ over the motor table and keep the decisions that read every motor: the brake hol
 `(Motor_T *, const Traction_T *)` and reads its value from `Traction_Input_T`, so each leaf call is one `ForEachMotor`.
 The protected `_Traction_Apply*(Motor_T *, mode, value)` take the one config field and the value, for a value that is
 not the input's: the release in `ZERO` writes throttle 0 through `_Traction_ApplyThrottleValue`. Why this form, and not a common
-`Motor_Input_T`: [0013_TractionMotorAdapter.md](../../../Docs/Decisions/0013_TractionMotorAdapter.md).
+`Motor_Input_T`: Decision 0013.
 
 ## Tree
 

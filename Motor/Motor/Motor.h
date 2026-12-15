@@ -614,7 +614,7 @@ static inline bool Motor_IsSpeedVLimited(Motor_T * p_motor) { return (math_abs(M
     alternatively StateMachine guards Ramp_SetTarget(&p_motor->SpeedRamp, speedReq)
 */
 /*
-    Speed loop hold at the Iq loop's voltage bound, Docs/Decisions/0004 amendment: on the side the Iq PI is pinned, the request stops at the Iq it delivers.
+    Speed loop hold at the Iq loop's voltage bound, Decision 0014: on the side the Iq PI is pinned, the request stops at the Iq it delivers.
     Call ahead of [Motor_ProcSpeedControlOf], after the persistent band is resolved: the capture lapses on the next resolve.
     Only where the speed PI feeds the current loop. Run in a voltage mode does not run PidIq, so its Output is stale.
 */

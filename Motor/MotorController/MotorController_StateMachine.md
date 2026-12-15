@@ -19,7 +19,7 @@ reference and the layer map; [StateMachineOverview.exp.md](../StateMachineOvervi
 - A VBus fault set from the timer thread can be overwritten by a main-thread transition it interrupted. The 1 s
   poll re-sends any set `FaultFlags`, which re-enters `FAULT`. The flag word's bit stores are unguarded
   read-modify-writes, and a controller entry that fans inputs out to the motors runs its tail with IRQs reopened:
-  [0010](../../Docs/Decisions/0010_SharedWordWrites.md), [0011](../../Docs/Decisions/0011_StateMachineLockNesting.md),
+  Decisions 0010 and 0011,
   both open.
 
 ## Root states
@@ -223,7 +223,7 @@ monitors. `RxLost` is the exception: it follows the socket.
 ## Write admission
 
 `CheckInputPolicy` in `MotorController_Var.c`. The motor machine gates outputs; the controller gates writes by
-state ([0001](../../Docs/Decisions/0001_ParameterWriteAdmission.md)).
+state (Decision 0001).
 
 | Var group | Admitted in |
 |---|---|

@@ -22,7 +22,7 @@ contract from the type, and each kind takes the storage and passing form that su
 | Derived (Ref) | A runtime optimization: coefficients precomputed from config for the step | Init and Reinit only | RAM; pointer to `const`, or by value when built | `Angle_SpeedPuRef_T`, `Linear_T` | [ConfigStateRef.md](../Conventions/ConfigStateRef.md) Option 2, [EquationStruct.md](../Patterns/EquationStruct.md) § Coefficients |
 | Runtime model | State with invariants, stepped by its module; the default kind | its module's functions | RAM, pointer | `Motor_Context_T`, `Angle_T` | [EquationStruct.md](../Patterns/EquationStruct.md), [DescriptorPattern.md](../Patterns/DescriptorPattern.md) |
 | Value | Almost a primitive: a pure function's multiple returns | a pure function, returning | registers, or unpacked into the caller's fields; by value | `struct foc_abc` | [Naming.md](../Conventions/Naming.md) § Types |
-| Data model | Transparent data handed from a producer to a consumer | the producer | RAM, or by value | `Phase_Data_T` | [0003_PhaseOutputOwnership.md](../Decisions/0003_PhaseOutputOwnership.md) |
+| Data model | Transparent data handed from a producer to a consumer | the producer | RAM, or by value | `Phase_Data_T` | Decision 0003 |
 | Packet | A wire format: each field's offset and size is the contract, and the shape encodes metadata (`sizeof` is a length) | the wire, or a builder | a buffer, pointer; `MOT_PACKET_PACKED` | `MotPacket_Header_T`, `MotPacket_Var16WriteReq_T` | none yet |
 
 - **The last three are data transfer: the data is the interface.** No invariants, every field

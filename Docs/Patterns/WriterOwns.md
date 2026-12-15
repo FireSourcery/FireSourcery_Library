@@ -38,7 +38,7 @@ static inline void Motor_ADC_CaptureIabc(Motor_Context_T * p_motor, adc_result_t
   `ADC_State_T` keeps `ChannelMarkers` and `CompleteFlags` apart because the clear authority differs
   (`Peripheral/ADC/ADC.h`).
 - The pattern places the storage once a writer is chosen. Choosing one writer where two exist today
-  is [0010](../Decisions/0010_SharedWordWrites.md) option 2; the crossings, field by field, are in
+  is Decision 0010's option 2; the crossings, field by field, are in
   [Motor/ThreadOwnership.md](../../Motor/ThreadOwnership.md).
 
 **In code**
@@ -68,7 +68,7 @@ static inline void Motor_ADC_CaptureIabc(Motor_Context_T * p_motor, adc_result_t
 | The reader holds the storage, the writer a pointer into it | The writer's thread writes into another module's struct, and the reader's type no longer says who writes it |
 | Mutable pointers on both sides | Any write from either side compiles; the direction lives in comments only |
 | A copy per reader by default | A copy is a capture with a writer of its own; it pays only where the reader needs its own terms or a held value |
-| A lock around shared storage | The thread model decides locks once: [0010](../Decisions/0010_SharedWordWrites.md), [0011](../Decisions/0011_StateMachineLockNesting.md) |
+| A lock around shared storage | The thread model decides locks once: Decisions 0010 and 0011 |
 
 **Source** — The single-writer principle (Martin Thompson, "Single Writer Principle", *Mechanical
 Sympathy*, 2011): one writer per datum, any number of readers. Shared references are read-only, one

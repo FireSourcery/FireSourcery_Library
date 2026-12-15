@@ -28,7 +28,7 @@ side on (V0), `PWM` drives the bridge. T0 is 50 % duty on every phase (`Phase_Ac
   ISR in between would run the old `LOOP` once more, and a `RUN` duty write would overwrite a `FAULT` entry's V0.
   The lock is a raw disable / enable pair: a handler of another machine that sends this machine an input (the
   controller's entries, one input per motor) nests two pairs, and the inner release reopens IRQs for the rest of
-  the outer handler. Open: [0011](../../Docs/Decisions/0011_StateMachineLockNesting.md).
+  the outer handler. Open: Decision 0011.
 - Actions reach the active leaf only. `ON_PHASE` is mapped only with `MOTOR_I_FEEDBACK_ON_PHASE`.
 
 ## States
@@ -223,7 +223,7 @@ under `MOTOR_I_FEEDBACK_ON_PHASE` only, which no preset defines; see [Threads](#
 - Queries: `Motor_GetStateId` (the root), `Motor_GetPathId` (the full path; sub-states carry no ids yet and report
   their root), `Motor_IsState`, `Motor_IsFault`, `Motor_Calibration_IsComplete`.
 - `Motor_IsConfig` (`DEACTIVATED`, `CALIBRATION`, `FAULT`) is still defined but gates nothing. Write admission is the
-  controller's ([0001](../../Docs/Decisions/0001_ParameterWriteAdmission.md)).
+  controller's (Decision 0001).
 
 ## Direction
 

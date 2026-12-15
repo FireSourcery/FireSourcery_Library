@@ -37,7 +37,7 @@ Largest radius for a window w, as a fraction of T:
 
 ## Options
 
-Defined in the board's `Precompile.h`. The placement is selected in `Phase_WriteSvpwm` (`Phase_Svpwm.h`), the PWM write that `Motor_FOC_WriteDuty` calls, so it applies whatever the capture path. `Phase_SvpwmVOut`, the same selection returning a `Phase_Data_T` for a buffered output image, has no caller yet ([0003](../../../Docs/Decisions/0003_PhaseOutputOwnership.md)).
+Defined in the board's `Precompile.h`. The placement is selected in `Phase_WriteSvpwm` (`Phase_Svpwm.h`), the PWM write that `Motor_FOC_WriteDuty` calls, so it applies whatever the capture path. `Phase_SvpwmVOut`, the same selection returning a `Phase_Data_T` for a buffered output image, has no caller yet (Decision 0003).
 
 | Option | Default | What it does |
 |---|---|---|

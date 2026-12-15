@@ -113,7 +113,7 @@ Config and Ref are detailed in [ConfigStateRef.md](ConfigStateRef.md). A `switch
 | `Module_Packet_T` | a wire format | the wire, or a builder | a parser | none by suffix: the Mot protocol's packets take its module prefix, `MotPacket_Header_T` |
 
 In `Module_Var_<Group>_T`, such as `MotorController_Var_Output_T`, the word is a var group, an enum
-of ids, not a data object ([0012](../Decisions/0012_VarEnumNaming.md)).
+of ids, not a data object (Decision 0012).
 
 ### Not decided
 

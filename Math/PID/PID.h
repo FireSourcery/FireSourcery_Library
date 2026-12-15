@@ -77,7 +77,6 @@ static inline int16_t PID_GetOutput(const PID_T * p_pid) { return p_pid->Output;
 static inline int16_t PID_GetIntegral(const PID_T * p_pid) { return (p_pid->IntegralAccum >> 15); }
 
 static inline bool PID_IsSaturated(const PID_T * p_pid) { return (p_pid->Output == p_pid->OutputMin) || (p_pid->Output == p_pid->OutputMax); }
-// static inline bool PID_IsSaturated(const PID_T * p_pid) { return math_clamp(p_pid->Output, p_pid->OutputMin, p_pid->OutputMax) != p_pid->Output; }
 /* The side of the band the output is held at: +1 at OutputMax, -1 at OutputMin, 0 inside. A 0-width band reads +1 */
 static inline sign_t PID_SaturationSign(const PID_T * p_pid) { return (sign_t)((p_pid->Output == p_pid->OutputMax) ? 1 : ((p_pid->Output == p_pid->OutputMin) ? -1 : 0)); }
 

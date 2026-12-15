@@ -28,7 +28,7 @@
   - Older docs still use `[Name]` in markdown; convert them only when asked.
 - **Rows and columns expose symmetry.** Where clauses share a form (the cases of one parameter, a value and its complement, one quantity per phase), set them as rows, one case per row, the shared parts aligned in columns. Apply it unsparingly: two parallel clauses are enough. C comments align with spaces; markdown uses a table. [Docs/Conventions/Comments.md](Docs/Conventions/Comments.md#layout)
 - Extensive descriptions go in a separate markdown file, such as architecture notes.
-- Architecture notes and findings live in `Docs/`: Principles, Conventions, Patterns, Decisions, Findings, References. Index: [Docs/README.md](Docs/README.md).
+- Architecture notes live in `Docs/`: Principles, Conventions, Patterns, References. Index: [Docs/README.md](Docs/README.md). Decisions and Findings are kept outside the repo until design docs replace them: cite one by name (Decision 0014), never by path.
 - A module's notes live beside its source, not in `Docs/`: `<Topic>.md` is the sheet, `<Topic>.exp.md` its detail and record. [Docs/README.md](Docs/README.md)
 - A doc leads with a reference sheet of what is the case: facts, rules, options and their defaults, limits, and what is not measured. Derivations, each experiment, and verification logs go in files of their own.
 - **Keep dated material apart from reference material.** History (logs, results, decisions, finished plans) is kept apart from documents that describe how things are now.
@@ -69,7 +69,7 @@
 ### Important Rules
 - **No heap allocation** (`malloc`/`free` are never used)
 - **No floating point** in runtime code paths — all math is integer/fixed-point
-- **ISR-safe**: Shared data between ISR and thread contexts uses volatile and critical sections. A torn read or two-sided write found in review is not closed with a new lock; it is an open decision: [0010](Docs/Decisions/0010_SharedWordWrites.md), [0011](Docs/Decisions/0011_StateMachineLockNesting.md)
+- **ISR-safe**: Shared data between ISR and thread contexts uses volatile and critical sections. A torn read or two-sided write found in review is not closed with a new lock; it is an open decision: Decisions 0010 and 0011
 - **Const-correctness**: Config/calibration data is `const` qualified and stored in non-volatile memory regions
 - **Reentrant-safe**: Module functions operate on explicit instance pointers, no hidden global state
 
