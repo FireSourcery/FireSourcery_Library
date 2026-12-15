@@ -62,6 +62,8 @@ Build/
 !.vscode/settings.json
 !.vscode/cspell.json
 !.vscode/project-words.txt
+!.vscode/extensions.json
+!.vscode/comment-reference/
 
 .claude/*
 !.claude/settings.local.example.json

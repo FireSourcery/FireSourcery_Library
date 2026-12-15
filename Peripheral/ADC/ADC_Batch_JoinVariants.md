@@ -1,7 +1,7 @@
 # Batch Join Variants — open decision
 
 Working note, 2026-09-24. Measured, not argued: every result below came from running
-`.Test/ADC_Batch_Test.c`. Background and the layering rationale are in `Notes.md` (then `ADC_Reference.md`).
+`ADC_Batch.test.c`. Background and the layering rationale are in `Notes.md` (then `ADC_Reference.md`).
 
 **Names, 2026-11-14.** The code was reworked after this note: `ADC_TriggerState_T` is `ADC_BatchTrigger_T`,
 `ADC_Trigger_OnComplete_ISR` is `ADC_BatchTrigger_OnComplete_ISR`, `ADC_Batch_Select` is
@@ -156,12 +156,12 @@ because `_ADC_Batch_ActivateEach` already left `next == active`.
 
 ## Reproducing
 
-`.Test/ADC_Batch_Test.c` models the split — IA IB on ADC0, IC VSOURCE on ADC1, one trigger, an
+`ADC_Batch.test.c` models the split — IA IB on ADC0, IC VSOURCE on ADC1, one trigger, an
 alternating V batch, and a one-part batch. Host build:
 
 ```
-gcc -std=c23 -Wall -Wextra -I<library> -I<library>/.Test \
-    -DHAL_PERIPHERAL_PATH_DIRECTORY=HAL <library>/.Test/ADC_Batch_Test.c -o adc_batch_test
+gcc -std=c23 -Wall -Wextra -I<library> \
+    -DHAL_PERIPHERAL_PATH_PLATFORM=.Test <library>/Peripheral/ADC/ADC_Batch.test.c -o adc_batch_test
 ```
 
 The runs above were done by cross-compiling for Cortex-M4 and executing under a Unicorn ARM

@@ -41,13 +41,6 @@
 - A settled rule moves to its `Docs/` entry and leaves memory; one applied every session also gets a bullet here. Where each kind goes: the knowledge map `CLAUDE.local.md` names
 - Research patterns before starting to code.
 
-## Task Management
-1. **Plan First**: Write plan to `tasks/todo.md` in the project's `.claude` (`CLAUDE.local.md` says where) with checkable items
-2. **Verify Plan**: Check in before starting implementation
-3. **Track Progress**: Mark items complete as you go
-4. **Explain Changes**: High-level summary at each step
-5. **Document Results**: Add review section to that `todo.md`
-
 ## Build & Toolchain
 - **Compiler:** ARM GCC (`arm-none-eabi-gcc` 15.2.1)
 - **Target Architecture:** ARM Cortex-M4/M0+

@@ -67,6 +67,7 @@ The V side's output bands are recomputed inside the PI call every cycle, so a ch
 | `VBus_ILimitInterval` | `VBus_IDischargeLimit_Pu`, `VBus_IChargeLimit_Pu` | inside the supply resolve | with it |
 | TorqueRamp clamp | `Ramp_ProcNextOf` | PWM, the LOOP | every cycle |
 | PidSpeed output limits | `_Motor_ApplyILimits` | with `Motor_ResolveILimits` | tick, entry |
+| PidSpeed hold at the Iq loop's bound | `Motor_CaptureSpeedHold` → `PID_CaptureOutputHold`: on the side `PidIq` is pinned, the band stops at `Foc.Iq` | `Run_OnSpeed` in current modes, `SpeedZero_CaptureSpeed`; after the resolve, which lifts it | tick |
 | SpeedLimit pair, SpeedRamp limits | `MotorController_ProcSpeedLimits`; `Motor_ResolveSpeedLimits` | main 1 s; PWM speed tick and `Run_Entry` | 1 s; 1 ms |
 | voltage-mode TorqueRamp limits | `Motor_ResolveVLimits` (the VLimit half-plane in V) | `Run_Entry`, `Run_OnSpeed` through `Motor_ResolveFeedbackLimits`, voltage modes only | tick, entry |
 

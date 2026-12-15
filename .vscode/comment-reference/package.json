@@ -1,0 +1,18 @@
+{
+    "name": "comment-reference",
+    "displayName": "Comment References",
+    "description": "Highlights [Identifier] references inside C/C++ comments.",
+    "publisher": "firesourcery",
+    "version": "0.0.1",
+    "engines": { "vscode": "^1.60.0" },
+    "categories": ["Programming Languages"],
+    "contributes": {
+        "grammars": [
+            {
+                "scopeName": "comment.reference.injection",
+                "path": "./syntaxes/comment-reference.injection.json",
+                "injectTo": ["source.c", "source.cpp"]
+            }
+        ]
+    }
+}

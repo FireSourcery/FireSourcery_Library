@@ -1,0 +1,21 @@
+{
+    // The library's extension list, for opening it alone; a product workspace that includes the library adds its own.
+    // No IntelliSense engine is named: a multi-root workspace shows every folder's recommendations together, so one named
+    // here would be recommended beside the product's choice. Opened alone, settings.json and c_cpp_properties.json are
+    // written for the C/C++ extension, ms-vscode.cpptools.
+    // The comment-reference grammar is local, not on the Marketplace, so it cannot be listed: comment-reference/README.md
+    "recommendations": [
+        // Docs. Spelling reads cspell.json; Mermaid blocks render in the built-in Markdown preview; references are PDFs
+        "streetsidesoftware.code-spell-checker",
+        "bierner.markdown-mermaid",
+        "tomoki1207.pdf",
+
+        // History
+        "mhutchie.git-graph",
+    ],
+    // Not offered here, because it competes with the setup above
+    "unwantedRecommendations": [
+        // A second C formatter: the C/C++ extension and clangd both format from .clang-format
+        "xaver.clang-format",
+    ],
+}

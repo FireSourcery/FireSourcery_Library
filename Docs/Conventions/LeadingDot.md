@@ -41,8 +41,8 @@ it unless it is named.
 
 ## Not decided
 
-- **Tests.** `.Test/` carries the dot, so it is outside for now. How tests become part of the
-  library is open: [finding G1](../Findings/2026-11-17_KnowledgeGraphOpenFindings.md#5-the-graph-itself).
+- **Tests.** A module's test now sits beside it as `<Module>.test.c` ([UnitTests.md](UnitTests.md)); only the HAL
+  host doubles keep a dot, in `Peripheral/HAL/Platform/.Test/`. Whether tools skip `*.test.c` is open there.
 
 ## Not taken
 

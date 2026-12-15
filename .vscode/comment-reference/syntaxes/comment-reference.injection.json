@@ -1,0 +1,15 @@
+{
+    "scopeName": "comment.reference.injection",
+    "injectionSelector": "L:comment",
+    "patterns": [
+        {
+            "match": "(\\[)([^\\]]+)(\\])",
+            "name": "meta.reference.comment",
+            "captures": {
+                "1": { "name": "punctuation.definition.reference.begin.comment" },
+                "2": { "name": "entity.name.reference.comment" },
+                "3": { "name": "punctuation.definition.reference.end.comment" }
+            }
+        }
+    ]
+}

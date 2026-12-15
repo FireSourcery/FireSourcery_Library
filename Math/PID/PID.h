@@ -78,6 +78,8 @@ static inline int16_t PID_GetIntegral(const PID_T * p_pid) { return (p_pid->Inte
 
 static inline bool PID_IsSaturated(const PID_T * p_pid) { return (p_pid->Output == p_pid->OutputMin) || (p_pid->Output == p_pid->OutputMax); }
 // static inline bool PID_IsSaturated(const PID_T * p_pid) { return math_clamp(p_pid->Output, p_pid->OutputMin, p_pid->OutputMax) != p_pid->Output; }
+/* The side of the band the output is held at: +1 at OutputMax, -1 at OutputMin, 0 inside. A 0-width band reads +1 */
+static inline sign_t PID_SaturationSign(const PID_T * p_pid) { return (sign_t)((p_pid->Output == p_pid->OutputMax) ? 1 : ((p_pid->Output == p_pid->OutputMin) ? -1 : 0)); }
 
 
 /******************************************************************************/
@@ -141,6 +143,7 @@ static inline int16_t _PID_GetKi_Fixed16_Runtime(const PID_T * p_pid) { return _
 extern void PID_InitFrom(PID_T * p_pid, const PID_Config_T * p_config);
 // extern void PID_Init(PID_T * p_pid);
 extern void PID_CaptureOutputLimits(PID_T * p_pid, int16_t min, int16_t max);
+extern void PID_CaptureOutputHold(PID_T * p_pid, sign_t side, int16_t realized);
 extern int16_t PID_ProcPI(PID_T * p_pid, int16_t feedback, int16_t setpoint);
 extern void PID_Reset(PID_T * p_pid);
 extern void _PID_SetOutputState(PID_T * p_pid, int16_t output);

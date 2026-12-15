@@ -8,6 +8,7 @@ design lands here, not only in a scratchpad, with its plot saved beside it.
 | `Svpwm/` | SVPWM ceiling and blend sets, zero-sequence placement, low-side window and hold models, `MidClampBlend.md` |
 | `ISample/` | PWM sample sequences |
 | `Sensorless/` | The sensorless math as geometry: the voltage polygon, frames, SMO, LPF, detector and PLL, for `SensorlessMath.md`; the observer's values on the current-loop timeline, as built and with its fixes, for `Sensorless.md` |
+| `SpeedWindup/` | The speed PI winding up while the Iq PI holds the voltage circle: as built, the holds proposed against it, their flicker leak and inertia sensitivity |
 | `pwm_sample_timing.py` | PWM sample timing |
 | `atan2.py` | atan2 |
 
@@ -32,4 +33,4 @@ design lands here, not only in a scratchpad, with its plot saved beside it.
 - **Environment.** matplotlib is installed for the system Python 3.14
   (`C:\Program Files\Python314\python`), not in a repo `.venv`.
 - **Not here.** Build and verification byproducts (replays, objdiff) stay in the scratchpad.
-  Non-motor tests go in `.Test/`, which is git-ignored.
+  A module's unit test sits beside it: [UnitTests.md](../../../Docs/Conventions/UnitTests.md).

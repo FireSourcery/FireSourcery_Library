@@ -25,19 +25,12 @@
     @file   PID.c
     @author FireSourcery
     @brief
-
 */
 /******************************************************************************/
 #include "PID.h"
 #include <string.h>
 #include <assert.h>
 
-// static void ResetGains(PID_T * p_pid)
-// {
-//     PID_SetKp_Fixed32(p_pid, p_pid->Config.Kp_Fixed32);
-//     PID_SetKi_Fixed32(p_pid, p_pid->Config.Ki_Fixed32);
-//     PID_SetKd_Fixed32(p_pid, p_pid->Config.Kd_Fixed32);
-// }
 
 void PID_InitFrom(PID_T * p_pid, const PID_Config_T * p_config)
 {
@@ -52,9 +45,6 @@ void PID_InitFrom(PID_T * p_pid, const PID_Config_T * p_config)
 
 static inline int16_t GetIntegral(const PID_T * p_pid) { return (int16_t)(p_pid->IntegralAccum >> 15); }
 static inline void SetIntegral(PID_T * p_pid, int16_t integral) { p_pid->IntegralAccum = ((int32_t)integral << 15); }
-
-/* passing limits for internal state */
-// int16_t PID_ProcAntiWindupPI(PID_T * p_pid, int16_t limitLow, int16_t limitHigh, int16_t error)
 
 /*!
     Conventional parallel PID calculation
@@ -106,6 +96,22 @@ void PID_CaptureOutputLimits(PID_T * p_pid, int16_t min, int16_t max)
 }
 
 /*!
+    The realizable reference, for an outer PI over a saturated inner one: on [side], the band stops at the lower of
+    the present output and what the inner loop delivers [realized], so a request it cannot act on does not accumulate.
+    The sliding clamp moves the integral with the bound. Lapses when the caller sets the persistent band again.
+    @param[in] side +1 lowers OutputMax, -1 raises OutputMin, 0 leaves the band
+*/
+void PID_CaptureOutputHold(PID_T * p_pid, sign_t side, int16_t realized)
+{
+    switch (side)
+    {
+        case SIGN_POSITIVE: PID_CaptureOutputLimits(p_pid, p_pid->OutputMin, math_clamp(math_min(p_pid->Output, realized), p_pid->OutputMin, p_pid->OutputMax)); break;
+        case SIGN_NEGATIVE: PID_CaptureOutputLimits(p_pid, math_clamp(math_max(p_pid->Output, realized), p_pid->OutputMin, p_pid->OutputMax), p_pid->OutputMax); break;
+        default: break;
+    }
+}
+
+/*!
     @param[in] setpoint [-32768:32767]
     @param[in] feedback [-32768:32767]
 */
@@ -115,6 +121,8 @@ int16_t PID_ProcPI(PID_T * p_pid, int16_t feedback, int16_t setpoint)
     // p_pid->Output = PID_ProcAntiWindupPI(p_pid, p_pid->OutputMin, p_pid->OutputMax, (int32_t)setpoint - feedback);
     return p_pid->Output;
 }
+/* passing limits for internal state */
+// int16_t PID_ProcAntiWindupPI(PID_T * p_pid, int16_t limitLow, int16_t limitHigh, int16_t error)
 
 
 // int32_t PID_ProcPID(PID_T * p_pid, int32_t feedback, int32_t setpoint)

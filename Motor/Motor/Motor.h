@@ -613,6 +613,16 @@ static inline bool Motor_IsSpeedVLimited(Motor_T * p_motor) { return (math_abs(M
     Map an alternative input, while User/Drive still controls RampTarget
     alternatively StateMachine guards Ramp_SetTarget(&p_motor->SpeedRamp, speedReq)
 */
+/*
+    Speed loop hold at the Iq loop's voltage bound, Docs/Decisions/0004 amendment: on the side the Iq PI is pinned, the request stops at the Iq it delivers.
+    Call ahead of [Motor_ProcSpeedControlOf], after the persistent band is resolved: the capture lapses on the next resolve.
+    Only where the speed PI feeds the current loop. Run in a voltage mode does not run PidIq, so its Output is stale.
+*/
+static inline void Motor_CaptureSpeedHold(Motor_Context_T * p_motor)
+{
+    PID_CaptureOutputHold(&p_motor->PidSpeed, PID_SaturationSign(&p_motor->Foc.PidIq), FOC_Iq(&p_motor->Foc));
+}
+
 static inline fract16_t Motor_ProcSpeedControlOf(Motor_Context_T * p_motor, int16_t speedReq)
 {
     // PID_CaptureOutputLimits(&p_motor->PidSpeed, Ramp_GetLimitLower(&p_motor->SpeedRamp), Ramp_GetLimitUpper(&p_motor->SpeedRamp));

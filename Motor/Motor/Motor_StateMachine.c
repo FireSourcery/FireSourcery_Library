@@ -452,7 +452,11 @@ static void Run_OnSpeed(Motor_T * p_motor)
     Motor_FOC_ResolveISupplyLimitsOnSpeed(p_motor);
     Motor_ResolveFeedbackLimits(p_motor); /* Before the speed loop clamps against them */
     Motor_ResolveSpeedLimits(p_context);
-    if (p_context->FeedbackMode.Speed == 1U) { Motor_ProcSpeedControlOf(p_context, p_context->UserCmd); }
+    if (p_context->FeedbackMode.Speed == 1U)
+    {
+        if (Motor_FeedbackMode_IsVoltage(p_context->FeedbackMode) == false) { Motor_CaptureSpeedHold(p_context); }
+        Motor_ProcSpeedControlOf(p_context, p_context->UserCmd);
+    }
 }
 
 // static void Run_OnIPhase(Motor_T * p_motor)

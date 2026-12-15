@@ -1,5 +1,6 @@
 {
     // Shared library settings. IntelliSense: .vscode/c_cpp_properties.json (C/C++ extension) or a product's clangd setup. Spelling: .vscode/cspell.json.
+    // Extensions: .vscode/extensions.json; the comment-reference grammar, installed by hand: .vscode/comment-reference/README.md.
 
     "files.associations": {
         "*.h": "c",

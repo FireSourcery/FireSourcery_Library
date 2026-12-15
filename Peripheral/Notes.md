@@ -19,14 +19,14 @@ No function pointer virtualization. Directly include inline definitions.
 
 `Peripheral/<Module>/HAL_<Module>.h` declares the operation set as `static inline` prototypes, then includes the platform file through `HAL_PERIPHERAL_PATH(File)` (`Peripheral/HAL/HAL_Peripheral.h`). The platform is one of:
 
-- `HAL_PERIPHERAL_PATH_PLATFORM` -> `Peripheral/HAL/Platform/<Platform>/` (`KE0x`)
-- `HAL_PERIPHERAL_PATH_DIRECTORY` -> any directory on the include path (`HAL/Peripheral/S32`; host tests: `.Test/HAL`)
+- `HAL_PERIPHERAL_PATH_PLATFORM` -> `Peripheral/HAL/Platform/<Platform>/` (`KE0x`; host tests: `.Test`)
+- `HAL_PERIPHERAL_PATH_DIRECTORY` -> any directory on the include path (`HAL/Peripheral/S32`)
 
 ```mermaid
 flowchart LR
     W["Peripheral/ADC/ADC.h<br/>wrapper"] --> I["Peripheral/ADC/HAL_ADC.h<br/>prototype list + composites"]
     I -- "HAL_PERIPHERAL_PATH(HAL_ADC.h)" --> P["Platform/KE0x/HAL_ADC.h<br/>one register op each"]
-    I -. "-DHAL_PERIPHERAL_PATH_DIRECTORY=HAL" .-> T[".Test/HAL/HAL_ADC.h<br/>host double"]
+    I -. "-DHAL_PERIPHERAL_PATH_PLATFORM=.Test" .-> T["Platform/.Test/HAL_ADC.h<br/>host double"]
 ```
 
 The prototype list is the interface. A platform that omits a definition fails the TU that uses it (used but never defined); a signature mismatch is a redeclaration error. The check runs at compile time, where a vtable checks NULL at runtime or not at all.
@@ -67,11 +67,11 @@ Three mechanisms, the first two in use. Only the first gives a default that inli
 
 ## Testing
 
-Testing needs stubs. The stub is the same mechanism: a directory with the same file names, selected by `-DHAL_PERIPHERAL_PATH_DIRECTORY=HAL -I<library>/.Test`. `.Test/HAL/HAL_Types.h` defines `HAL_ADC_T` as a RAM struct (`R[]`, `SC1[]`, `IsActive`, `IsComplete`, range counters) and `.Test/HAL/HAL_ADC.h` completes conversions on activation, so the wrapper runs its real code against a behavioral double.
+Testing needs stubs. The stub is the same mechanism: a directory with the same file names, selected by `-DHAL_PERIPHERAL_PATH_PLATFORM=.Test`. `Peripheral/HAL/Platform/.Test/HAL_Types.h` defines `HAL_ADC_T` as a RAM struct (`R[]`, `SC1[]`, `IsActive`, `IsComplete`, range counters) and `Peripheral/HAL/Platform/.Test/HAL_ADC.h` completes conversions on activation, so the wrapper runs its real code against a behavioral double.
 
 Two levels, both without hardware:
 
-1. Behavioral double (`.Test/HAL`): tests the wrapper module (`[ADC_Sequence_T]`, `[ADC_Batch_T]`).
+1. Behavioral double (`Peripheral/HAL/Platform/.Test`): tests the wrapper module (`[ADC_Sequence_T]`, `[ADC_Batch_T]`).
 2. Real platform header over the vendor register struct held in RAM: tests the HAL itself (host clang, stub `cmsis_gcc.h`).
 
 Limit: one HAL per build. A fake and a real driver of the same class cannot share an image. With one platform per image that is never needed.
