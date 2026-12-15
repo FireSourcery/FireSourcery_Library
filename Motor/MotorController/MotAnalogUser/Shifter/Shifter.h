@@ -119,7 +119,7 @@ typedef const struct Shifter
 Shifter_T;
 
 #define SHIFTER_DIN_INIT(PinHal, PinId, IsInvert, p_State, p_Timer)                                                                         \
-    { .PIN = PIN_INIT_INVERT((PinHal), (PinId), (IsInvert)), .P_STATE = (p_State), .P_TIMER = (p_Timer), .DEBOUNCE_TIME = 10U, }
+    { .PIN = PIN_INIT_INVERT((PinHal), (PinId), (IsInvert)), .P_STATE = (p_State), .P_TIMER = (p_Timer), .DEBOUNCE_TIME = 50U, }
 
 #if defined(SHIFTER_NEUTRAL_PIN_ENABLE)
 #define SHIFTER_INIT_FROM(p_State, ForwardHal, ForwardId, ReverseHal, ReverseId, NeutralHal, NeutralId, IsInvert, p_Timer) (Shifter_T)      \

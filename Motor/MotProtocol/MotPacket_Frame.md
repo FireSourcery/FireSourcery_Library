@@ -125,7 +125,6 @@ flowchart LR
 
 `MotProtocol_ParseRxHeader` repeats the `< 8` test and writes `Meta.Length` 0 for it. On a variable-length id that branch is unreachable once the parser accepted the frame; a fixed-length id, sized from the id, still reaches it when its wire `Length` byte is under 8, and then gets `Meta.Length` 0 instead of a wrapped value.
 
-Sources: `MotPacket.h` (`MotPacket_Id_T`, `MotPacket_Control_T`, `MotPacket_Header_T`, `MotPacket_Long_T`, the payload structs, `MOT_PACKET_LENGTH_MIN`, `MOT_PACKET_LENGTH_MAX`, `MOT_PACKET_PAYLOAD_LENGTH_MAX`); `MotPacket.c` (`MotPacket_Checksum`, `MotPacket_BuildControl`, `MotPacket_BuildHeader`, `IsSyncShape`, `MotPacket_ParseLength`, `MotProtocol_IsRxValid`, `MotProtocol_ParseRxHeader`, `MotProtocol_BuildTxHeader`, `MOT_FRAME_SYNC`, `MOT_FRAME_DATA`, `MOT_PACKET_CODEC`); `Framework/Protocol/Packet.h` (`Packet_Meta_T`, `Packet_FrameFormat_T`, `Packet_Codec_T`, `Packet_Checksum`, `Packet_PayloadOf`, `Packet_IsFrameConsistent`); `Framework/Protocol/Packet_RxParser.h` (`Packet_ProcRxParser`, `Packet_ProcRxTimeout`); `Framework/Protocol/Protocol.h` (`Protocol_ProcRxFrame`, `Protocol_TxControl`, `Protocol_StartRequest`, `PROTOCOL_CHECK_RX_FRAME_CONSISTENCY`); `MotorController/MotorController_MotProtocol.c` (`MOTOR_CONTROLLER_MOT_PROTOCOL_REQ_TABLE`, `Ping`, the response lengths).
 
 ## Not shown / open
 
