@@ -38,7 +38,7 @@ The boundaries:
 **Instances**
 
 - A planned refactor: the var-id rename pass of
-  [0012_VarEnumNaming.md](../Decisions/0012_VarEnumNaming.md) keeps values and order, so the image
+  Decision 0012 keeps values and order, so the image
   is byte-identical on both boards.
 - An extension: `_Motor_Electrical_RateOfSi` wraps `angle16_of_arc` with the guard for wire input,
   `Motor/Motor/Motor_Electrical.h`.

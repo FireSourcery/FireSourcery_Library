@@ -53,7 +53,7 @@ From [Architecture.md](../Framework/StateMachine/Architecture.md):
 - **Exit policy as data.** The `STANDBY` exit policy, `StandbyExitMode`, is runtime data resolved at init from the
   input topology. That keeps the input mode and the Park input out of the machine. An explicit park latches
   `MANUAL`, so a host that parked holds `STANDBY`; a reboot restores the resolved mode.
-- **Write admission belongs to the controller** ([0001](../Docs/Decisions/0001_ParameterWriteAdmission.md)).
+- **Write admission belongs to the controller** (Decision 0001).
   Whether a write is safe now is lifecycle reasoning that applies to any parameter, so the controller decides it
   from its own state. The motor machine gates outputs, the electrical hazard, and nothing else.
 

@@ -408,13 +408,13 @@ Selected by one define:
 
 | Define | Proc thread | Input thread | If the other side is in a handler |
 | --- | --- | --- | --- |
-| `STATE_MACHINE_ASYNC_CRITICAL` | no lock: `_StateMachine_AcquireAsyncIsr` is empty unless `STATE_MACHINE_INPUT_MULTITHREADED`, which nothing defines | `__disable_irq` / `__enable_irq` around the handler + traverse, the raw pair of `Critical.h`; the enable is unconditional | an input on a lower-priority thread masks the proc ISR out, except where a handler sends an input to a second machine: the inner release re-enables IRQ for the rest of the outer handler and its publish ([Decision 0011](../../Docs/Decisions/0011_StateMachineLockNesting.md)). A proc on the input's own thread is unlocked, so an input from an ISR can land mid-transition (the controller instance, below) |
+| `STATE_MACHINE_ASYNC_CRITICAL` | no lock: `_StateMachine_AcquireAsyncIsr` is empty unless `STATE_MACHINE_INPUT_MULTITHREADED`, which nothing defines | `__disable_irq` / `__enable_irq` around the handler + traverse, the raw pair of `Critical.h`; the enable is unconditional | an input on a lower-priority thread masks the proc ISR out, except where a handler sends an input to a second machine: the inner release re-enables IRQ for the rest of the outer handler and its publish (Decision 0011). A proc on the input's own thread is unlocked, so an input from an ISR can land mid-transition (the controller instance, below) |
 | `STATE_MACHINE_ASYNC_SIGNAL` | skips the cycle if `InputSignal` is held | skips the input if proc holds it | an input can be missed; proc can be skipped |
 | neither (`STATE_MACHINE_ASYNC_LOCK_FREE`) | runs | runs | caller guarantees one thread, or uses `SetInput` only |
 
 `STATE_MACHINE_ASYNC_CRITICAL` is the motor-controller configuration. Signal mode exists so a long input need not mask every IRQ, at the cost of dropped inputs. Lock-free is for a machine whose proc and input are already the same thread.
 
-What the lock covers is the active pointer and the entry/exit pair. Domain values a handler or `LOOP` writes for another thread are stored unguarded; the multi-word ones are listed in [Decision 0010](../../Docs/Decisions/0010_SharedWordWrites.md). Both decisions are open: the lock is the raw disable/enable pair, not a PRIMASK save and restore, and nothing here is nesting-safe.
+What the lock covers is the active pointer and the entry/exit pair. Domain values a handler or `LOOP` writes for another thread are stored unguarded; the multi-word ones are listed in Decision 0010. Both decisions are open: the lock is the raw disable/enable pair, not a PRIMASK save and restore, and nothing here is nesting-safe.
 
 The two instances sit differently against it:
 

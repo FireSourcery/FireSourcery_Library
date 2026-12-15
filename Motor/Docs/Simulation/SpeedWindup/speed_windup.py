@@ -1,9 +1,9 @@
 """
-Speed loop windup at the voltage circle: the cascade as built, and the three holds of
-.claude/proposals/SpeedLoopAntiWindup.md (in Kelly_KMC), mirroring the C functions.
+Speed loop windup at the voltage circle: the cascade as built, and the holds compared for Decision 0014,
+mirroring the C functions.
 
     pid_proc_pi, pid_set_output_limits, pid_capture_output_limits, pid_saturation_sign, pid_capture_output_hold
-                         Math/PID/PID.c, PID.h (the sliding clamp, Docs/Decisions/0004)
+                         Math/PID/PID.c, PID.h (the sliding clamp, Decision 0004)
     pid_proc_pi_hold     form A2, the proposal's PID_ProcPIHold: CalcPI skips the increment toward the pinned side
     ramp_next            Math/Ramp/Ramp.c
     foc_proc_i_feedback  Motor/Motor/Math/FOC.h FOC_ProcIFeedback_Base

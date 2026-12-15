@@ -18,7 +18,7 @@ domain check that survives the swap is generic reasoning dressed in domain vocab
   and the schema of its parameters. What a write recomputes is its alone: only the motor module
   knows which derived fields depend on PolePairs.
 - A parameter service at the controller layer answers system questions: sessions, lifecycle, write admission, and which
-  parameters need which window. See [0001_ParameterWriteAdmission.md](../Decisions/0001_ParameterWriteAdmission.md).
+  parameters need which window. See Decision 0001.
 - A domain-specific hazard stays with its domain: gating the phase outputs on motor state is motor
   logic. The two gates compose and neither consults the other: the motor state machine decides
   what voltages reach the phases, write admission decides when the numbers it computes them from

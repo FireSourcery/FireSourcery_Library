@@ -28,7 +28,7 @@
     @author FireSourcery
     @brief  Adapter mapping Traction onto one Motor, through the Motor's own interface.
             The MotorController Traction states run these over the motor table, and keep the decisions that read every motor.
-            Form chosen over a common Motor_Input_T: Docs/Decisions/0013_TractionMotorAdapter.md
+            Form chosen over a common Motor_Input_T: Decision 0013
 
     Mapping summary, by [Traction_Config_T]:
       Throttle start      → SPEED, TORQUE: Motor_ApplyFeedbackMode (SPEED_CURRENT, CURRENT), then Motor_ApplyControlState PWM

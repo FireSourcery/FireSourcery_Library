@@ -1,6 +1,6 @@
 # Docs
 
-Architecture notes and findings for the library, in one place. [ARCHITECTURE.md](../ARCHITECTURE.md)
+Architecture notes for the library, in one place. [ARCHITECTURE.md](../ARCHITECTURE.md)
 is the map of the code; this folder holds the reasoning behind it.
 
 | Folder | Holds | Entry |
@@ -8,12 +8,13 @@ is the map of the code; this folder holds the reasoning behind it.
 | [Principles/](Principles/README.md) | Why: claims that hold whatever the notation, the reasons the conventions, patterns and decisions derive from | `PrincipleName.md` |
 | [Conventions/](Conventions/README.md) | Rules followed every time, each backed by a principle or by coordination: naming, notation, parameter order, API scoping, fixed point, units | `RuleName.md` |
 | [Patterns/](Patterns/README.md) | Solutions applied when their force is present: architectural, design, idiom | `PatternName.md` |
-| [Decisions/](Decisions/README.md) | What we chose and why; binds later work | `NNNN_Title.md` |
-| [Findings/](Findings/README.md) | What we measured or learned, dated; the evidence behind decisions | `YYYY-MM-DD_Title.md` |
+
+Decisions (what we chose and why, `NNNN_Title.md`) and Findings (what we measured, dated, `YYYY-MM-DD_Title.md`) are
+kept outside the repo until design docs replace them. Cite one by name, Decision 0014 or Finding 2026-10-18, never by path.
 
 Module notes have no folder here: they sit beside their source (Placement, below). Deferred blocks wait outside
 `Docs/`, one brief each, in the project's local proposals folder that `CLAUDE.local.md` names (the `/proposal` skill),
-until they land in [Decisions/](Decisions/README.md).
+until they land as a Decision.
 
 **Entry contract** — every entry, in every category:
 

@@ -1,6 +1,6 @@
 # Thread Ownership
 
-Every `Motor_Context_T`, `FOC_T` and `MotorController_Context_T` field that one thread writes and another reads: the writer's context, the reader, the field's width, and whether the store is one word. The multi-word crossings are the ones Decision [0010](../Docs/Decisions/0010_SharedWordWrites.md) records; this sheet locates them, it does not propose locks. The lock's own nesting: [0011](../Docs/Decisions/0011_StateMachineLockNesting.md). Derived from the call chains as of 2026-11-14.
+Every `Motor_Context_T`, `FOC_T` and `MotorController_Context_T` field that one thread writes and another reads: the writer's context, the reader, the field's width, and whether the store is one word. The multi-word crossings are the ones Decision 0010 records; this sheet locates them, it does not propose locks. The lock's own nesting: Decision 0011. Derived from the call chains as of 2026-11-14.
 
 ## Contexts
 
