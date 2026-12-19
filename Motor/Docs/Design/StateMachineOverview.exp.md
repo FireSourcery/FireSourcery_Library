@@ -5,7 +5,7 @@ and the decisions, with the options rejected.
 
 ## Engine conventions both machines rely on
 
-From [Architecture.md](../Framework/StateMachine/Architecture.md):
+From [Architecture.md](../../Framework/StateMachine/Architecture.md):
 
 - One leaf pointer per machine; the active states are the leaf and its parents. No orthogonal regions, no history.
 - A handler returns `NULL` to stay, which may still change context (an internal transition); the current state, to

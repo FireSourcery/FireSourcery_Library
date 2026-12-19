@@ -1,13 +1,13 @@
 # Motor Control State Machines
 
 The quick reference. Motor control runs two hierarchical state machines on one engine,
-[Framework/StateMachine](../Framework/StateMachine/Architecture.md): an `MSM_MACHINE` per motor, and one
+[Framework/StateMachine](../../Framework/StateMachine/Architecture.md): an `MSM_MACHINE` per motor, and one
 `MCSM_MACHINE` for the controller, which holds the system states and, under `MC_STATE_MAIN`, the app's sub-states.
 The detail is in:
 
-- [Motor_StateMachine.md](Motor/Motor_StateMachine.md): each motor state, input, action, fault and sub-state;
-  [Motor_StateTree.md](Motor/Motor_StateTree.md): every leaf, each hand-off and what each state owns.
-- [MotorController_StateMachine.md](MotorController/MotorController_StateMachine.md): the controller's states, lock
+- [Motor_StateMachine.md](../../MotorController/Motor/Motor_StateMachine.md): each motor state, input, action, fault and sub-state;
+  [Motor_StateTree.md](../../MotorController/Motor/Motor_StateTree.md): every leaf, each hand-off and what each state owns.
+- [MotorController_StateMachine.md](../../MotorController/MotorController/MotorController_StateMachine.md): the controller's states, lock
   operations, faults and write admission, and the Traction app.
 - [StateMachineOverview.exp.md](StateMachineOverview.exp.md): the engine conventions both machines rely on, and the
   design decisions.
@@ -56,7 +56,7 @@ flowchart TB
 ## The tree
 
 Roots at the first level, sub-states below; `→` is a chain the sub-states run on their own. Names are shortened,
-and some sub-states exist only under a build option: [Motor_StateTree.md](Motor/Motor_StateTree.md) has them all.
+and some sub-states exist only under a build option: [Motor_StateTree.md](../../MotorController/Motor/Motor_StateTree.md) has them all.
 
 ```text
 MCSM_MACHINE · one per controller · main thread, 1 ms

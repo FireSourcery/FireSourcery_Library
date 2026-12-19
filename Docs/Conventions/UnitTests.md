@@ -10,7 +10,7 @@
 |---|---|
 | A module's test | `<Module>.test.c` beside the module: `Math/PID/PID.test.c`, `Framework/Ring/RingT.test.c`, `Peripheral/ADC/ADC_Batch.test.c` |
 | Unity | `External/Unity/`, vendored (ThrowTheSwitch, MIT) |
-| A HAL's host double | `Peripheral/HAL/Platform/.Test/`, selected with `-DHAL_PERIPHERAL_PATH_PLATFORM=.Test` |
+| A HAL's host double | `Peripheral/HAL/Platform/Test/`, selected with `-DHAL_PERIPHERAL_PATH_PLATFORM=Test` |
 | Build output | `Build/Test/`, git-ignored |
 | A worked example, not a test | `Docs/Design/`, once complete |
 | A motor simulation | not a unit test: `Motor/Docs/Simulation/<topic>/` |
@@ -26,8 +26,10 @@ clang -std=c23 -O1 -fgnuc-version=4.2.1 -I. -IExternal/Unity \
 - **`-fgnuc-version=4.2.1` is needed with host clang.** Without it `Math/Fixed/fixed.c` takes the C23 `<stdbit.h>`
   path, which the host's library lacks.
 - **Moved, not yet reworked (2026-12-15).** `Math/Fixed/fract16.test.c` (its old Makefile beside it as
-  `fract16.test.mk`), `Peripheral/ADC/ADC_Batch.test.c`, `ADC_Sequence.test.c` and `Framework/Ring/RingT.test.c` still
-  carry their old build lines. Each is brought up to date when next touched.
+  `fract16.test.mk`) and `Framework/Ring/RingT.test.c` still carry their old build lines. Each is brought up to date
+  when next touched.
+- **Built and passing, not yet on Unity (2026-12-19).** `Peripheral/ADC/ADC_Batch.test.c` and `ADC_Sequence.test.c`
+  carry the build line above and their own `CHECK` macro.
 
 ## Not decided
 

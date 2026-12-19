@@ -63,7 +63,7 @@ Width in bytes. "Single store": one aligned store of the whole value on the targ
 | `PidIq.OutputMin/Max`, `PidId.OutputMin/Max` | PWM every cycle (`PID_CaptureOutputLimits`); main L (`FOC_SetVLimits` ← `Motor_SetDirection`) | PWM | 2 + 2 | per field | Locked or same thread |
 | `PidIq`, `PidId` state (`IntegralAccum`, `Output`, `ErrorPrev`) | PWM | PWM; main (`FOC_Var_Get` integral) | 4, 2, 4 | per word | |
 | `VLimit` (`interval_t`) | main L (`Motor_SetDirection` → `FOC_SetVLimits`); PWM or main L (`Deactivated_Entry`); `Motor_Reset` | PWM every cycle (`FOC_ProcIFeedback_Base`, `FOC_ProcVControl`) | 8 | no: 2 words | Locked: the PWM thread cannot interleave with the two stores |
-| `VWindow` | `Motor_Reset` (0) | none wired | 2 | yes | [VLimitPolicy.md](Motor/Math/VLimitPolicy.md) |
+| `VWindow` | `Motor_Reset` (0) | none wired | 2 | yes | [VLimitPolicy.md](../../MotorController/Motor/Math/VLimitPolicy.md) |
 | `Electrical` {Ld, Lq, Rs, Psi}, `LShift` | main, unlocked (`Motor_FOC_InitParams` ← `Motor_Var_ConfigElectrical_Set`, the ELECTRICAL_PU var type, `Motor_Reset`); PWM (the electrical calibration's COMMIT step) | PWM speed tick (`FOC_CaptureSpeed`: Ld, Lq, Psi); `LShift` in the decouple build only | 16 + 1 | no: 4 words and a byte | **Re-derived by `Motor_FOC_InitParams`**: a speed tick between the stores mixes old and new L, ψ for one tick |
 | `ElectricalSpeed` {OmegaLd, OmegaLq, OmegaPsi} | PWM speed tick (`FOC_CaptureSpeed`) | PWM (`FOC_MatchIdFieldWeakening`, the decouple feedforward, `FOC_MatchIVSpeed`) | 12 | — | PWM only |
 | `FieldWeakening` {IdLimit, IdGain} | main, unlocked (`Motor_FOC_InitParams`) | PWM every cycle (`FOC_ProcIdFieldWeakening`) | 2 + 2 | not guaranteed: a struct assignment the compiler may split | **Re-derived by `Motor_FOC_InitParams`** |
@@ -88,7 +88,7 @@ The controller's state machine runs its LOOP on **main** (`_StateMachine_Branch_
 | Field | Writer | Reader | Width | Single store | Note |
 |---|---|---|---|---|---|
 | `VBus_T.VBus_Pu`, `VBus_T.VBusInv_Pu` | ADC (`VBus_ADC_Capture`: Pu, then the divide into Inv) | PWM every cycle (`VBus_Pu` for the circle and the requests, `VBus_Inv_Pu` for the duty write); 1 ms ISR (`VBus_PollMonitor`); main (`_ON_MAIN` resolve, derates, vars) | 2 + 4 | no: 2 stores | A LOOP may normalize with an Inv one sample newer than the Pu its circle used; the two-sample filter keeps the step small |
-| `ADC_State_T.ChannelMarkers`, `CompleteFlags`, `ActiveChannels` | PWM ISR, ADC ISR, main (marks) | the same | 4, 4, 1·N + 1 | RMW | The ADC module's own words: [Peripheral/ADC/VariantMap.md](../Peripheral/ADC/VariantMap.md), the board's set sheet |
+| `ADC_State_T.ChannelMarkers`, `CompleteFlags`, `ActiveChannels` | PWM ISR, ADC ISR, main (marks) | the same | 4, 4, 1·N + 1 | RMW | The ADC module's own words: [Peripheral/ADC/VariantMap.md](../../Peripheral/ADC/VariantMap.md), the board's set sheet |
 
 ## The multi-word crossings
 
