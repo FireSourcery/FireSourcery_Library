@@ -1,4 +1,12 @@
-# References
+# Literature
 
-This folder still holds three PDFs (`MCUBOOTRM.pdf`, `n1169.pdf`, `n3574.pdf`). They go to `Ref\`,
-and then the folder can go.
+External publications the library's docs and code cite, kept as published. Nothing here is ours, and nothing is edited.
+
+| Path | Holds |
+|---|---|
+| `Datasheets/` | MCU reference manuals and data sheets: KE02, KE06, KEA64, S32K1 |
+| `n1169.pdf` | WG14 N1169, the draft of ISO/IEC TR 18037 (Embedded C) |
+| `n3574.pdf` | WG14 N3574 |
+| `MCUBOOTRM.pdf` | NXP's MCU bootloader reference manual |
+
+The motor stack's application notes, papers and PWM figures are in [Motor/Docs/Literature/](../../Motor/Docs/Literature/).

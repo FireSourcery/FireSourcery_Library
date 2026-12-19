@@ -1,7 +1,7 @@
 # Batch Join Variants — open decision
 
 Working note, 2026-09-24. Measured, not argued: every result below came from running
-`ADC_Batch.test.c`. Background and the layering rationale are in `Notes.md` (then `ADC_Reference.md`).
+`ADC_Batch.test.c`. Background and the layering rationale are in `Peripheral/ADC/README.md` (then `ADC_Reference.md`).
 
 **Names, 2026-11-14.** The code was reworked after this note: `ADC_TriggerState_T` is `ADC_BatchTrigger_T`,
 `ADC_Trigger_OnComplete_ISR` is `ADC_BatchTrigger_OnComplete_ISR`, `ADC_Batch_Select` is

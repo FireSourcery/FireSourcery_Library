@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 580" font-family="Inter, Arial, sans-serif" role="img" aria-label="Ls: phase A alone to the neutral, B and C open, so only A's MMF links A. Ld: A against B and C tied with d on A; B and C each return i/2, whose MMFs add another half along A, for 3/2 along A.">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#111"/></marker>
+    <marker id="ahs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#111"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#00a862"/></marker>
+  </defs>
+  <rect width="580" height="580" rx="12" fill="#ffffff"/>
+
+  <!-- ===================== Row 1: Ls ===================== -->
+  <text x="20" y="30" font-size="15" font-weight="600" fill="#111">Ls: phase A alone, terminal to neutral, B and C open</text>
+
+  <!-- schematic -->
+  <g transform="translate(10,40)">
+    <g fill="none" stroke="#111" stroke-width="2">
+      <path d="M130 40V58"/>
+      <g transform="translate(130,58) rotate(90)"><path d="M0 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0"/></g>
+      <path d="M130 106V140"/>
+      <g transform="translate(130,140) rotate(150)"><path d="M0 0h20"/><g transform="translate(20,0)"><path d="M0 0a6 6 0 0 0 12 0a6 6 0 0 0 12 0a6 6 0 0 0 12 0a6 6 0 0 0 12 0"/></g><path d="M68 0h27"/></g>
+      <g transform="translate(130,140) rotate(30)"><path d="M0 0h20"/><g transform="translate(20,0)"><path d="M0 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0"/></g><path d="M68 0h27"/></g>
+      <path d="M130 140H222"/>
+      <path d="M130 40H222V72"/><circle cx="222" cy="90" r="18"/><path d="M222 108V140"/>
+      <path d="M214 90q4-8 8 0t8 0" stroke-width="1.6"/>
+    </g>
+    <circle cx="130" cy="140" r="4" fill="#111"/>
+    <circle cx="222" cy="140" r="4" fill="#111"/>
+    <circle cx="130" cy="40" r="4" fill="#111"/>
+    <circle cx="48" cy="188" r="5" fill="#fff" stroke="#111" stroke-width="2"/>
+    <circle cx="212" cy="188" r="5" fill="#fff" stroke="#111" stroke-width="2"/>
+    <path d="M195 32H160" stroke="#111" stroke-width="1.6" marker-end="url(#ah)"/>
+    <text x="178" y="24" text-anchor="middle" font-size="13" font-style="italic" fill="#111">i</text>
+    <text x="116" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#111">A</text>
+    <text x="146" y="84" font-size="12" fill="#111">L<tspan font-size="9" dy="3">aa</tspan></text>
+    <text x="118" y="158" text-anchor="end" font-size="13" font-weight="600" fill="#111">N</text>
+    <text x="40" y="212" text-anchor="middle" font-size="14" font-weight="600" fill="#111">B</text>
+    <text x="220" y="212" text-anchor="middle" font-size="14" font-weight="600" fill="#111">C</text>
+    <text x="40" y="230" text-anchor="middle" font-size="12" fill="#666">open, 0 A</text>
+    <text x="220" y="230" text-anchor="middle" font-size="12" fill="#666">open, 0 A</text>
+  </g>
+
+  <!-- stator MMF -->
+  <g transform="translate(310,40)">
+    <circle cx="130" cy="130" r="109" fill="#eafaf2"/>
+    <circle cx="130" cy="130" r="92" fill="#fff" stroke="#111" stroke-opacity=".35"/>
+    <g stroke="#111" stroke-opacity=".35" stroke-dasharray="3 4"><path d="M130 130V38"/><path d="M130 130L50.3 176"/><path d="M130 130L209.7 176"/></g>
+    <text x="130" y="16" text-anchor="middle" font-size="14" font-weight="600" fill="#111">A</text>
+    <text x="26" y="198" text-anchor="middle" font-size="14" font-weight="600" fill="#111">B</text>
+    <text x="234" y="198" text-anchor="middle" font-size="14" font-weight="600" fill="#111">C</text>
+    <circle cx="130" cy="130" r="34" fill="#eafaf2" stroke="#111" stroke-opacity=".5"/>
+    <rect x="122" y="104" width="16" height="26" fill="#111" fill-opacity=".75"/>
+    <rect x="122" y="130" width="16" height="26" fill="none" stroke="#111" stroke-opacity=".75"/>
+    <text x="130" y="122" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">N</text>
+    <text x="130" y="148" text-anchor="middle" font-size="11" font-weight="600" fill="#111">S</text>
+    <text x="146" y="112" font-size="11" fill="#666">d</text>
+    <path d="M130 130V77" stroke="#111" stroke-width="3" marker-end="url(#ahs)"/>
+    <text x="140" y="86" font-size="12" fill="#111">1 · <tspan font-style="italic">N i</tspan></text>
+    <text x="130" y="240" text-anchor="middle" font-size="12" fill="#666">MMF along A: 1</text>
+  </g>
+
+  <line x1="20" x2="560" y1="295" y2="295" stroke="#ddd"/>
+
+  <!-- ===================== Row 2: Ld ===================== -->
+  <text x="20" y="325" font-size="15" font-weight="600" fill="#111">Ld: phase A with B and C returning, rotor d axis on A</text>
+
+  <!-- schematic -->
+  <g transform="translate(10,335)">
+    <g fill="none" stroke="#111" stroke-width="2">
+      <path d="M130 40V58"/>
+      <g transform="translate(130,58) rotate(90)"><path d="M0 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0"/></g>
+      <path d="M130 106V140"/>
+      <g transform="translate(130,140) rotate(150)"><path d="M0 0h20"/><g transform="translate(20,0)"><path d="M0 0a6 6 0 0 0 12 0a6 6 0 0 0 12 0a6 6 0 0 0 12 0a6 6 0 0 0 12 0"/></g><path d="M68 0h27"/></g>
+      <g transform="translate(130,140) rotate(30)"><path d="M0 0h20"/><g transform="translate(20,0)"><path d="M0 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0"/></g><path d="M68 0h27"/></g>
+      <path d="M48 188V222H244V128"/><circle cx="244" cy="110" r="18"/><path d="M244 92V40H130"/>
+      <path d="M236 110q4-8 8 0t8 0" stroke-width="1.6"/>
+      <path d="M212 188V222"/>
+    </g>
+    <circle cx="130" cy="140" r="4" fill="#111"/>
+    <circle cx="130" cy="40" r="4" fill="#111"/>
+    <circle cx="48" cy="188" r="4" fill="#111"/>
+    <circle cx="212" cy="188" r="4" fill="#111"/>
+    <path d="M205 32H170" stroke="#111" stroke-width="1.6" marker-end="url(#ah)"/>
+    <text x="188" y="24" text-anchor="middle" font-size="13" font-style="italic" fill="#111">i</text>
+    <path d="M40 197V215" stroke="#00a862" stroke-width="2" marker-end="url(#ahg)"/>
+    <path d="M204 197V215" stroke="#00a862" stroke-width="2" marker-end="url(#ahg)"/>
+    <text x="34" y="212" text-anchor="end" font-size="12" font-style="italic" fill="#00a862">i/2</text>
+    <text x="198" y="212" text-anchor="end" font-size="12" font-style="italic" fill="#00a862">i/2</text>
+    <text x="116" y="36" text-anchor="end" font-size="14" font-weight="600" fill="#111">A</text>
+    <text x="146" y="84" font-size="12" fill="#111">L<tspan font-size="9" dy="3">aa</tspan></text>
+    <text x="130" y="160" text-anchor="middle" font-size="12" fill="#666">N floats</text>
+    <text x="36" y="184" text-anchor="end" font-size="14" font-weight="600" fill="#111">B</text>
+    <text x="224" y="184" font-size="14" font-weight="600" fill="#111">C</text>
+    <text x="146" y="240" text-anchor="middle" font-size="12" fill="#666">B and C tied</text>
+  </g>
+
+  <!-- stator MMF -->
+  <g transform="translate(310,335)">
+    <circle cx="130" cy="130" r="109" fill="#eafaf2"/>
+    <circle cx="130" cy="130" r="92" fill="#fff" stroke="#111" stroke-opacity=".35"/>
+    <g stroke="#111" stroke-opacity=".35" stroke-dasharray="3 4"><path d="M130 130V38"/><path d="M130 130L50.3 176"/><path d="M130 130L209.7 176"/></g>
+    <text x="130" y="16" text-anchor="middle" font-size="14" font-weight="600" fill="#111">A</text>
+    <text x="26" y="198" text-anchor="middle" font-size="14" font-weight="600" fill="#111">B</text>
+    <text x="234" y="198" text-anchor="middle" font-size="14" font-weight="600" fill="#111">C</text>
+    <circle cx="130" cy="130" r="34" fill="#eafaf2" stroke="#111" stroke-opacity=".5"/>
+    <rect x="122" y="104" width="16" height="26" fill="#111" fill-opacity=".75"/>
+    <rect x="122" y="130" width="16" height="26" fill="none" stroke="#111" stroke-opacity=".75"/>
+    <text x="130" y="122" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">N</text>
+    <text x="130" y="148" text-anchor="middle" font-size="11" font-weight="600" fill="#111">S</text>
+    <text x="146" y="112" font-size="11" fill="#666">d</text>
+    <path d="M130 130V46" stroke="#00a862" stroke-opacity=".28" stroke-width="12"/>
+    <path d="M130 130V77" stroke="#111" stroke-width="3" marker-end="url(#ahs)"/>
+    <path d="M130 74L152.5 61" stroke="#00a862" stroke-width="3" marker-end="url(#ahg)"/>
+    <path d="M154.2 60L132.5 47.5" stroke="#00a862" stroke-width="3" marker-end="url(#ahg)"/>
+    <text x="160" y="70" font-size="12" fill="#00a862">−½ in B</text>
+    <text x="147" y="44" font-size="12" fill="#00a862">−½ in C</text>
+    <text x="122" y="88" text-anchor="end" font-size="12" fill="#111">1</text>
+    <text x="130" y="240" text-anchor="middle" font-size="12" fill="#666">MMF along A: 1 + ½ = <tspan fill="#00a862" font-weight="600">3/2</tspan></text>
+  </g>
+</svg>

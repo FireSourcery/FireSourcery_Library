@@ -87,7 +87,7 @@ Estimates at k = 1 on the sheet's timeline model: [SensorlessSequenceA.png](../.
 
 ## References
 
-The PLL's loop structure, error sign and seeding were checked against NXP's application notes in [Reference/](../../../Docs/Reference). AN12235 (p. 39) runs its observer on its own estimated position one calculation step delayed, as the hold angle does. A tan⁻¹(−e_d / e_q) detector has period π, a second lock at θ + π; the normalized −y / ‖ê‖ here is sin(θ̂ − θ), period 2π. Its tracking-observer gains, in continuous units: Kp = 4πξf₀, Ki = (2πf₀)².
+The PLL's loop structure, error sign and seeding were checked against NXP's application notes in [Literature/](../../../Docs/Literature). AN12235 (p. 39) runs its observer on its own estimated position one calculation step delayed, as the hold angle does. A tan⁻¹(−e_d / e_q) detector has period π, a second lock at θ + π; the normalized −y / ‖ê‖ here is sin(θ̂ − θ), period 2π. Its tracking-observer gains, in continuous units: Kp = 4πξf₀, Ki = (2πf₀)².
 
 ## Open
 

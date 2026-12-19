@@ -46,6 +46,7 @@ before this shape converts when next touched.
 | File | Rule in one line |
 |---|---|
 | [AddingLogic.md](AddingLogic.md) | Adding logic to a working function is a decision; what the logic is decides where it goes — in place, an `assert`, or a wrapping function |
+| [AddingState.md](AddingState.md) | A struct gains a field only when no data it already has can carry the fact: a condition is derived from a value already held, a flag the capture already consumes, or the state machine's structure |
 | [ApiScoping.md](ApiScoping.md) | A parameter is the narrowest struct containing every field the function reads or writes; scope-named where scopes share a namespace |
 | [BooleanState.md](BooleanState.md) | An on/off is the 0 of a value that already bounds the logic, else a value of a mode enum the poll `switch`es on; never a `bool` beside either |
 | [Comments.md](Comments.md) | A comment holds only the why the code cannot state; one that restates a declaration is duplicated code |

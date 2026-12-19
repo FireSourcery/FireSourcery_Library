@@ -68,7 +68,7 @@ and the call is inlined.
   stays in `.rodata` and each call loads `P_STATE`.
 - Out-of-line module code (`UART.c`, the `Motor` `.c` files) receives its descriptor by pointer and
   pays the right-hand column. The fold is for inline call sites in the unit that defines the
-  descriptor. HAL register bases: [Peripheral/Notes.md](../../Peripheral/Notes.md).
+  descriptor. HAL register bases: [Peripheral/README.md](../../Peripheral/README.md).
 - Checked with `arm-none-eabi-gcc` 15.2.1, `-mcpu=cortex-m0plus -mthumb`, `-O2` and `-Os`,
   2026-10-31. Not measured: Cortex-M4, LTO.
 
@@ -85,7 +85,7 @@ and the call is inlined.
 - **Code generated per instance** by token-pasting macros. Banned by `CLAUDE.md`, and each instance
   duplicates the body anyway.
 - **A function-pointer table per instance.** The dispatch costs more than a register op. A table
-  goes where a second implementation enters the image (Peripheral/Notes.md).
+  goes where a second implementation enters the image (Peripheral/README.md).
 - **File-scope singletons the functions reach directly.** Hidden state, one instance per image, not
   reentrant.
 

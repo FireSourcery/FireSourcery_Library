@@ -63,9 +63,11 @@ The second block is simplified: `State_AcceptInputUp` goes through `ApplyUp`, th
     separate: `psi_pu_of_angle_freq` (no `i_base`), `l_pu_of_angle_freq` and `angle_freq_of_l_pu`.
 - Behind the API no call site shows the slot, so the placeholder test does not apply there: `NULL` as
   the end of the path and a `(void)`ed slot are internal details.
-- Folding is expected, not measured. `_Phase_WriteGates` carries "Let the compiler optimize/expand
-  into the 8 derived functions". `ApplyUpUntil` reaches its visitor through a pointer that is
-  constant once inlined. Neither is checked in the disassembly.
+- Folding depends on the optimization level. `ApplyUpUntil` and its visitors fold into each
+  `State_*` function at `-O2` and `-O3`; at `-Os` they stay one out-of-line loop that calls its
+  visitor through a pointer, and at `-O0` nothing inlines. Measured 2026-12-18, with the table in
+  [EnumIds.md](../Design/EnumIds.md). `_Phase_WriteGates` carries "Let the compiler optimize/expand
+  into the 8 derived functions"; that one is not checked in the disassembly.
 
 **In code**
 

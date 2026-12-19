@@ -110,7 +110,7 @@ A stored pu value follows its base. Changing V_base or I_base (board), or F_base
 
 ## Storage and the FOC view
 
-FOC and the sensorless observer hold no unit bases and no model config. Motor_Electrical owns the speed base, derived from its AngleFreqPerVolt, and mediates the board base, V_base and I_base [Phase_Board_T], and Fs, the turn base. It returns per-unit values in its own terms (`Motor_Ld_PuTurn`, `Motor_Psi_PuTurn`, `Motor_Ls_PuTurn`) and names no algorithm type. `Motor_FOC_InitParams`, which holds both sides, assembles each algorithm's view, and each algorithm derives its own coefficients: the observer's winding, L = Lq_turn / π at the rad base and G = 1 / L, in `EmfObserver_InitWinding`.
+FOC and the sensorless observer hold no unit bases and no model config. Motor_Electrical owns the speed base, derived from its AngleFreqPerVolt, and mediates the board base, V_base and I_base [Phase_Board_T], and Fs, the turn base. It returns per-unit values in its own terms (`Motor_Ld_PuTurn`, `Motor_Lq_PuTurn`, `Motor_Psi_PuTurn`) and names no algorithm type. `Motor_FOC_InitParams`, which holds both sides, assembles each algorithm's view, and each algorithm derives its own coefficients: the observer's winding, L = Lq_turn / π at the rad base and G = 1 / L, in `EmfObserver_InitWinding`.
 
 ```mermaid
 flowchart LR

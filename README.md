@@ -48,7 +48,7 @@ Common interface for system-level functions; thin abstraction over remaining har
 - [MotVar over CANopen SDO](Motor/MotProtocol/MotCan/README.md): object dictionary contract and frame layout
 - [Fixed-point quantities](Docs/Conventions/FixedPoint.md): representation, units, naming
 - [Per-unit electrical bases](Motor/Motor/Math/motor_electrical_math.md): ψ and L scaling
-- [ADC conversion sets](Peripheral/ADC/Notes.md): coordinating conversions across converters
+- [ADC conversion sets](Peripheral/ADC/README.md): coordinating conversions across converters
 - [Config, State, Ref](Docs/Conventions/ConfigStateRef.md): one writable copy per persisted value
 
 ## License

@@ -42,7 +42,7 @@ The activation styles the ADC module holds, which preset builds each, and the sh
 ## Not shown / open
 
 - The ADC_Batch decision (join N ADCs on one trigger, or one `ADC_Sequence_T` per ADC): this map records that the header is unreferenced and does not compile; the choice is the owner's.
-- `Notes.md`, `_.md` and `ADC_Batch_JoinVariants.md` in this directory still name `ADC_TriggerState_T`, `CompleteMarkers`, `ADC_TakeFlags` and `SEQUENCE_ID`: stale against `ADC.h`.
+- `Peripheral/ADC/README.md`, `Peripheral/ADC/_.md` and [ADC_Batch_JoinVariants.md](ADC_Batch_JoinVariants.md) still name `ADC_TriggerState_T`, `CompleteMarkers`, `ADC_TakeFlags` and `SEQUENCE_ID`: stale against `ADC.h`.
 - The 2-of-3 low-side set (`PHASE_ADC_I_SENSOR_LOW_SIDE`) needs marked, per-channel conversion; the hardware-sequenced style cannot leave a slot out, and the KE0x board map takes the set whole.
 - The S32 ADC0 scan's restart watchdog (`Board_ADC_Poll`, 1 ms) is the board's, outside this module.
 - Priorities and the preemption of a take by a completion: the boards' timelines.

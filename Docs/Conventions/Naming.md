@@ -198,7 +198,7 @@ A group reads as an object and its method, `branch.CallInput()`. The scope prefi
 | `_ISR` | An interrupt handler | `ADC_OnComplete_ISR` |
 | `On` plus an event | Called when the event occurs | `ADC_OnComplete_ISR` |
 | `HAL_` | Hardware abstraction layer | `HAL_Pin_ToggleOutput` |
-| Platform name | A platform function outside the HAL interface, called by the Board; becomes `HAL_` when a Peripheral module needs it ([Notes.md](../../Peripheral/Notes.md)) | `S32_PDB_ConfigChannel`, `KE0x_ADC_InitHwTriggerFtm2` |
+| Platform name | A platform function outside the HAL interface, called by the Board; becomes `HAL_` when a Peripheral module needs it ([Peripheral/README.md](../../Peripheral/README.md)) | `S32_PDB_ConfigChannel`, `KE0x_ADC_InitHwTriggerFtm2` |
 
 ### Verbs on the module's own data
 

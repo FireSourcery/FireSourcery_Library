@@ -8,13 +8,14 @@ is the map of the code; this folder holds the reasoning behind it.
 | [Principles/](Principles/README.md) | Why: claims that hold whatever the notation, the reasons the conventions, patterns and decisions derive from | `PrincipleName.md` |
 | [Conventions/](Conventions/README.md) | Rules followed every time, each backed by a principle or by coordination: naming, notation, parameter order, API scoping, fixed point, units | `RuleName.md` |
 | [Patterns/](Patterns/README.md) | Solutions applied when their force is present: architectural, design, idiom | `PatternName.md` |
+| [Design/](Design/README.md) | How a part of the library works and why it has that shape, the alternatives included: one document per topic that spans modules | `TopicName.md` |
+| [Literature/](Literature/README.md) | External publications, kept as published: MCU reference manuals, standards drafts | as published |
 
 Decisions (what we chose and why, `NNNN_Title.md`) and Findings (what we measured, dated, `YYYY-MM-DD_Title.md`) are
 kept outside the repo until design docs replace them. Cite one by name, Decision 0014 or Finding 2026-10-18, never by path.
 
-Module notes have no folder here: they sit beside their source (Placement, below). Deferred blocks wait outside
-`Docs/`, one brief each, in the project's local proposals folder that `CLAUDE.local.md` names (the `/proposal` skill),
-until they land as a Decision.
+Deferred blocks wait outside `Docs/`, one brief each, in the project's local proposals folder that `CLAUDE.local.md`
+names (the `/proposal` skill), until they land as a Decision.
 
 **Entry contract** — every entry, in every category:
 
@@ -36,9 +37,19 @@ Obsidian overlay, generated indexes); the summary line is the `description` prop
 
 **Placement**
 
-- Our own rules, patterns, decisions and findings live here, tracked with the code they describe.
-- A module's notes live in the module's folder, beside the source they describe (`Motor/Motor/Motor_StateMachine.md` next to `Motor_StateMachine.c`); a stack-wide note at the stack's root (`Motor/StateMachineOverview.md`). A module's `README.md` stays there too, as its GitHub landing page. `Motor/Docs/` keeps simulations, references and the todo.
-  - **A trial, since 2026-11-14.** A central `Docs/Modules/` folder, mirroring the source paths, is rejected for now; we may come back to it if notes beside the source don't hold up.
+| Document | Home |
+|---|---|
+| Principles, conventions, patterns | here, in their folders, tracked with the code they describe |
+| A module's notes | the module's folder, beside the source they describe (`Motor/Motor/Motor_StateMachine.md` next to `Motor_StateMachine.c`); a stack-wide note at the stack's root (`Motor/StateMachineOverview.md`) |
+| A folder's own notes: what it holds, its layers, why it is built that way | that folder's `README.md` ([Peripheral/README.md](../Peripheral/README.md)), which is also its GitHub landing page |
+| A design document whose topic spans modules | [Design/](Design/README.md), or under `Motor/Docs/` when it stays inside the motor stack; the owner picks which notes move there |
+| Simulations | `Motor/Docs/Simulation/<topic>/` |
+| External publications | [Literature/](Literature/README.md), and `Motor/Docs/Literature/` for the motor stack |
+
+- **Notes beside the source are a trial, since 2026-11-14.** Its purpose is to take long comments about one source file out of the code; whether that holds is decided with the comments rule ([Conventions/Comments.md](Conventions/Comments.md)). A central `Docs/Modules/` folder, mirroring the source paths, is rejected for now.
+- **Moving every note into Design folders was tried on 2026-12-18 and undone the next day.** A note stays with its module; only one that spans modules moves to `Docs/`, picked by the owner.
+- **Move a note with [Scripts/move_docs.py](../Scripts/README.md),** which rewrites the links to it and the links in it.
+- A sheet's detail and record, `Topic.exp.md`, stays next to its `Topic.md`, wherever that is, until the form is dropped.
 - A leading `.` on a folder or file marks it outside the library proper: a sketch, retired code, tool data. A draft note is `_*.md`. Both stay beside their topic, and tools and reviews skip them: [Conventions/LeadingDot.md](Conventions/LeadingDot.md).
 
 
