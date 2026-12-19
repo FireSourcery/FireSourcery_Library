@@ -2,9 +2,9 @@
     Host test for a set spanning 2 ADCs on 1 trigger: the flag based join, the selection it applies,
     and the degenerate 1 part case.
 
-    Build (host):
-        gcc -std=c23 -Wall -Wextra -I<library> -DHAL_PERIPHERAL_PATH_PLATFORM=.Test \
-            <library>/Peripheral/ADC/ADC_Batch.test.c -o adc_batch_test
+    Build (host), from the library root:
+        clang -std=c23 -O1 -fgnuc-version=4.2.1 -Wall -Wextra -I. -DHAL_PERIPHERAL_PATH_PLATFORM=Test \
+            Peripheral/ADC/ADC_Batch.test.c -o Build/Test/ADC_Batch.test.exe
 */
 #define ADC_HW_SEQUENCER_ENABLE true
 
@@ -48,20 +48,20 @@ static void OnBatchComplete(void * p_context);
 
 static const ADC_Sequence_T I_PARTS[] =
 {
-    [0U] = ADC_SEQUENCE_FIELDS(&ADCS[0U], ADC_MASK_RANGE(ADC0_IA, 2U), NULL, NULL),
-    [1U] = ADC_SEQUENCE_FIELDS(&ADCS[1U], ADC_MASK_RANGE(ADC1_IC, 2U), NULL, NULL),
+    [0U] = ADC_SEQUENCE(&ADCS[0U], ADC_MASK_RANGE(ADC0_IA, 2U), NULL, NULL),
+    [1U] = ADC_SEQUENCE(&ADCS[1U], ADC_MASK_RANGE(ADC1_IC, 2U), NULL, NULL),
 };
 
 static const ADC_Sequence_T V_PARTS[] =
 {
-    [0U] = ADC_SEQUENCE_FIELDS(&ADCS[0U], ADC_MASK_RANGE(ADC0_VA, 2U), NULL, NULL),
-    [1U] = ADC_SEQUENCE_FIELDS(&ADCS[1U], ADC_MASK_RANGE(ADC1_VC, 2U), NULL, NULL),
+    [0U] = ADC_SEQUENCE(&ADCS[0U], ADC_MASK_RANGE(ADC0_VA, 2U), NULL, NULL),
+    [1U] = ADC_SEQUENCE(&ADCS[1U], ADC_MASK_RANGE(ADC1_VC, 2U), NULL, NULL),
 };
 
 /* 1 ADC, to check the degenerate batch */
 static const ADC_Sequence_T SOLO_PARTS[] =
 {
-    [0U] = ADC_SEQUENCE_FIELDS(&ADCS[0U], ADC_MASK_RANGE(ADC0_IA, 2U), NULL, NULL),
+    [0U] = ADC_SEQUENCE(&ADCS[0U], ADC_MASK_RANGE(ADC0_IA, 2U), NULL, NULL),
 };
 
 static const ADC_Batch_T I_BATCH    = ADC_BATCH_INIT(I_PARTS, OnBatchComplete, NULL);

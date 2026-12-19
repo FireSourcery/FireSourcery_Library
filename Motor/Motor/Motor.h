@@ -102,6 +102,14 @@
 #endif
 
 
+/*
+    The freewheel limit's margin under the rectification onset [Motor_GetSpeedFreewheelLimit_Pu]: Kv tolerance and speed noise.
+    alternatively FRACT16(0.866F) where the Kv may be a line-to-line figure (2/√3 over the model) [Motor_SetKv]; FRACT16_MAX for none.
+*/
+#if !defined(MOTOR_FREEWHEEL_V_MARGIN)
+#define MOTOR_FREEWHEEL_V_MARGIN FRACT16(0.95F)
+#endif
+
 /* RUN's feedback loss continues on the open-loop ramp from the sensor's last angle [Motor_Sensor_FallbackState]. Off by default: the ramp imposes speed, not the command */
 #if !defined(MOTOR_OPEN_LOOP_FALLBACK_ENABLE)
 #define MOTOR_OPEN_LOOP_FALLBACK_DISABLE
@@ -581,23 +589,42 @@ static inline bool Motor_IsSpeedZero(const Motor_Context_T * p_motor) { return (
     V [Phase] approximation via Speed
     ψ_pu ~ .5
 */
-static_assert(MOTOR_SPEED_BASE_V_PU == FRACT16_SCALE / 2, "VSpeed = Speed / 2, SpeedVLimit = VBus, SpeedRated = VNominal");
+static_assert(MOTOR_SPEED_BASE_V_PU == FRACT16_SCALE / 2, "VSpeed = Speed / 2, Speed = 2 * VPhase [Motor_SpeedOfVPhase_Pu], SpeedRated = VNominal");
 // static_assert(MOTOR_SPEED_BASE_V_PU == FRACT16_SCALE , "VSpeed = Speed ,  SpeedRated = VNominal/√3");
 static inline int32_t _Motor_GetVSpeed_Pu(Motor_T * p_motor) { return Motor_GetSpeedFeedback(p_motor->P_MOTOR) / 2; }
 static inline int32_t Motor_GetVSpeed_Pu(Motor_T * p_motor) { return fract16_mul(_Motor_GetVSpeed_Pu(p_motor), p_motor->P_MOTOR->Config.VSpeedAdjustment); }
 
-// static inline uint16_t Motor_GetSpeedFreewheelLimit_Pu(Motor_T * p_motor) { return Motor_SpeedRated_Pu(p_motor); }
-static inline uint16_t Motor_GetSpeedFreewheelLimit_Pu(Motor_T * p_motor) { return VBus_GetVPhaseRefSvpwm(p_motor->P_VBUS) * 2; }
-static inline bool Motor_IsSpeedFreewheelLimitRange(Motor_T * p_motor) { return (math_abs(Motor_GetSpeedFeedback(p_motor->P_MOTOR)) < Motor_GetSpeedFreewheelLimit_Pu(p_motor)); }
+/*
+    Freewheel limit: the rectification onset, where the line-to-line back-EMF reaches the bus, 2 · V_ref/√3 in speed pu, under [MOTOR_FREEWHEEL_V_MARGIN].
+    V_ref is the live bus, capped at the overvoltage fault threshold: a float that charges a disconnected bus raises the bus with the speed,
+    and the cap stops the limit following it past the level the system faults at.
+    alternatively:
+        the live bus alone (the prior form): with the bus disconnected the test sits on its edge while the bus rises
+        min(live, VNominal): V0 also above nominal on a charged pack, where a float is safe
+        min(live, Phase_VRated_Pu): the board rating as the cap [ShortCircuitFwBound]
+        a fixed reference alone: floats into a lower live bus, uncontrolled charging
+        Motor_SpeedRated_Pu (the rated form): floats past the onset whenever VBus < 0.866 VNominal
+    The configured ψ, not the actual: VSpeedAdjustment is not applied. It scales the back-EMF only down (<= 1, the resume match), which would raise the limit.
+    No hysteresis: every reader escalates one way, float to V0 [Motor_ProcFreewheelLimit], so the output cannot chatter at the limit.
+*/
+static inline ufract16_t _Motor_VFreewheelRef(Motor_T * p_motor) { return math_min(VBus_Pu(p_motor->P_VBUS), VBus_VFaultHigh_Pu(p_motor->P_VBUS)); }
+static inline uint16_t Motor_GetSpeedFreewheelLimit_Pu(Motor_T * p_motor) { return Motor_SpeedOfVPhase_Pu(fract16_mul(fract16_mul(_Motor_VFreewheelRef(p_motor), FRACT16_1_DIV_SQRT3), MOTOR_FREEWHEEL_V_MARGIN)); }
+/* Out of line [Motor.c]: read at a dozen transition sites, inlined it cost 0.6 KB on KE06 */
+extern bool Motor_IsSpeedFreewheelLimitRange(Motor_T * p_motor);
 
 /* The passive output: float within the freewheel limit, V0 above it - there the back-emf exceeds the bus, and a floated bridge rectifies it into the bus */
 static inline void Motor_ActivatePassiveOutput(Motor_T * p_motor) { if (Motor_IsSpeedFreewheelLimitRange(p_motor) == true) { Phase_Deactivate(&p_motor->PHASE); } else { Phase_ActivateV0(&p_motor->PHASE); } }
 
+/* Escalate only: a float pushed past the freewheel limit takes V0, which holds until the state's input or exit. Each control cycle of a hold state [Fault_Proc, Passive_Proc] */
+static inline void Motor_ProcFreewheelLimit(Motor_T * p_motor) { if ((Motor_IsSpeedFreewheelLimitRange(p_motor) == false) && (Phase_IsFloat(&p_motor->PHASE) == true)) { Phase_ActivateV0(&p_motor->PHASE); } }
+
 /*
-    bus ratio IS the no-FW speed ceiling, VBus_GetSpeedDerate
+    The no-FW reach: the speed at the current loop's circle [_FOC_VCircle], 2 · FOC_V_CIRCLE_PER_V_BUS · VBus, at no load.
+    The speed ceiling without field weakening [Motor_SpeedLimitCeiling_Pu]. Current through R and L meets the circle lower.
 */
-/* SpeedRated_pu = VNominal_pu */
-static inline ufract16_t Motor_SpeedVLimit_Pu(Motor_T * p_motor) { return VBus_Pu(p_motor->P_VBUS); }
+static inline uint16_t Motor_SpeedVCircleOf_Pu(ufract16_t vBus) { return Motor_SpeedOfVPhase_Pu(_FOC_VCircle(vBus)); }
+/* At the live bus */
+static inline uint16_t Motor_SpeedVLimit_Pu(Motor_T * p_motor) { return Motor_SpeedVCircleOf_Pu(VBus_Pu(p_motor->P_VBUS)); }
 static inline bool Motor_IsSpeedVLimited(Motor_T * p_motor) { return (math_abs(Motor_GetSpeedFeedback(p_motor->P_MOTOR)) >= Motor_SpeedVLimit_Pu(p_motor)); }
 
 

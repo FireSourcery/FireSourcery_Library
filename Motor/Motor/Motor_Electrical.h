@@ -89,6 +89,10 @@ static inline uint32_t Motor_Psi_PuTurn(const Motor_Electrical_T * p_electrical)
 static inline void Motor_SetPsi_PuTurn(Motor_Electrical_T * p_electrical, uint32_t psi_turn) { p_electrical->AngleFreqPerVolt = angle_freq_of_psi_pu(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), psi_turn); }
 
 static inline uint16_t Motor_Kv(const Motor_Electrical_T * p_electrical) { return kv_of_angle_freq(p_electrical->AngleFreqPerVolt, p_electrical->PolePairs); }
+/*
+    Kv [rpm per bus volt], M = 2: phase-peak back-EMF V/2 at Kv · V rpm [motor_electrical_math.md, Kv convention].
+    Every speed bound trusts it: a Kv quoted per line-to-line peak volt converts as Kv_LL · √3/2; entered as is, the real back-EMF runs 2/√3 over the model.
+*/
 static inline void Motor_SetKv(Motor_Electrical_T * p_electrical, uint16_t kv) { p_electrical->AngleFreqPerVolt = angle_freq_of_kv(kv, p_electrical->PolePairs); }
 
 /* L_turn = Fs · 2^30 · I_base / (AngleFreqPerOhm · V_base), v_L = Δθ·L·i_pu  */
@@ -99,10 +103,6 @@ static inline void Motor_SetLd_PuTurn(Motor_Electrical_T * p_electrical, uint32_
 static inline void Motor_SetLq_PuTurn(Motor_Electrical_T * p_electrical, uint32_t lq_turn) { p_electrical->AngleFreqPerOhmQ = angle_freq_of_l_pu(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), Phase_IMaxAmps(), lq_turn); }
 
 /* ψ_a = (L_aa − L_ab)·i_a = [L_ls + (L_A − L_B) + (L_A − L_B)/2]·i_a = Ld·i_a */
-
-/* Ls = (Ld + Lq) / 2, the αβ average. The observer takes Lq on both axes, the active-flux EMF [stator_math.h]. */
-// alternatively, Ls as the per-phase inductance, the phase to neutral winding self-inductance in the abc frame
-static inline uint32_t Motor_Ls_PuTurn(const Motor_Electrical_T * p_electrical) { return ((uint64_t)Motor_Ld_PuTurn(p_electrical) + Motor_Lq_PuTurn(p_electrical)) / 2U; }
 
 
 /* e = ω · ψ as s = θ · r, at a unit arc: ψ in Wb, L in H are the radius, the rate is the angle. Unset reads 0 both ways */
@@ -193,6 +193,9 @@ static inline angle_freq_t _Motor_Electrical_RateOfSi(int32_t si, uint32_t scale
     SpeedVLimit = VBus and SpeedRated = VNominal hold exactly for SVPWM.
 */
 #define MOTOR_SPEED_BASE_V_PU (FRACT16_SCALE / 2)
+
+/* The speed at a phase-peak back-EMF, speed_pu = 2 · v_pu, saturated at the speed base: the feedback saturates there too [Angle_ResolveSpeed_Pu] */
+static inline uint16_t Motor_SpeedOfVPhase_Pu(ufract16_t vPhase) { return math_min((uint32_t)vPhase * FRACT16_SCALE / MOTOR_SPEED_BASE_V_PU, INT16_MAX); }
 
 
 /*

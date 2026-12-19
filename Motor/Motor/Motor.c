@@ -130,15 +130,25 @@ void Motor_Reinit(Motor_T * p_motor)
     Motor_Reset(p_motor->P_MOTOR);
 }
 
-/* Speed limit ceiling. Field weakening extends past the rated speed, as [_Motor_SpeedLimitCeiling] */
+/*
+    Speed limit ceiling, at validate. The same rule as [_Motor_SpeedLimitCeiling] at the configured bus in place of the board rating.
+    Without field weakening (sensorless included: IfwLimit held 0 [Motor_Config_ValidateFwSensorMode]), the voltage circle at the nominal bus [Motor_SpeedVCircleOf_Pu].
+        Static: the runtime derate [VBus_GetSpeedDerate] scales it with the live bus, so between the floor and nominal the limit follows the circle.
+        alternatively:
+            the circle at the live bus, resolved each speed tick: replaces the derate's bus term, moves the limit with every sag
+            Motor_SpeedRated_Pu (VNominal, the prior form): the circle only at FOC_V_CIRCLE_PER_V_BUS 1/2, short of it at 0.54
+    With field weakening, INT16_MAX, the speed base. Its electrical bound waits on [ShortCircuitFwBound].
+*/
 static uint16_t Motor_SpeedLimitCeiling_Pu(Motor_T * p_motor)
 {
 #if defined(MOTOR_FOC_FIELD_WEAKENING_ENABLE)
-    return Motor_FieldWeakening_IsEnabled(&p_motor->P_MOTOR->Config.FieldWeakening) ? INT16_MAX : Motor_SpeedRated_Pu(p_motor);
-#else
-    return Motor_SpeedRated_Pu(p_motor);
+    if (Motor_FieldWeakening_IsEnabled(&p_motor->P_MOTOR->Config.FieldWeakening) == true) { return INT16_MAX; }
 #endif
+    return Motor_SpeedVCircleOf_Pu(VBus_VNominal_Pu(p_motor->P_VBUS));
 }
+
+/* Within the freewheel limit [Motor_GetSpeedFreewheelLimit_Pu]: a float feeds the bus nothing */
+bool Motor_IsSpeedFreewheelLimitRange(Motor_T * p_motor) { return (math_abs(Motor_GetSpeedFeedback(p_motor->P_MOTOR)) < Motor_GetSpeedFreewheelLimit_Pu(p_motor)); }
 
 /* Validate config across modules: base Motor config + field-weakening speed-limit consistency */
 bool Motor_IsConfigValid(Motor_T * p_motor)
@@ -157,10 +167,13 @@ void Motor_ValidateConfig(Motor_T * p_motor)
     Motor_Config_ValidateVAlign(&p_context->Config);
 #if defined(MOTOR_FOC_FIELD_WEAKENING_ENABLE)
     Motor_Config_ValidateFw(&p_context->Config);
-    /* The speed limits, the full scale of [Motor_SetSpeedCmd_Norm], within the ceiling: rated when IfwLimit is 0, by the user or the sensor mode [Motor_Config_ValidateFwSensorMode] */
-    Motor_Config_ValidateSpeed(&p_context->Config, Motor_SpeedLimitCeiling_Pu(p_motor));
     // optionally add runtime current limit
 #endif
+    /*
+        The speed limits, the full scale of [Motor_SetSpeedCmd_Norm], within the ceiling: the circle when IfwLimit is 0, by the user or the sensor mode [Motor_Config_ValidateFwSensorMode].
+        Every build: a build without field weakening clipped nothing, though [Motor_IsConfigValid] checks the same ceiling.
+    */
+    Motor_Config_ValidateSpeed(&p_context->Config, Motor_SpeedLimitCeiling_Pu(p_motor));
 }
 
 /******************************************************************************/

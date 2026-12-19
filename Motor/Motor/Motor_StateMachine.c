@@ -267,11 +267,11 @@ static void Passive_Proc(Motor_T * p_motor)
 {
     /* Match Feedback to ProcAngleBemf on Resume */
     Motor_FOC_ProcCaptureAngleVBemf(p_motor->P_MOTOR);    // Motor_CommutationModeFn_Call(p_motor, Motor_FOC_ProcCaptureAngleVBemf, NULL /* Motor_SixStep_ProcPhaseObserve */);
-    // switch (Phase_ReadVOut(&p_motor->PHASE))
-    // {
-        // case PHASE_VOUT_Z:  if (!Motor_IsSpeedFreewheelLimitRange(p_motor->P_MOTOR)) { Phase_ActivateV0(&p_motor->PHASE); }   break;
-    //     default: break;
-    // }
+    /*
+        A coast pushed past the freewheel limit (downhill, towed) rectifies into the bus as a fault's float does: the same escalation as [Fault_Proc].
+        alternatively: leave for INTERVENTION_STATE_SPEED_ZERO, a controlled decel as a release above the limit takes [Run_InputRelease]; or check on entry only (the prior form).
+    */
+    Motor_ProcFreewheelLimit(p_motor);
 }
 
 static State_T * Passive_InputControl(Motor_T * p_motor, state_value_t phaseOutput)
@@ -800,7 +800,7 @@ static void Fault_Entry(Motor_T * p_motor)
 /* Escalate only: a floated bridge pushed past the freewheel limit rectifies into the bus. V0 then holds until the clear */
 static void Fault_Proc(Motor_T * p_motor)
 {
-    if ((Motor_IsSpeedFreewheelLimitRange(p_motor) == false) && (Phase_IsFloat(&p_motor->PHASE) == true)) { Phase_ActivateV0(&p_motor->PHASE); }
+    Motor_ProcFreewheelLimit(p_motor);
 }
 
 /* Fault State: Set accumulates (latches), Clear removes flags and re-verifies */

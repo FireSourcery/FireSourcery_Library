@@ -2,9 +2,9 @@
     Host test for the per ADC set: completion flags, immediate activation, deferred selection,
     and the completion that applies it. 1 ADC, no batch.
 
-    Build (host):
-        gcc -std=c23 -Wall -Wextra -I<library> -DHAL_PERIPHERAL_PATH_PLATFORM=.Test \
-            <library>/Peripheral/ADC/ADC_Sequence.test.c -o adc_sequence_test
+    Build (host), from the library root:
+        clang -std=c23 -O1 -fgnuc-version=4.2.1 -Wall -Wextra -I. -DHAL_PERIPHERAL_PATH_PLATFORM=Test \
+            Peripheral/ADC/ADC_Sequence.test.c -o Build/Test/ADC_Sequence.test.exe
 */
 #define ADC_HW_SEQUENCER_ENABLE true
 

@@ -55,8 +55,8 @@
 
         static const ADC_Sequence_T MOTOR0_I_PARTS[] =
         {
-            [0U] = ADC_SEQUENCE_FIELDS(&ADCS[0U], ADC_MASK_RANGE(ADC0_IA, 2U), NULL, NULL),
-            [1U] = ADC_SEQUENCE_FIELDS(&ADCS[1U], ADC_MASK(ADC1_IC), NULL, NULL),
+            [0U] = ADC_SEQUENCE(&ADCS[0U], ADC_MASK_RANGE(ADC0_IA, 2U), NULL, NULL),
+            [1U] = ADC_SEQUENCE(&ADCS[1U], ADC_MASK(ADC1_IC), NULL, NULL),
         };
 
         static ADC_Batch_T MOTOR0_I_BATCH = ADC_BATCH_INIT(MOTOR0_I_PARTS, Motor_OnBatchComplete, &Motors[0U]);
@@ -109,7 +109,7 @@ static inline bool _ADC_Batch_IsEachComplete(ADC_Batch_T * p_batch)
 
 static inline void _ADC_Batch_TakeEach(ADC_Batch_T * p_batch)
 {
-    for (uint8_t iPart = 0U; iPart < p_batch->PART_COUNT; iPart++) { (void)ADC_TakeFlags(p_batch->P_PARTS[iPart].P_ADC, p_batch->P_PARTS[iPart].CHANNELS); }
+    for (uint8_t iPart = 0U; iPart < p_batch->PART_COUNT; iPart++) { (void)ADC_ClearComplete(p_batch->P_PARTS[iPart].P_ADC, p_batch->P_PARTS[iPart].CHANNELS); }
 }
 
 /* Sends every part to its Hw. Only where every ADC of the trigger is idle: on init, or in the join */
@@ -157,6 +157,7 @@ static inline void ADC_BatchTrigger_OnComplete_ISR(ADC_BatchTrigger_T * p_trigge
         /*
             The selection applies here, 1 place reprogramming every part, so they cannot end up
             split across a trigger. Read after the handler, so a set selected from there applies now.
+            Not by each part at its own completion: Decision 0015.
         */
         ADC_Batch_T * p_next = p_trigger->p_Next;
         if (p_next != p_active) { _ADC_Batch_ActivateEachDma(p_next); p_trigger->p_Active = p_next; }

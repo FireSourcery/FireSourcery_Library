@@ -65,7 +65,7 @@ typedef enum Motor_Var_ConfigCalibration
     MOTOR_VAR_SENSOR_MODE,            /* RotorSensor_Id_T */
     MOTOR_VAR_DIRECTION_CALIBRATION,  /* Motor_DirectionCalibration_T */
     MOTOR_VAR_POLE_PAIRS,
-    MOTOR_VAR_KV,
+    MOTOR_VAR_KV,                     /* rpm per bus volt, M = 2 [Motor_SetKv] */
     MOTOR_VAR_SPEED_RATED,
     MOTOR_VAR_V_SPEED_TUNING,
     MOTOR_VAR_IA_ZERO_ADCU,
