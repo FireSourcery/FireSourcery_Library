@@ -3,8 +3,8 @@
     and the degenerate 1 part case.
 
     Build (host), from the library root:
-        clang -std=c23 -O1 -fgnuc-version=4.2.1 -Wall -Wextra -I. -DHAL_PERIPHERAL_PATH_PLATFORM=Test \
-            Peripheral/ADC/ADC_Batch.test.c -o Build/Test/ADC_Batch.test.exe
+        clang -std=c23 -O1 -fgnuc-version=4.2.1 -Wall -Wextra -IModules -DHAL_PERIPHERAL_PATH_PLATFORM=Test \
+            Modules/Peripheral/ADC/ADC_Batch.test.c -o Build/Test/ADC_Batch.test.exe
 */
 #define ADC_HW_SEQUENCER_ENABLE true
 

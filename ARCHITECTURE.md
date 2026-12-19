@@ -122,7 +122,7 @@ Each `Motor` composes its own state machine, FOC loop, sensor table and phase I/
 
 ## Integration
 
-1. Put the library root on the include path. Includes are root-relative, e.g. `#include "Motor/MotorController/MotorController.h"`.
+1. Put `Modules/` and `Include/` on the include path. Includes are relative to `Modules/`, e.g. `#include "Motor/MotorController/MotorController.h"`.
 2. Select the HAL with one define: `HAL_PERIPHERAL_PATH_PLATFORM=KE0x` for an in-tree platform, or `HAL_PERIPHERAL_PATH_DIRECTORY=<dir>` for a platform directory the application supplies.
 3. Define the board as `const` descriptors: peripherals, motors, and the `MotorController_T`.
 4. Call the thread entry points from their execution contexts:
@@ -138,130 +138,133 @@ Peripheral interrupts (UART, CAN, encoder edges) call their module's `*_ISR` han
 ## Directory Map
 
 ```text
-├── Docs/                                      ## architecture notes and findings, index Docs/README.md
-├── External/                                  ## vendor headers
-│   ├── CMSIS/                                 ## Cortex-M core
-│   └── S32K142/                               ## NXP S32K142 device
-├── Framework/                                 ## reusable engines, no peripheral access
-│   ├── LimitArray/                            ## multi-source derate arbitration
-│   ├── Protocol/                              ## request/response protocol engine
-│   │   └── Extension/                         ## data mode, flash loader, datagram
-│   ├── Ring/                                  ## ring buffer
-│   ├── StateMachine/                          ## hierarchical state machine
-│   │   └── Extension/                         ## composite machine parts
-│   ├── Timer/                                 ## software timers
-│   ├── Transient/                             ## triggered sample recorder
-│   └── Type/                                  ## shape of memory
-│       ├── Array/                             ## typed arrays
-│       ├── Bits/                              ## bit fields
-│       ├── Field/                             ## struct field get/set
-│       ├── Word/                              ## packed words, version
-│       ├── accessor.h                         ## accessor macros
-│       └── void_pointer.h                     ## pointer casts and copies
-├── Math/                                      ## numeric values, no hardware
-│   ├── Accumulator/                           ## saturating integrator
-│   ├── Angle/                                 ## angle and speed state, PLL
-│   ├── Filter/                                ## moving average
-│   ├── Fixed/                                 ## fract16 Q1.15, angle16
-│   ├── HAL/                                   ## fixed or float representation
-│   ├── Hysteresis/                            ## hysteresis band
-│   ├── Linear/                                ## linear maps, unit scaling
-│   ├── PID/                                   ## PID controller
-│   ├── Ramp/                                  ## slew-rate limited setpoint
-│   ├── Threshold/                             ## threshold levels
-│   ├── bits_math.h                            ## bit manipulation
-│   ├── edge_fn.h                              ## edge detection
-│   └── math_general.h                         ## min, max, clamp
-├── Motor/                                     ## motor control stack
-│   ├── Docs/                                  ## fixed-point notes, simulations
-│   ├── Motor/                                 ## one motor instance
-│   │   ├── Analog/                            ## phase ADC capture, offset calibration
-│   │   ├── Extension/                         ## motor table, debug hooks
-│   │   ├── Math/                              ## FOC math
-│   │   │   ├── FOC.c/h                        ## FOC state over the pure math
-│   │   │   ├── FOC_Ext.h                      ## current capture, loop helpers
-│   │   │   ├── foc_math.h                     ## Clarke, Park, limits
-│   │   │   ├── FOC_Sensorless.c/h             ## rotor position observer, superseded by Sensor/Sensorless/EmfObserver.h
-│   │   │   ├── foc_sensorless_math.h          ## back-EMF, SMO, PLL detector
-│   │   │   ├── motor_electrical_math.h        ## per-unit parameters, identification
-│   │   │   ├── smo_math.h                     ## sliding-mode switching function
-│   │   │   └── svpwm_math.h                   ## space vector modulation
-│   │   ├── Phase/                             ## 3-phase PWM output
-│   │   ├── Phase_Input/                       ## phase current and voltage capture
-│   │   ├── Sensor/                            ## RotorSensor interface, sensor table
-│   │   │   ├── Encoder/                       ## quadrature encoder
-│   │   │   ├── Hall/                          ## Hall sensors
-│   │   │   ├── Sensorless/                    ## stator as angle source: EmfObserver (Stator image, EMF estimate, AnglePll)
-│   │   │   └── SinCos/                        ## analog sin/cos
-│   │   ├── StateMachine/                      ## substates
-│   │   │   ├── Motor_Calibration.c/h          ## calibration entry
-│   │   │   ├── Motor_CalibrationElectrical.c  ## Rs, Ld, Lq identification
-│   │   │   ├── Motor_Intervention.c/h         ## zero torque, ramp-down, safe stop
-│   │   │   └── Motor_OpenLoop.c/h             ## alignment, open-loop start-up
-│   │   ├── VBus/                              ## DC bus voltage, supply limits
-│   │   ├── Motor.c/h                          ## Motor_T
-│   │   ├── Motor_Clock.h                      ## time references
-│   │   ├── Motor_Config.c/h                   ## configuration fields
-│   │   ├── Motor_Electrical.h                 ## speed base, electrical parameters
-│   │   ├── Motor_FOC.c/h                      ## FOC control loop
-│   │   ├── Motor_Include.h                    ## all Motor headers
-│   │   ├── Motor_StateMachine.c/h             ## motor states
-│   │   ├── Motor_Thread.h                     ## thread entry points
-│   │   ├── Motor_User.c/h                     ## user commands and status
-│   │   └── Motor_Var.c/h                      ## variables by ID
-│   ├── MotorController/                       ## system controller
-│   │   ├── AppTable/                          ## operating mode table
-│   │   ├── MotAnalogUser/                     ## throttle, brake, shifter, option pins
-│   │   ├── MotBuzzer/                         ## buzzer patterns
-│   │   ├── MotLimits/                         ## limit arbitration, disconnected
-│   │   ├── MotNvm/                            ## save and load configuration
-│   │   ├── Traction/                          ## traction operating mode
-│   │   ├── MotorController.c/h                ## MotorController_T
-│   │   ├── MotorController_Analog.c/h         ## ADC offset calibration
-│   │   ├── MotorController_App.h              ## operating mode interface
-│   │   ├── MotorController_Include.h          ## all controller headers
-│   │   ├── MotorController_MotProtocol.c/h    ## serial request table
-│   │   ├── MotorController_StateMachine.c/h   ## system states
-│   │   ├── MotorController_Thread.h           ## thread entry points
-│   │   ├── MotorController_User.c/h           ## user commands
-│   │   └── MotorController_Var.c/h            ## variables by ID
-│   ├── MotProtocol/                           ## wire protocols
-│   │   ├── CANopen/                           ## object dictionary, SDO, PDO
-│   │   ├── Cia402/                            ## CiA 402 drive profile
-│   │   ├── MotCan/                            ## motor variables over SDO
-│   │   ├── MotVarId/                          ## variable IDs shared with host tools
-│   │   ├── MotPacket.c/h                      ## serial packet format
-│   │   └── MotProtocol.c/h                    ## serial requests, flash loader
-│   └── Version.h                              ## library version
-├── Peripheral/                                ## peripheral abstraction
-│   ├── ADC/                                   ## converters, channel sets, conversions
-│   ├── CAN/                                   ## CAN driver and services
-│   ├── ClockTimer/                            ## hardware timer
-│   ├── HAL/                                   ## HAL path selection
-│   │   └── Platform/                          ## register access per MCU
-│   │       └── KE0x/                          ## Kinetis KE0x
-│   ├── NvMemory/                              ## non-volatile memory
-│   │   ├── EEPROM/                            ## EEPROM driver
-│   │   ├── Flash/                             ## Flash driver
-│   │   └── NvMemory/                          ## common operations
-│   ├── Pin/                                   ## GPIO pin
-│   ├── PWM/                                   ## PWM output
-│   ├── SPI/                                   ## SPI master
-│   ├── UART/                                  ## buffered UART
-│   └── Xcvr/                                  ## message transport interface
-├── System/                                    ## Cortex-M core services
-│   ├── BootRef/                               ## bootloader shared reference
-│   ├── Critical/                              ## critical sections
-│   ├── Reboot/                                ## reset
-│   └── SysTime/                               ## SysTick millisecond time
-└── Transducer/                                ## sensors and actuators
-    ├── Blinky/                                ## indicator pin patterns
-    ├── Encoder/                               ## quadrature decode, M/T speed
-    ├── Monitor/                               ## threshold monitors
-    │   ├── Base/                              ## range monitor, derate
-    │   ├── Heat/                              ## thermistor temperature
-    │   └── Voltage/                           ## voltage divider
-    ├── Pulse/                                 ## pulse edge timing
-    └── UserIn/                                ## analog and digital user inputs
+├── Docs/                                           ## architecture notes and findings, index Docs/README.md
+├── External/                                       ## vendor headers
+│   ├── CMSIS/                                      ## Cortex-M core
+│   └── S32K142/                                    ## NXP S32K142 device
+├── Include/                                        ## headers an application includes by bare name
+├── Modules/                                        ## package-like units, no repository or manifest of their own; the include root
+│   ├── Framework/                                  ## reusable engines, no peripheral access
+│   │   ├── LimitArray/                             ## multi-source derate arbitration
+│   │   ├── Protocol/                               ## request/response protocol engine
+│   │   │   └── Extension/                          ## data mode, flash loader, datagram
+│   │   ├── Ring/                                   ## ring buffer
+│   │   ├── StateMachine/                           ## hierarchical state machine
+│   │   │   └── Extension/                          ## composite machine parts
+│   │   ├── Timer/                                  ## software timers
+│   │   ├── Transient/                              ## triggered sample recorder
+│   │   └── Type/                                   ## shape of memory
+│   │       ├── Array/                              ## typed arrays
+│   │       ├── Bits/                               ## bit fields
+│   │       ├── Field/                              ## struct field get/set
+│   │       ├── Word/                               ## packed words, version
+│   │       ├── accessor.h                          ## accessor macros
+│   │       └── void_pointer.h                      ## pointer casts and copies
+│   ├── Math/                                       ## numeric values, no hardware
+│   │   ├── Accumulator/                            ## saturating integrator
+│   │   ├── Angle/                                  ## angle and speed state, PLL
+│   │   ├── Filter/                                 ## moving average
+│   │   ├── Fixed/                                  ## fract16 Q1.15, angle16
+│   │   ├── HAL/                                    ## fixed or float representation
+│   │   ├── Hysteresis/                             ## hysteresis band
+│   │   ├── Linear/                                 ## linear maps, unit scaling
+│   │   ├── PID/                                    ## PID controller
+│   │   ├── Ramp/                                   ## slew-rate limited setpoint
+│   │   ├── Threshold/                              ## threshold levels
+│   │   ├── bits_math.h                             ## bit manipulation
+│   │   ├── edge_fn.h                               ## edge detection
+│   │   └── math_general.h                          ## min, max, clamp
+│   ├── Motor/                                      ## motor control stack
+│   │   ├── Docs/                                   ## fixed-point notes, simulations
+│   │   ├── Motor/                                  ## one motor instance
+│   │   │   ├── Analog/                             ## phase ADC capture, offset calibration
+│   │   │   ├── Extension/                          ## motor table, debug hooks
+│   │   │   ├── Math/                               ## FOC math
+│   │   │   │   ├── FOC.c/h                         ## FOC state over the pure math
+│   │   │   │   ├── FOC_Ext.h                       ## current capture, loop helpers
+│   │   │   │   ├── foc_math.h                      ## Clarke, Park, limits
+│   │   │   │   ├── FOC_Sensorless.c/h              ## rotor position observer, superseded by Sensor/Sensorless/EmfObserver.h
+│   │   │   │   ├── foc_sensorless_math.h           ## back-EMF, SMO, PLL detector
+│   │   │   │   ├── motor_electrical_math.h         ## per-unit parameters, identification
+│   │   │   │   ├── smo_math.h                      ## sliding-mode switching function
+│   │   │   │   └── svpwm_math.h                    ## space vector modulation
+│   │   │   ├── Phase/                              ## 3-phase PWM output
+│   │   │   ├── Phase_Input/                        ## phase current and voltage capture
+│   │   │   ├── Sensor/                             ## RotorSensor interface, sensor table
+│   │   │   │   ├── Encoder/                        ## quadrature encoder
+│   │   │   │   ├── Hall/                           ## Hall sensors
+│   │   │   │   ├── Sensorless/                     ## stator as angle source: EmfObserver (Stator image, EMF estimate, AnglePll)
+│   │   │   │   └── SinCos/                         ## analog sin/cos
+│   │   │   ├── StateMachine/                       ## substates
+│   │   │   │   ├── Motor_Calibration.c/h           ## calibration entry
+│   │   │   │   ├── Motor_CalibrationElectrical.c   ## Rs, Ld, Lq identification
+│   │   │   │   ├── Motor_Intervention.c/h          ## zero torque, ramp-down, safe stop
+│   │   │   │   └── Motor_OpenLoop.c/h              ## alignment, open-loop start-up
+│   │   │   ├── VBus/                               ## DC bus voltage, supply limits
+│   │   │   ├── Motor.c/h                           ## Motor_T
+│   │   │   ├── Motor_Clock.h                       ## time references
+│   │   │   ├── Motor_Config.c/h                    ## configuration fields
+│   │   │   ├── Motor_Electrical.h                  ## speed base, electrical parameters
+│   │   │   ├── Motor_FOC.c/h                       ## FOC control loop
+│   │   │   ├── Motor_Include.h                     ## all Motor headers
+│   │   │   ├── Motor_StateMachine.c/h              ## motor states
+│   │   │   ├── Motor_Thread.h                      ## thread entry points
+│   │   │   ├── Motor_User.c/h                      ## user commands and status
+│   │   │   └── Motor_Var.c/h                       ## variables by ID
+│   │   ├── MotorController/                        ## system controller
+│   │   │   ├── AppTable/                           ## operating mode table
+│   │   │   ├── MotAnalogUser/                      ## throttle, brake, shifter, option pins
+│   │   │   ├── MotBuzzer/                          ## buzzer patterns
+│   │   │   ├── MotLimits/                          ## limit arbitration, disconnected
+│   │   │   ├── MotNvm/                             ## save and load configuration
+│   │   │   ├── Traction/                           ## traction operating mode
+│   │   │   ├── MotorController.c/h                 ## MotorController_T
+│   │   │   ├── MotorController_Analog.c/h          ## ADC offset calibration
+│   │   │   ├── MotorController_App.h               ## operating mode interface
+│   │   │   ├── MotorController_Include.h           ## all controller headers
+│   │   │   ├── MotorController_MotProtocol.c/h     ## serial request table
+│   │   │   ├── MotorController_StateMachine.c/h    ## system states
+│   │   │   ├── MotorController_Thread.h            ## thread entry points
+│   │   │   ├── MotorController_User.c/h            ## user commands
+│   │   │   └── MotorController_Var.c/h             ## variables by ID
+│   │   ├── MotProtocol/                            ## wire protocols
+│   │   │   ├── CANopen/                            ## object dictionary, SDO, PDO
+│   │   │   ├── Cia402/                             ## CiA 402 drive profile
+│   │   │   ├── MotCan/                             ## motor variables over SDO
+│   │   │   ├── MotVarId/                           ## variable IDs shared with host tools
+│   │   │   ├── MotPacket.c/h                       ## serial packet format
+│   │   │   └── MotProtocol.c/h                     ## serial requests, flash loader
+│   │   └── Version.h                               ## library version
+│   ├── Peripheral/                                 ## peripheral abstraction
+│   │   ├── ADC/                                    ## converters, channel sets, conversions
+│   │   ├── CAN/                                    ## CAN driver and services
+│   │   ├── ClockTimer/                             ## hardware timer
+│   │   ├── HAL/                                    ## HAL path selection
+│   │   │   └── Platform/                           ## register access per MCU
+│   │   │       └── KE0x/                           ## Kinetis KE0x
+│   │   ├── NvMemory/                               ## non-volatile memory
+│   │   │   ├── EEPROM/                             ## EEPROM driver
+│   │   │   ├── Flash/                              ## Flash driver
+│   │   │   └── NvMemory/                           ## common operations
+│   │   ├── Pin/                                    ## GPIO pin
+│   │   ├── PWM/                                    ## PWM output
+│   │   ├── SPI/                                    ## SPI master
+│   │   ├── UART/                                   ## buffered UART
+│   │   └── Xcvr/                                   ## message transport interface
+│   ├── System/                                     ## Cortex-M core services
+│   │   ├── BootRef/                                ## bootloader shared reference
+│   │   ├── Critical/                               ## critical sections
+│   │   ├── Reboot/                                 ## reset
+│   │   └── SysTime/                                ## SysTick millisecond time
+│   └── Transducer/                                 ## sensors and actuators
+│       ├── Blinky/                                 ## indicator pin patterns
+│       ├── Encoder/                                ## quadrature decode, M/T speed
+│       ├── Monitor/                                ## threshold monitors
+│       │   ├── Base/                               ## range monitor, derate
+│       │   ├── Heat/                               ## thermistor temperature
+│       │   └── Voltage/                            ## voltage divider
+│       ├── Pulse/                                  ## pulse edge timing
+│       └── UserIn/                                 ## analog and digital user inputs
+└── Scripts/                                        ## document link maintenance
 ```
 

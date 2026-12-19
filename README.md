@@ -43,12 +43,12 @@ Common interface for system-level functions; thin abstraction over remaining har
 - `Framework/Type` — shape of memory; type definitions and containers.
 
 ## Further reading
-- [State machine architecture](Framework/StateMachine/Architecture.md): state tree, transitions, inputs, threading, adding a state
-- [Protocol engine](Framework/Protocol/README.md): receive pipeline and request flow traces
-- [MotVar over CANopen SDO](Motor/MotProtocol/MotCan/README.md): object dictionary contract and frame layout
+- [State machine architecture](Modules/Framework/StateMachine/Architecture.md): state tree, transitions, inputs, threading, adding a state
+- [Protocol engine](Modules/Framework/Protocol/README.md): receive pipeline and request flow traces
+- [MotVar over CANopen SDO](Modules/Motor/MotProtocol/MotCan/README.md): object dictionary contract and frame layout
 - [Fixed-point quantities](Docs/Conventions/FixedPoint.md): representation, units, naming
-- [Per-unit electrical bases](Motor/Motor/Math/motor_electrical_math.md): ψ and L scaling
-- [ADC conversion sets](Peripheral/ADC/README.md): coordinating conversions across converters
+- [Per-unit electrical bases](Modules/Motor/Motor/Math/motor_electrical_math.md): ψ and L scaling
+- [ADC conversion sets](Modules/Peripheral/ADC/README.md): coordinating conversions across converters
 - [Config, State, Ref](Docs/Conventions/ConfigStateRef.md): one writable copy per persisted value
 
 ## License

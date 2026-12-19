@@ -40,9 +40,9 @@ Obsidian overlay, generated indexes); the summary line is the `description` prop
 | Document | Home |
 |---|---|
 | Principles, conventions, patterns | here, in their folders, tracked with the code they describe |
-| A module's notes | the module's folder, beside the source they describe (`Motor/Motor/Motor_StateMachine.md` next to `Motor_StateMachine.c`); a stack-wide note at the stack's root (`Motor/StateMachineOverview.md`) |
-| A folder's own notes: what it holds, its layers, why it is built that way | that folder's `README.md` ([Peripheral/README.md](../Peripheral/README.md)), which is also its GitHub landing page |
-| A design document whose topic spans modules | [Design/](Design/README.md), or under `Motor/Docs/` when it stays inside the motor stack; the owner picks which notes move there |
+| A module's notes | the module's folder, beside the source they describe (`Motor/Motor/Motor_StateMachine.md` next to `Motor_StateMachine.c`) |
+| A folder's own notes: what it holds, its layers, why it is built that way | that folder's `README.md` ([Modules/Peripheral/README.md](../Modules/Peripheral/README.md)), which is also its GitHub landing page |
+| A design document whose topic spans modules | [Design/](Design/README.md), or `Motor/Docs/Design/` when it stays inside the motor stack (`StateMachineOverview.md`, `ThreadOwnership.md`); the owner picks which notes move there |
 | Simulations | `Motor/Docs/Simulation/<topic>/` |
 | External publications | [Literature/](Literature/README.md), and `Motor/Docs/Literature/` for the motor stack |
 

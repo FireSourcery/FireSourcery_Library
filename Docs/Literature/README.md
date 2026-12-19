@@ -9,4 +9,4 @@ External publications the library's docs and code cite, kept as published. Nothi
 | `n3574.pdf` | WG14 N3574 |
 | `MCUBOOTRM.pdf` | NXP's MCU bootloader reference manual |
 
-The motor stack's application notes, papers and PWM figures are in [Motor/Docs/Literature/](../../Motor/Docs/Literature/).
+The motor stack's application notes, papers and PWM figures are in [Motor/Docs/Literature/](../../Modules/Motor/Docs/Literature/).

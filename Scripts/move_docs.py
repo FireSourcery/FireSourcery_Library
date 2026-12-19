@@ -1,10 +1,11 @@
 """Move files in the repo and rewrite what points at them.
 
-usage: python Scripts/move_docs.py MOVES [--roots FILE] [--repo DIR] [--apply] [-v]
+usage: python Scripts/move_docs.py MOVES [--roots FILE] [--repo DIR] [--moved] [--apply] [-v]
 
 MOVES   a text file, one move per line: `old -> new`, paths relative to the repo root. `#` starts a comment.
 --roots a file naming folders outside the repo that cite its files (Scripts/README.md).
 --repo  the repo root. Default: the parent of this script's folder.
+--moved the files already sit at their new paths: move nothing, and rewrite only the links that are broken.
 --apply move and rewrite. Without it, print what would change.
 
 Rewritten:
@@ -44,6 +45,7 @@ def main():
     parser.add_argument('moves')
     parser.add_argument('--roots')
     parser.add_argument('--repo', default=doc_links.default_repo())
+    parser.add_argument('--moved', action='store_true', help='the files are already at their new paths: repair broken links only')
     parser.add_argument('--apply', action='store_true')
     parser.add_argument('-v', '--verbose', action='store_true', help='print every change, not the first six per file')
     args = parser.parse_args()
@@ -53,6 +55,7 @@ def main():
     repo = os.path.abspath(args.repo)
     moves = load_moves(args.moves)
     moved = {doc_links.norm(os.path.join(repo, old)): os.path.normpath(os.path.join(repo, new)) for old, new in moves.items()}
+    origin = {doc_links.norm(new_abs): os.path.normpath(os.path.join(repo, old)) for old, new_abs in zip(moves, moved.values())}
 
     def repo_path(path):
         return os.path.relpath(path, repo).replace('\\', '/')
@@ -62,8 +65,12 @@ def main():
             path = doc_links.relative_path(target)
             if path is None:
                 return None
+            if args.moved and os.path.exists(os.path.normpath(os.path.join(os.path.dirname(file_new), path))):
+                return None  # valid from where the file sits now
             old_abs = os.path.normpath(os.path.join(os.path.dirname(file_old), path))
             new_abs = moved.get(doc_links.norm(old_abs))
+            if args.moved and new_abs is None and not os.path.exists(old_abs):
+                return None  # broken before the move as well
             new_target, new_label = target, label
             if new_abs or file_new != file_old:
                 rel = os.path.relpath(new_abs or old_abs, os.path.dirname(file_new)).replace('\\', '/')
@@ -100,10 +107,13 @@ def main():
     changed = []
     files = doc_links.collect(repo, args.roots)
     for path, mode in sorted(files.items()):
-        file_new = moved.get(doc_links.norm(path), path)
+        if args.moved:
+            file_old, file_new = origin.get(doc_links.norm(path), path), path
+        else:
+            file_old, file_new = path, moved.get(doc_links.norm(path), path)
         text = doc_links.read(path)
         log = []
-        new_text = rewrite_links(text, path, file_new, log) if path.endswith('.md') else text
+        new_text = rewrite_links(text, file_old, file_new, log) if path.endswith('.md') else text
         if mode in (FULL, REPORT):
             new_text = rewrite_mentions(new_text, log)
         if new_text != text:
@@ -119,18 +129,24 @@ def main():
         if not args.verbose and len(log) > 6:
             print('    ...')
 
-    missing = [old for old in moves if not os.path.isfile(os.path.join(repo, old))]
-    taken = [new for new in moves.values() if os.path.exists(os.path.join(repo, new))]
-    for old in missing:
-        print('\nMISSING source: ' + old)
-    for new in taken:
-        print('\nEXISTS already: ' + new)
+    if args.moved:
+        missing = [new for new in moves.values() if not os.path.isfile(os.path.join(repo, new))]
+        taken = [old for old in moves if os.path.exists(os.path.join(repo, old))]
+    else:
+        missing = [old for old in moves if not os.path.isfile(os.path.join(repo, old))]
+        taken = [new for new in moves.values() if os.path.exists(os.path.join(repo, new))]
+    for path in missing:
+        print('\nMISSING: ' + path)
+    for path in taken:
+        print('\nEXISTS, and should not: ' + path)
     if not args.apply:
-        print('\ndry run: nothing moved. --apply to move and rewrite.')
+        print('\ndry run: nothing changed. --apply to do it.')
         return
     if missing or taken:
         raise SystemExit('nothing moved: fix the moves file first.')
 
+    if args.moved:
+        moves = {}
     tracked = subprocess.run(['git', '-C', repo, 'ls-files', '-z'], capture_output=True, check=True).stdout.decode('utf-8', 'surrogateescape')
     tracked = set(doc_links.norm(os.path.join(repo, rel)) for rel in tracked.split('\0') if rel)
     for old, new in moves.items():

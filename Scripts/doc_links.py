@@ -82,10 +82,14 @@ def outside_files(roots, exts=TEXT_EXTS):
 
 
 def collect(repo, roots_file=None, exts=TEXT_EXTS):
-    files = repo_files(repo, exts)
+    """{path: mode} for the repo and the roots. A root inside the repo sets its files' mode, and skip applies to both."""
+    files = {norm(path): (path, mode) for path, mode in repo_files(repo, exts).items()}
     if roots_file:
-        files.update(outside_files(load_roots(roots_file), exts))
-    return files
+        roots = load_roots(roots_file)
+        files.update({norm(path): (path, mode) for path, mode in outside_files(roots, exts).items()})
+        skips = [root for kind, root in roots if kind == 'skip']
+        files = {key: entry for key, entry in files.items() if not any(under(entry[0], skip) for skip in skips)}
+    return dict(files.values())
 
 
 def read(path):

@@ -3,7 +3,7 @@
 **Rule** — A module's host unit test sits beside the module as `<Module>.test.c`, on Unity, with its build line at the head of the file.
 **Backed by** — coordination.
 **Instead of** — the git-ignored `.Test/` folder at the library root, one folder and Makefile per test.
-**Instance** — [Math/PID/PID.test.c](../../Math/PID/PID.test.c).
+**Instance** — [Modules/Math/PID/PID.test.c](../../Modules/Math/PID/PID.test.c).
 **From** — the owner, 2026-12-15, "for now".
 
 | What | Where |
@@ -17,8 +17,8 @@
 
 ```sh
 # from the library root
-clang -std=c23 -O1 -fgnuc-version=4.2.1 -I. -IExternal/Unity \
-    Math/PID/PID.test.c Math/PID/PID.c Math/Fixed/fixed.c External/Unity/unity.c -o Build/Test/PID.test.exe
+clang -std=c23 -O1 -fgnuc-version=4.2.1 -IModules -IExternal/Unity \
+    Modules/Math/PID/PID.test.c Modules/Math/PID/PID.c Modules/Math/Fixed/fixed.c External/Unity/unity.c -o Build/Test/PID.test.exe
 ```
 
 - **Firmware never links a test.** Firmware builds list their sources (Kelly_KMC `CMake/CMakeLists.txt`), so a

@@ -75,7 +75,7 @@ ApplyUpUntil(p_start, p_end, p_context, STATE_VISIT_TRANSITION_OF_OUTPUT, 0);
 ```
 
 #### One loop serves every operation because it takes the operation.
-In [_State_Node.c](../../Framework/StateMachine/_State_Node.c), three visitors (`AcceptInputVisitor`, `TransitionOfOutputVisitor`, `ExitVisitor`) reach `ApplyUpUntil` from five callers, each with its own bound.
+In [_State_Node.c](../../Modules/Framework/StateMachine/_State_Node.c), three visitors (`AcceptInputVisitor`, `TransitionOfOutputVisitor`, `ExitVisitor`) reach `ApplyUpUntil` from five callers, each with its own bound.
 
 #### The visitor type carries a slot each operation ignores.
 `State_Visitor_T` takes `p_context` and `opt`; `AcceptInputVisitor` drops the first and `TransitionOfOutputVisitor` the second. An optional parameter is refused on an API. Here the type is file-`static`, so no caller sees a slot: [ParameterizedFunction.md](../Patterns/ParameterizedFunction.md), behind the API.

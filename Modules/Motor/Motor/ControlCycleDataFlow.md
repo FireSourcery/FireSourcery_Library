@@ -1,6 +1,6 @@
 # Control Cycle Data Flow
 
-One control cycle of the current loop, from the ADC's counts to the PWM compare registers, one lane per thread: which `FOC_T` / `Motor_Context_T` field holds each value and in what unit. The units are [FixedPoint.md](../../Docs/Conventions/FixedPoint.md)'s: counts, fract16 pu of a base, angle16, duty as fract16 of the period, timer ticks. Which thread owns each field across the boundary: [ThreadOwnership.md](../ThreadOwnership.md). The limits that bound the PI: [LimitChain.md](LimitChain.md). The sample's timing: [CurrentSampling.md](ADC/CurrentSampling.md).
+One control cycle of the current loop, from the ADC's counts to the PWM compare registers, one lane per thread: which `FOC_T` / `Motor_Context_T` field holds each value and in what unit. The units are [FixedPoint.md](../../../Docs/Conventions/FixedPoint.md)'s: counts, fract16 pu of a base, angle16, duty as fract16 of the period, timer ticks. Which thread owns each field across the boundary: [ThreadOwnership.md](../Docs/Design/ThreadOwnership.md). The limits that bound the PI: [LimitChain.md](LimitChain.md). The sample's timing: [CurrentSampling.md](ADC/CurrentSampling.md).
 
 ## Flow
 

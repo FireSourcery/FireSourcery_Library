@@ -29,10 +29,10 @@
 - **Rows and columns expose symmetry.** Where clauses share a form (the cases of one parameter, a value and its complement, one quantity per phase), set them as rows, one case per row, the shared parts aligned in columns. Apply it unsparingly: two parallel clauses are enough. C comments align with spaces; markdown uses a table. [Docs/Conventions/Comments.md](Docs/Conventions/Comments.md#layout)
 - Extensive descriptions go in a separate markdown file, such as architecture notes.
 - Architecture notes live in `Docs/`: Principles, Conventions, Patterns, Design. Index: [Docs/README.md](Docs/README.md). External publications are in `Docs/Literature/` and `Motor/Docs/Literature/`. Decisions and Findings are kept outside the repo until design docs replace them: cite one by name (Decision 0014), never by path.
-- A module's notes live beside its source. A folder's own notes are its `README.md`. A design document whose topic spans modules goes in `Docs/Design/` (index in its `README.md`), or under `Motor/Docs/` inside the motor stack; the owner picks which notes move there, so move none unasked. `<Topic>.md` is the sheet, and `<Topic>.exp.md`, its detail and record, stays next to it. [Docs/README.md](Docs/README.md)
+- A module's notes live beside its source. A folder's own notes are its `README.md`. A design document whose topic spans modules goes in `Docs/Design/` (index in its `README.md`), or in `Motor/Docs/Design/` inside the motor stack; the owner picks which notes move there, so move none unasked. `<Topic>.md` is the sheet, and `<Topic>.exp.md`, its detail and record, stays next to it. [Docs/README.md](Docs/README.md)
 - A doc leads with a reference sheet of what is the case: facts, rules, options and their defaults, limits, and what is not measured. Derivations, each experiment, and verification logs go in files of their own.
 - **Keep dated material apart from reference material.** History (logs, results, decisions, finished plans) is kept apart from documents that describe how things are now.
-- Simulations go in `Motor/Docs/Simulation/<topic>/` with their plots; conventions in its [README.md](Motor/Docs/Simulation/README.md).
+- Simulations go in `Motor/Docs/Simulation/<topic>/` with their plots; conventions in its [README.md](Modules/Motor/Docs/Simulation/README.md).
 - Tracked files carry no absolute paths: relative to the repo or a sibling checkout, or a `<placeholder>` for a machine's tool.
 
 ### Self-Improvement Loop
@@ -49,7 +49,7 @@
 ## Key Conventions
 
 ### Architecture Patterns
-- **HAL abstraction**: Hardware access through `HAL_*.h` headers with platform-specific implementations. A platform function the Peripheral layer does not call, used by the Board only, takes the platform prefix (`S32_`, `KE0x_`), and becomes `HAL_` when a Peripheral module needs it. [Peripheral/README.md](Peripheral/README.md)
+- **HAL abstraction**: Hardware access through `HAL_*.h` headers with platform-specific implementations. A platform function the Peripheral layer does not call, used by the Board only, takes the platform prefix (`S32_`, `KE0x_`), and becomes `HAL_` when a Peripheral module needs it. [Modules/Peripheral/README.md](Modules/Peripheral/README.md)
 - HAL functions must have focused signatures, few and focused parameters. Split logic into granular blocks.
 - **Thread/ISR separation**: `_Thread.h` files define periodic processing functions; ISR-safe boundaries are explicit
 - **State machines**: Hierarchical state machine framework in `Framework/StateMachine/` used extensively for motor control states.

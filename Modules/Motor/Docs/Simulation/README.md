@@ -33,4 +33,4 @@ design lands here, not only in a scratchpad, with its plot saved beside it.
 - **Environment.** matplotlib is installed for the system Python 3.14
   (`C:\Program Files\Python314\python`), not in a repo `.venv`.
 - **Not here.** Build and verification byproducts (replays, objdiff) stay in the scratchpad.
-  A module's unit test sits beside it: [UnitTests.md](../../../Docs/Conventions/UnitTests.md).
+  A module's unit test sits beside it: [UnitTests.md](../../../../Docs/Conventions/UnitTests.md).

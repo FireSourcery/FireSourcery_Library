@@ -36,7 +36,7 @@
 
 /******************************************************************************/
 /*!
-    @brief State diagram: Motor/MotorController/MotorController_StateMachine.md. Design rules: Motor/StateMachineOverview.exp.md
+    @brief State diagram: Motor/MotorController/MotorController_StateMachine.md. Design rules: Motor/Docs/Design/StateMachineOverview.exp.md
 */
 /******************************************************************************/
 

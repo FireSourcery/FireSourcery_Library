@@ -78,7 +78,7 @@ means decides the form, not its size alone. The kinds behind these forms are in
   `static inline` ([StructSemantics.md](../Principles/StructSemantics.md)).
 - **`struct snake_case` stays in the pure layer.** It is never a field of a `Module_Name_T`, and
   never a parameter or return of a `Module_Verb` function. Known exception: `Angle_UnitVector`
-  ([Angle.h](../../Math/Angle/Angle.h)) returns `struct fract16_xy` to `AnglePll_ProcVector`.
+  ([Angle.h](../../Modules/Math/Angle/Angle.h)) returns `struct fract16_xy` to `AnglePll_ProcVector`.
 - The representations, such as `fract16_t` as Q1.15, are in [FixedPoint.md](FixedPoint.md).
 
 ### Role suffixes
@@ -198,7 +198,7 @@ A group reads as an object and its method, `branch.CallInput()`. The scope prefi
 | `_ISR` | An interrupt handler | `ADC_OnComplete_ISR` |
 | `On` plus an event | Called when the event occurs | `ADC_OnComplete_ISR` |
 | `HAL_` | Hardware abstraction layer | `HAL_Pin_ToggleOutput` |
-| Platform name | A platform function outside the HAL interface, called by the Board; becomes `HAL_` when a Peripheral module needs it ([Peripheral/README.md](../../Peripheral/README.md)) | `S32_PDB_ConfigChannel`, `KE0x_ADC_InitHwTriggerFtm2` |
+| Platform name | A platform function outside the HAL interface, called by the Board; becomes `HAL_` when a Peripheral module needs it ([Modules/Peripheral/README.md](../../Modules/Peripheral/README.md)) | `S32_PDB_ConfigChannel`, `KE0x_ADC_InitHwTriggerFtm2` |
 
 ### Verbs on the module's own data
 
