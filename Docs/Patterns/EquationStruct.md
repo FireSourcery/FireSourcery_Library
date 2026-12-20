@@ -1,3 +1,8 @@
+---
+type: pattern
+level: design
+---
+
 # Equation in a struct
 
 A stateful math module is one published equation, with its coefficients and its state bound into a
@@ -5,14 +10,16 @@ struct. Inputs come in as arguments; outputs that other blocks read are stored. 
 model of a physical part: `Stator_Orthogonal_T` is the stator equation on two orthogonal axes, the
 virtual α/β of the stationary frame or the d/q of an estimated one, with the extended-EMF L = Lq.
 
-**Level** — design.
+## Force
 
-**Force** — The equation runs every tick on new inputs. Its coefficients change rarely and its state
+The equation runs every tick on new inputs. Its coefficients change rarely and its state
 carries from tick to tick; neither should be re-supplied at every call site. What stays still is the
 equation's structure: which coefficients exist and how they are tied. What varies is their values
 and the operands.
 
-**Shape** — The pure function takes every quantity as an argument, most constant first, which orders
+## Shape
+
+The pure function takes every quantity as an argument, most constant first, which orders
 them coefficients, then state, then inputs. The struct binds that leading prefix. Its step passes
 the inputs and stores the result.
 
@@ -118,7 +125,7 @@ flowchart LR
     ANG -->|"Angle, Delta"| RS["RotorSensor_State_T"]
 ```
 
-**In code**
+## In code
 
 - `Accumulator_T` — `Math/Accumulator/Accumulator.h`, over `accumulator`
 - `MovAvg_T` — `Math/Filter/MovAvg.h`, over `mov_avg`
@@ -130,13 +137,14 @@ flowchart LR
 - `FOC_T` — `Motor/Motor/Math/FOC.h`
 - `EmfObserver_T` — `Motor/Motor/Model/EmfObserver.h`, a composition: the stator equation in two frames, the filters on its error (`smo_z`, `lpf_step`), and the tracker
 
-**Related**
+## Related
+
 - Module struct caches output, similar other async object that `Proc` runs to completion. In the equation case, the output is further required to feed into the next input.
 - Inputs take in from function parameters e.g. Module_Input(Module_T * module, int, int)
 - a specialized domain model. struct fields name the coefficient that would indexes in a matrix or vector math operation.
 - in a system model, where functions feed into the next, the out composite struct boundary block is determined by the thread it operates on, i.e tick.
 
-**Rejected**
+## Rejected
 
 - **Indexed coefficients**, a dense A, B, C, D or a coefficient array behind one generic step. One
   code path serves every model, but zero entries are stored, every coefficient shares one
@@ -149,7 +157,9 @@ flowchart LR
   serves several parts (both αβ axes, the observer's model axes), and the αβ stator's windings are
   already virtual.
 
-**Source** — precedents:
+## Source
+
+Precedents:
 
 - CMSIS-DSP `arm_pid_instance_q15`, in `CMSIS/DSP/Include/dsp/controller_functions.h`. It keeps
   the named Kp, Ki, Kd beside the derived `A0 = Kp + Ki + Kd`, `A1 = −Kp − 2Kd`, `A2 = Kd`, which

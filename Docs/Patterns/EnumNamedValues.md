@@ -1,18 +1,25 @@
+---
+type: pattern
+level: idiom
+---
+
 # Enum Named Values
 
 The enumerators are values of the quantity the enum classifies, in that quantity's units. Converting
 between the quantity and the enum is then arithmetic, such as a mask, a sign, `abs` or a product,
 instead of a table or a switch. The bound-value form makes each enumerator the lower bound of its range.
 
-**Level** — idiom.
+## Force
 
-**Force** — An enum classifies a quantity: which quadrant an angle is in, which side and level of a
+An enum classifies a quantity: which quadrant an angle is in, which side and level of a
 band a reading is in, which direction something turns. The input varies. The mapping between the
 quantity and its class has to stay fixed, and so does every query on the class. With sequential
 enumerators 0, 1, 2, … that mapping has to be written in both directions (to classify a value and
 to recover it), plus a switch for each query.
 
-**Shape** — two forms.
+## Shape
+
+Two forms.
 
 Bound value: each enumerator is the lower bound of its range. When the ranges are equal powers of
 two, a mask classifies, and the masked value is the enumerator.
@@ -53,7 +60,7 @@ static inline bool RangeMonitor_IsSeverityRising(const RangeMonitor_T * p_monito
 A direction of ±1 is the signed form with a single level, and the value is used as a multiplier.
 `Motor_QuadrantId` builds a class as a product: `motion * (1 + generating + plugging)`.
 
-**Rules**
+### Rules
 
 - **The set is closed.** Every value the arithmetic can produce is an enumerator: the quadrant mask
   gives one of four, and `abs` of a range status gives one of the three `Monitor_Status_T`. A
@@ -83,7 +90,7 @@ A direction of ±1 is the signed form with a single level, and the value is used
   without any compiler error. The enum states the relation its arithmetic relies on, as the
   `@warning` on `RangeMonitor_Status_T` does.
 
-**In code**
+## In code
 
 | Enum | Form | Arithmetic | Path |
 |---|---|---|---|
@@ -93,7 +100,7 @@ A direction of ±1 is the signed form with a single level, and the value is used
 | `Motor_QuadrantId_T` | signed level | `motion * (1 + generating + plugging)` | `Motor/Motor/Model/Motor_Types.h` |
 | `sign_t`, `Motor_Direction_T` | sign | `OpenLoopRampSpeedFinal_Pu * Motor_Direction(p_context)`, `Config.DirectionForward * Motor_Direction(p_motor)` | `Math/math_general.h`, `Motor/Motor/Motor.h` |
 
-**Rejected**
+## Rejected
 
 - **Sequential enumerators, with a table or switch in each direction.** Classifying and recovering
   the value become two mappings that must be kept in step, and each query (severity, direction)
@@ -102,11 +109,15 @@ A direction of ±1 is the signed form with a single level, and the value is used
   disagree, for example NORMAL with a direction set. The signed form has a single zero, so this
   state cannot be represented.
 
-**Cost** — MISRA C:2012's essential type model treats an enum as a type of its own. Arithmetic on an
+## Consequences
+
+MISRA C:2012's essential type model treats an enum as a type of its own. Arithmetic on an
 enumerator (Rule 10.1) and the cast back to the enum (Rule 10.5) are deviations, one for each
 classifying function.
 
-**Source** — Precedents rather than a named idiom:
+## Source
+
+Precedents rather than a named idiom:
 
 - The signum decomposition x = sgn(x)·|x|.
 - C `memcmp`, `strcmp` and `qsort` comparators, and C++20 `std::strong_ordering`: in each, the sign

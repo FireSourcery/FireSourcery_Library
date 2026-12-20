@@ -1,12 +1,21 @@
+---
+type: pattern
+level: idiom
+---
+
 # Guarded Call
 
-**Level** — idiom.
+An optional feature: compile its definitions in every build, guard the one reference, and the linker drops them.
 
-**Force** — An optional feature is in some builds and not others. The code that implements it should
+## Force
+
+An optional feature is in some builds and not others. The code that implements it should
 compile, type-check and stay visible in every build, so a change elsewhere can't break it unseen and
 the architecture reads with the feature in place. A build without the feature must not carry it.
 
-**Shape** — compile the definitions in every build. Put the `#if` around the one reference that pulls
+## Shape
+
+Compile the definitions in every build. Put the `#if` around the one reference that pulls
 them in: the call, the table row, or the body of the entry point. With nothing referencing them,
 `-ffunction-sections -fdata-sections` and `--gc-sections` drop the definitions at link, as both
 boards build.
@@ -27,7 +36,8 @@ static const State_Action_T RUN_ACTION_TABLE[MOTOR_STATE_ACTION_TABLE_LENGTH] =
 
 A `static inline` with no caller needs no guard at all: it emits nothing.
 
-**In code**
+## In code
+
 - `Motor_FOC_ProcTorqueFeedback` and `Motor_FOC_IdTorqueReq`, `Motor/Motor/Motor_FOC.c`, unguarded
   since 2026-11-01. The ON_PHASE rows of `RUN_ACTION_TABLE` (`Motor_StateMachine.c`) and of the Torque
   Zero and Speed Zero tables (`StateMachine/Motor_Intervention.c`) are guarded by
@@ -41,17 +51,23 @@ A `static inline` with no caller needs no guard at all: it emits nothing.
   `Electrical_Entry` and `CALIBRATION_STATE_ELECTRICAL` are in the map's discarded sections, and
   `m_text` is 49,504 B with or without the unguarded definitions.
 
-**Limit** — the linker drops the symbol, but the compiler has already seen it. A compiled definition
+## Consequences
+
+The linker drops the symbol, but the compiler has already seen it. A compiled definition
 can change inlining in its own translation unit. With `FOC_DECOUPLE_ENABLE` on KE, compiling
 `Motor_FOC_ProcTorqueFeedback` made GCC inline `Motor_FOC_AngleControl` into its seven callers:
 `m_text` 50,144 → 52,704 B. Check the linked size, not only the discarded symbol. `noinline` on the
 shared callee pins it, as `Motor_FOC_TakeI` is.
 
-**Rejected** — guarding the definitions with the call. The code then compiles only in the builds
+## Rejected
+
+Guarding the definitions with the call. The code then compiles only in the builds
 that enable it: a type or API change elsewhere breaks it unseen, the static analysis and the IDE skip
 it, and the module reads as if the feature didn't exist. What the guarded call costs instead is
 compile time, which isn't a concern here.
 
-**Source** — none recorded. [ConditionalCompilation.md](../Conventions/ConditionalCompilation.md) has
+## Source
+
+None recorded. [ConditionalCompilation.md](../Conventions/ConditionalCompilation.md) has
 the rule for when a preprocessor path is used at all. For a group of functions the unit is a file:
 [UnitOfInclusion.md](../Conventions/UnitOfInclusion.md).

@@ -1,10 +1,26 @@
+---
+type: convention
+---
+
 # Unit of Inclusion
 
-**Rule** — A file is the unit of inclusion: a group of functions a user takes or leaves together is a file of its own, and including that file is the selection.
-**Backed by** — [InterfaceSegregation.md](../Principles/InterfaceSegregation.md): a client is not made to depend on what it does not use; at this scale, on what it does not include.
-**Instead of** — one header that carries several groups, so that a user of one includes, compiles and reads the others; and an `#if` around a group to leave it out.
-**Instance** — the state machine engine, `Modules/Framework/StateMachine/`: `_StateMachine.c` is the flat machine and `_StateMachine_Tree.c` the hierarchical one, and `StateMachine_Thread.h` holds the proc compositions apart from `StateMachine.h`.
-**From** — the owner's ruling, 2026-12-19: "a file is a unit of inclusion", the form [ConditionalCompilation.md](ConditionalCompilation.md) and [GuardedCall.md](../Patterns/GuardedCall.md) take for sets of functions.
+A file is the unit of inclusion: a group of functions a user takes or leaves together is a file of its own, and including that file is the selection.
+
+## Backed by
+
+[InterfaceSegregation.md](../Principles/InterfaceSegregation.md): a client is not made to depend on what it does not use; at this scale, on what it does not include.
+
+## Instead of
+
+One header that carries several groups, so that a user of one includes, compiles and reads the others; and an `#if` around a group to leave it out.
+
+## Instance
+
+The state machine engine, `Modules/Framework/StateMachine/`: `_StateMachine.c` is the flat machine and `_StateMachine_Tree.c` the hierarchical one, and `StateMachine_Thread.h` holds the proc compositions apart from `StateMachine.h`.
+
+## From
+
+The owner's ruling, 2026-12-19: "a file is a unit of inclusion", the form [ConditionalCompilation.md](ConditionalCompilation.md) and [GuardedCall.md](../Patterns/GuardedCall.md) take for sets of functions.
 
 ## The rule at each scale
 
@@ -28,7 +44,7 @@ The owner's ruling is the rule above; these cases are its reading, not yet the o
 #### The include line is a selection a reader and the compiler both see.
 An `#if` around a group hides it from the builds that leave it out: it goes unchecked there, and the header reads as two modules at once. With a file per group, every group compiles in every build, a reader opens only the file for the group in use, and a change to one group rebuilds only the files that include it.
 
-## Not yet split
+## Not yet
 
 | File | Holds | To do |
 |---|---|---|

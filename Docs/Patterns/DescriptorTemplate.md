@@ -1,3 +1,8 @@
+---
+type: pattern
+level: idiom
+---
+
 # Descriptor Template
 
 A generic primitive specialized by a [Descriptor](Descriptor.md). The descriptor holds the shape
@@ -5,14 +10,16 @@ A generic primitive specialized by a [Descriptor](Descriptor.md). The descriptor
 the fold at each inlined call compiles one body to a hard-coded copy per shape. The `T` suffix names
 the module: `RingT`, `TimerT`.
 
-**Level** — idiom: C has no template parameter.
+## Force
 
-**Force** — A container or primitive runs one body over many shapes. What varies per instance is the
+C has no template parameter.
+
+A container or primitive runs one body over many shapes. What varies per instance is the
 state; what stays still is the shape, fixed per instance at build time. A shape kept in the state
 costs RAM and never folds, and a generator macro per shape is banned. The shape has to be a `const`
 argument the optimizer can see.
 
-**Shape**
+## Shape
 
 ```c
 typedef const struct Ring_Type { size_t TYPE_SIZE; size_t LENGTH; } Ring_Type_T;              /* descriptor */
@@ -38,13 +45,16 @@ typedef const struct TimerT { Timer_Base_T BASE; Timer_State_T * P_STATE; } Time
 - The descriptor embeds by value in the handle. The handle is `const`, lives in FLASH and nests by
   value in a module descriptor: `Motor_T.CONTROL_TIMER`, `UART_T.TX_RING`.
 - One descriptor value serves any number of states; the state never holds the shape.
-- The handle's state may live inside its owner's state: `BLINKY_INIT_FROM` points `TIMER.P_STATE`
-  at `&p_State->TimerState`.
+- A composite that keeps the state inside its own holds the descriptor alone and calls the
+  primitive, the protected layer: `Blinky_T.TIMER_BASE` with `Blinky_State_T.TimerState`
+  ([DescriptorComposition.md](DescriptorComposition.md)).
 - The initializer checks the shape at translation: `RING_TYPE_INIT` fails for a `LENGTH` that is not
   a power of 2. `RING_T_INIT_AS(T, Length)` derives `sizeof(T)` and sizes the state from the same
   arguments.
 
-**Passing form** — proposed, not yet followed by every instance:
+### Passing form
+
+Proposed, not yet followed by every instance:
 
 - A type's passing form follows its weight. Small descriptors travel by value, heavy ones by
   reference; state always travels by reference.
@@ -61,7 +71,7 @@ typedef const struct TimerT { Timer_Base_T BASE; Timer_State_T * P_STATE; } Time
 | Ring | `Ring_Type_T`, 8 B | by value | `RingT_T`, 12 B | unpacked at the call, `ring.TYPE, ring.P_STATE` |
 | Timer | `Timer_Base_T`, 8 B | by `const *` | `TimerT_T`, 12 B | by pointer |
 
-**Open**
+## Open
 
 1. `_TimerT_*` takes the 8-byte `Timer_Base_T` by pointer; the passing form says by value.
 2. The layer names differ. Timer: `_TimerT_` is the primitive, `TimerT_` the handle. Ring: `_RingT_`
@@ -72,14 +82,15 @@ typedef const struct TimerT { Timer_Base_T BASE; Timer_State_T * P_STATE; } Time
 4. A `RING_STATE_ALLOC` state pointer does not fold; a named state does ([Descriptor.md](Descriptor.md)
    § Folding).
 
-**In code**
+## In code
 
 - `RingT` — `Framework/Ring/_RingT.h`, `Framework/Ring/RingT.h`. Handles: `UART_T.RX_RING`,
   `UART_T.TX_RING` in `Peripheral/UART/UART.h`.
 - `TimerT` — `Framework/Timer/_TimerT.h`, `Framework/Timer/TimerT.h`. Handles:
-  `Motor_T.CONTROL_TIMER` and `SPEED_TIMER`, `MotorController_T.MILLIS_TIMER`, `Blinky_T.TIMER`.
+  `Motor_T.CONTROL_TIMER` and `SPEED_TIMER`, `MotorController_T.MILLIS_TIMER`. Primitive called by a
+  composite: `Blinky_T.TIMER_BASE`.
 
-**Rejected**
+## Rejected
 
 - **The shape in the state**, the commented-out `Ring_InitFrom` in `Framework/Ring/Ring.c`, which
   copied a `Ring_Type_T` into the ring. RAM per ring, and the stride is a load and a `muls` at every
@@ -89,7 +100,9 @@ typedef const struct TimerT { Timer_Base_T BASE; Timer_State_T * P_STATE; } Time
 - **`_Generic` selection.** It picks a pre-written function by static type: it cannot specialize on a
   value such as a length, and needs one function per type.
 
-**Source** — Flyweight (Gamma, Helm, Johnson and Vlissides, *Design Patterns*, 1994): the shared,
+## Source
+
+Flyweight (Gamma, Helm, Johnson and Vlissides, *Design Patterns*, 1994): the shared,
 immutable intrinsic state lives in the flyweight, and the client passes the extrinsic state in. The
 descriptor is the intrinsic part, the state the extrinsic; `_RingT.h` calls `Ring_Type_T` a
 flyweight shape descriptor. C++ non-type template parameters are the form C lacks. For stride from

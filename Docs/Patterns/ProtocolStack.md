@@ -1,12 +1,19 @@
+---
+type: pattern
+level: architectural
+---
+
 # Protocol Stack
 
-**Level** — architectural.
+A wire protocol with a spec-fixed profile and a device integration: generic engine, opaque-context table.
 
-**Force** — A wire protocol has a profile fixed by its spec and an integration with the device it
+## Force
+
+A wire protocol has a profile fixed by its spec and an integration with the device it
 drives. The engine must be reusable across profiles and devices; the integration must stay small
 enough to be obviously correct, and the call sites should read like the spec.
 
-**Shape**
+## Shape
 
 ```mermaid
 flowchart LR
@@ -40,13 +47,19 @@ flowchart LR
 9. **One source of truth per spec concept.** The metadata switch lives once in the engine; the
    integration's `Module_Od_GetInfo` delegates in one line.
 
-**In code** — the CiA 402 stack: `Cia402.h`, `Cia402.c`, `Motor_Cia402.h`, `Motor_Cia402.c` in
+## In code
+
+The CiA 402 stack: `Cia402.h`, `Cia402.c`, `Motor_Cia402.h`, `Motor_Cia402.c` in
 `Motor/MotProtocol/Cia402/`. It is the reference shape for new wire protocols (CANopen profiles,
 Modbus, OD-style register interfaces).
 
-**Rejected** — earlier iterations of the same stack: `Build*` wrappers, runtime `TypeSize()`
+## Rejected
+
+Earlier iterations of the same stack: `Build*` wrappers, runtime `TypeSize()`
 helpers, manual byte-shift parsing, and trampolines that leaked context-shape decisions across
 layers.
 
-**Source** — the generic engine with an opaque-context integration follows CANopenNode and
+## Source
+
+The generic engine with an opaque-context integration follows CANopenNode and
 lely-core.

@@ -1,14 +1,21 @@
+---
+type: pattern
+level: design
+---
+
 # Wrapper Surface
 
-**Level** — design.
+An outer module exposes an inner one, or couples two peers: adapt, get or forward, and when a wrapper type earns itself.
 
-**Force** — An outer module owns an inner one, or couples two peers, and its callers need some of
+## Force
+
+An outer module owns an inner one, or couples two peers, and its callers need some of
 the inner operations. What varies is how much of the inner API the callers need, and whether the
 inner type is a decision to keep changeable. What stays still is the outer's invariants over the
 inner state. Each exposed operation takes one of three surfaces, picked by a test below; mixing
 them without one is what scatters an API. `CLAUDE.md` holds the same rules under API Design.
 
-**Shape**
+## Shape
 
 | Surface | Also called | Form | Inner type |
 |---|---|---|---|
@@ -59,7 +66,7 @@ A wrapper type earns itself only when it adds a concept, not just indirection:
 Whichever it is, every pointer it holds is used at runtime, on the hot path: its members are
 lifetime-coherent.
 
-**In code**
+## In code
 
 - Adaptation — `AngleCounter_ResolveAngleDelta` in `Math/Angle/AngleCounter.h` scales `FreqD` by
   `UnitRef.AngleDt32PerCount`, which only the counter holds, into `Base.Delta`.
@@ -73,7 +80,7 @@ lifetime-coherent.
   `Motor/MotProtocol/Cia402/Motor_Cia402.h`.
 - Facade — none.
 
-**Rejected**
+## Rejected
 
 - **Forwarders by default.** Every new inner predicate needs another forwarder; the commented-out
   `VBus_IsUnderNominal` and `VBus_IsOverNominal` in `VBus_Monitor.h` are that friction.
@@ -82,7 +89,9 @@ lifetime-coherent.
 - **A wrapper type for a few coordination points.** A type that only re-exports another type's API
   holds no state and enforces no invariant; free-function bridges say the same with no type.
 
-**Source** — Information hiding (Parnas, "On the Criteria To Be Used in Decomposing Systems into
+## Source
+
+Information hiding (Parnas, "On the Criteria To Be Used in Decomposing Systems into
 Modules", *CACM* 15(12), 1972): a module hides a design decision. An adaptation or a forwarder hides
 the inner type and a getter exposes it, so the choice is whether the inner type is a decision to
 keep changeable. The Law of Demeter (Lieberherr and Holland, "Assuring Good Style for

@@ -18,20 +18,49 @@ Record a pattern once it is decided and has at least one instance in code.
 One file per pattern, named for what it is (`EquationStruct.md`).
 
 ```markdown
+---
+type: pattern
+level: architectural | design | idiom
+---
+
 # <Pattern>
 
 The force and the answer in one sentence; the index's Use when column quotes it.
 
-**Level** — architectural, design or idiom.
-**Force** — what varies, what must stay still.
-**Shape** — the minimal C form.
-**In code** — `Name` of each real instance, with its path.
-**Rejected** — the alternatives and why.
-**Source** — the published form, if any.
+## Force
+What varies, what must stay still. Where the level needs a reason, it opens this field.
+
+## Shape
+The minimal C form. A part of it gets a `###` heading.
+
+## In code
+`Name` of each real instance, with its path.
+
+## Consequences
+Optional. What it costs, and where it stops working.
+
+## Rejected
+The alternatives and why.
+
+## Related
+Optional. Patterns used with it or in its place.
+
+## Open
+Optional. What is not settled, and what would settle it.
+
+## Source
+The published form, if any.
 ```
 
+| Optional field | Follows |
+|---|---|
+| Consequences | Consequences (Gamma et al., *Design Patterns*; Buschmann et al.), Resulting Context (Coplien). It replaces the **Limit** and **Cost** fields two entries had added |
+| Related | Related Patterns (Gamma et al.), See Also (Buschmann et al.) |
+| Open | Unresolved questions (the Rust RFC template) |
+
 Names follow the `CLAUDE.md` notation: backticks for anything that exists in code. A mermaid
-diagram where the structure is not obvious from the shape.
+diagram where the structure is not obvious from the shape. The entry contract, with the front matter keys, is in
+[../README.md](../README.md#entry-contract).
 
 ---
 
@@ -39,8 +68,9 @@ diagram where the structure is not obvious from the shape.
 
 | File | Level | Use when |
 |---|---|---|
-| [Descriptor.md](Descriptor.md) | Architectural | What is fixed for the image is a `const` struct the compiler folds at each inlined call; its two forms follow |
-| [DescriptorPattern.md](DescriptorPattern.md) | Architectural | A hardware-bound module: descriptor in FLASH, state in RAM, config in NVM, one handle |
+| [Descriptor.md](Descriptor.md) | Architectural | What is fixed for the image goes in a `typedef const struct`, defined once with a designated initializer, which the compiler folds into each inlined call: C's stand-in for a template argument |
+| [DescriptorModule.md](DescriptorModule.md) | Architectural | A hardware-bound module is three structs, one per storage region: its Descriptor in FLASH, its state in RAM and its config in NVM, and every public function takes the descriptor |
+| [DescriptorComposition.md](DescriptorComposition.md) | Design | A descriptor that holds a part with its own const and RAM portions holds the part's descriptor, keeps the part's state inside its own, and calls the part's protected `_Part_*` functions with both |
 | [DescriptorTemplate.md](DescriptorTemplate.md) | Idiom | A generic primitive over many shapes: the descriptor is the template argument, the state passed beside it |
 | [EquationStruct.md](EquationStruct.md) | Design | A module computes a published equation every tick: where its coefficients, state, inputs and outputs go |
 | [Facets.md](Facets.md) | Architectural | One object serves several kinds of client: one header per concern, each a complete view |

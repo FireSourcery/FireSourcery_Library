@@ -40,8 +40,8 @@
 void Blinky_Init(Blinky_T * p_blinky)
 {
     Pin_Output_Init(&p_blinky->PIN);
-    Pin_Output_Off(&p_blinky->PIN);
-    TimerT_Init(&p_blinky->TIMER);
+    Blinky_Off(p_blinky);
+    _TimerT_Init(&p_blinky->P_STATE->TimerState);
     p_blinky->P_STATE->PatternFunction = NULL;
 }
 
@@ -55,13 +55,13 @@ static void Pattern_PeriodicToggle(Blinky_T * p_blinky);
 void Blinky_Proc(Blinky_T * p_blinky)
 {
     Blinky_State_T * p_state = p_blinky->P_STATE;
-    if (TimerT_Modal_Poll(&p_blinky->TIMER) == true)
+    if (_TimerT_Modal_Poll(&p_blinky->TIMER_BASE, &p_state->TimerState) == true)
     {
-        switch (p_blinky->TIMER.P_STATE->Mode)
+        switch (p_state->TimerState.Mode)
         {
             case TIMER_MODE_STOPPED: /* OneShot/CounterN completed */
-                Pin_Output_Off(&p_blinky->PIN);
-                TimerT_StartPeriodic(&p_blinky->TIMER, p_state->OffTime); /* Restore Periodic */
+                Blinky_Off(p_blinky);
+                _TimerT_StartPeriodic(&p_blinky->TIMER_BASE, &p_state->TimerState, p_state->OffTime); /* Restore Periodic */
                 break;
             case TIMER_MODE_ONE_SHOT_COUNTER: /* BlinkN in progress, Timer Counter handles repeat */
                 Pattern_PeriodicToggle(p_blinky);
@@ -79,14 +79,14 @@ void Blinky_Proc(Blinky_T * p_blinky)
 }
 
 
-void Blinky_On(Blinky_T * p_blinky) { p_blinky->P_STATE->IsOn = true; Pin_Output_High(&p_blinky->PIN); }
-void Blinky_Off(Blinky_T * p_blinky) { p_blinky->P_STATE->IsOn = false; Pin_Output_Low(&p_blinky->PIN); }
-void _Blinky_Toggle(Blinky_T * p_blinky) { Pin_Output_Toggle(&p_blinky->PIN); } /* with register state */
+void Blinky_On(Blinky_T * p_blinky) { p_blinky->P_STATE->IsOn = true; Pin_Output_On(&p_blinky->PIN); }
+void Blinky_Off(Blinky_T * p_blinky) { p_blinky->P_STATE->IsOn = false; Pin_Output_Off(&p_blinky->PIN); }
+void _Blinky_Toggle(Blinky_T * p_blinky) { p_blinky->P_STATE->IsOn = !p_blinky->P_STATE->IsOn; Pin_Output_Toggle(&p_blinky->PIN); } /* with register state */
 void Blinky_Toggle(Blinky_T * p_blinky) { if (p_blinky->P_STATE->IsOn == true) { Blinky_Off(p_blinky); } else { Blinky_On(p_blinky); } }
 
 void Blinky_Stop(Blinky_T * p_blinky)
 {
-    TimerT_Stop(&p_blinky->TIMER);
+    _TimerT_Stop(&p_blinky->P_STATE->TimerState);
     Blinky_Off(p_blinky);
     p_blinky->P_STATE->PatternFunction = NULL;
 }
@@ -95,14 +95,14 @@ void Blinky_Stop(Blinky_T * p_blinky)
 void Blinky_Blink_OnOff(Blinky_T * p_blinky, uint32_t duration)
 {
     Blinky_On(p_blinky);
-    TimerT_StartOneShot(&p_blinky->TIMER, duration);
+    _TimerT_StartOneShot(&p_blinky->TIMER_BASE, &p_blinky->P_STATE->TimerState, duration);
 }
 
 /* Toggle */
 void Blinky_Blink_Toggle(Blinky_T * p_blinky, uint32_t duration)
 {
     _Blinky_Toggle(p_blinky);
-    TimerT_StartOneShot(&p_blinky->TIMER, duration);
+    _TimerT_StartOneShot(&p_blinky->TIMER_BASE, &p_blinky->P_STATE->TimerState, duration);
 }
 
 void Blinky_Blink(Blinky_T * p_blinky, uint32_t onTime)
@@ -115,7 +115,7 @@ void Blinky_BlinkN(Blinky_T * p_blinky, uint32_t onTime, uint32_t offTime, uint8
     p_blinky->P_STATE->OnTime = onTime;
     p_blinky->P_STATE->OffTime = offTime;
     Blinky_On(p_blinky);
-    TimerT_StartCounterN(&p_blinky->TIMER, onTime, nRepeat * 2U - 1U);
+    _TimerT_StartCountN(&p_blinky->TIMER_BASE, &p_blinky->P_STATE->TimerState, onTime, nRepeat * 2U - 1U);
 }
 
 
@@ -128,12 +128,12 @@ static void Pattern_PeriodicToggle(Blinky_T * p_blinky)
     if (p_blinky->P_STATE->IsOn == true)
     {
         Blinky_Off(p_blinky);
-        TimerT_SetPeriod(&p_blinky->TIMER, p_blinky->P_STATE->OffTime);
+        _TimerT_SetPeriod(&p_blinky->P_STATE->TimerState, p_blinky->P_STATE->OffTime);
     }
     else
     {
         Blinky_On(p_blinky);
-        TimerT_SetPeriod(&p_blinky->TIMER, p_blinky->P_STATE->OnTime);
+        _TimerT_SetPeriod(&p_blinky->P_STATE->TimerState, p_blinky->P_STATE->OnTime);
     }
 }
 
@@ -142,7 +142,7 @@ void Blinky_StartPeriodic(Blinky_T * p_blinky, uint32_t onTime, uint32_t offTime
     p_blinky->P_STATE->OnTime = onTime;
     p_blinky->P_STATE->OffTime = offTime;
     p_blinky->P_STATE->PatternFunction = Pattern_PeriodicToggle;
-    TimerT_StartPeriodic(&p_blinky->TIMER, offTime);
+    _TimerT_StartPeriodic(&p_blinky->TIMER_BASE, &p_blinky->P_STATE->TimerState, offTime);
 }
 
 /******************************************************************************/

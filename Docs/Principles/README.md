@@ -14,14 +14,28 @@ statement, rationale, implications.
 One file per principle, named for what it is (`InformationExpert.md`).
 
 ```markdown
+---
+type: principle
+---
+
 # <Principle>
 
-**Statement** — the principle, in a sentence or two.
-**Rationale** — why it holds.
-**Implications** — what follows: the conventions, patterns and decisions that apply it.
-**Instances** — where it shows in this repo's code, by path; a consumer's copy carries its own.
-**Source** — the published form, if any.
+The statement: the principle, in a sentence or two, under no heading.
+
+## Rationale
+Why it holds.
+
+## Implications
+What follows: the conventions, patterns and decisions that apply it.
+
+## Instances
+Where it shows in this repo's code, by path; a consumer's copy carries its own.
+
+## Source
+The published form, if any.
 ```
+
+The entry contract, with the front matter keys, is in [../README.md](../README.md#entry-contract).
 
 ---
 

@@ -1,3 +1,7 @@
+---
+type: convention
+---
+
 # Conditional Compilation
 
 Preprocessor paths are used sparingly. Each one is another build the reader holds in mind, and code

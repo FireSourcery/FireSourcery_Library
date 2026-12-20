@@ -1,3 +1,7 @@
+---
+type: convention
+---
+
 # Config, State, Ref
 
 `Config_T` is declarative data: persisted, written by the user or protocol, read back as written. Runtime state is a separate concern. Each persisted value has **one writable copy**, at the address its NVM partition maps. Anything else derived from it is written only by an Init/Reinit.

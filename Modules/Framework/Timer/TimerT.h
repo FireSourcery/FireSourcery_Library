@@ -112,7 +112,7 @@ static inline void TimerT_RestartOneShot(TimerT_T * p_timer) { _TimerT_RestartOn
 /******************************************************************************/
 /* Context unit conversions (compile-time optimized) */
 /******************************************************************************/
-static inline uint32_t TimerT_GetElapsed_Millis(const TimerT_T * p_timer) { return _TimerT_GetElapsed_Millis(&p_timer->BASE, p_timer->P_STATE); }
-static inline uint32_t TimerT_GetElapsed_Micros(const TimerT_T * p_timer) { return _TimerT_GetElapsed_Micros(&p_timer->BASE, p_timer->P_STATE); }
-static inline void TimerT_SetPeriod_Millis(const TimerT_T * p_timer, uint32_t millis) { _TimerT_SetPeriod_Millis(&p_timer->BASE, p_timer->P_STATE, millis); }
-static inline void TimerT_StartPeriod_Millis(const TimerT_T * p_timer, uint32_t millis) { _TimerT_StartPeriod_Millis(&p_timer->BASE, p_timer->P_STATE, millis); }
+static inline uint32_t TimerT_GetElapsed_Millis(TimerT_T * p_timer) { return _TimerT_GetElapsed_Millis(&p_timer->BASE, p_timer->P_STATE); }
+static inline uint32_t TimerT_GetElapsed_Micros(TimerT_T * p_timer) { return _TimerT_GetElapsed_Micros(&p_timer->BASE, p_timer->P_STATE); }
+static inline void TimerT_SetPeriod_Millis(TimerT_T * p_timer, uint32_t millis) { _TimerT_SetPeriod_Millis(&p_timer->BASE, p_timer->P_STATE, millis); }
+static inline void TimerT_StartPeriod_Millis(TimerT_T * p_timer, uint32_t millis) { _TimerT_StartPeriod_Millis(&p_timer->BASE, p_timer->P_STATE, millis); }

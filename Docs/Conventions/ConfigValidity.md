@@ -1,3 +1,7 @@
+---
+type: convention
+---
+
 # Config Validity
 
 Validity is a config invariant, checked once at the config layer. Derivations assume a valid config.

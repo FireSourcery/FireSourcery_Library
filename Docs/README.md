@@ -17,49 +17,50 @@ kept outside the repo until design docs replace them. Cite one by name, Decision
 Deferred blocks wait outside `Docs/`, one brief each, in the project's local proposals folder that `CLAUDE.local.md`
 names (the `/proposal` skill), until they land as a Decision.
 
-**Entry contract** — every entry, in every category:
+Where every other kind of note goes (a refsheet, a feature's design inside the motor stack, theory, a note beside
+its source, a simulation) is the Placement table in [Modules/Motor/Docs/README.md](../Modules/Motor/Docs/README.md#placement).
 
-- The H1 is the name. The first paragraph under it is one sentence that stands alone, and the
-  category index quotes it verbatim, so entry and index cannot drift. Where the shape's first
-  field is itself the claim in a sentence — a principle's **Statement**, a convention's **Rule** —
-  that field is the summary.
-- Fields are bold labels, `**Label** — text`, set once in the category README and named by the
-  category's published source. A new category derives its fields from the general form — the
-  claim, its grounds, where it lands in code, its provenance — and names its source, or says none.
-- Grounded: an instance in code by path, or the evidence a decision rests on.
-- Provenance: the published source, or the owner's ruling with its date.
+## Entry contract
 
-An entry written before this contract gains its summary line when next touched. Entries follow
-this repo's code style, `PascalCase.md`. No YAML
-frontmatter: the folder is the type, the filename the date or number, the first bold line the
-status — frontmatter would restate all three. Revisit if these docs gain a machine consumer (an
-Obsidian overlay, generated indexes); the summary line is the `description` property, positionally.
+Every entry, in every category. Fields as headings, front matter and the optional fields are the owner's ruling, 2026-12-20.
 
-**Placement**
-
-| Document | Home |
+| Part | Rule |
 |---|---|
-| Principles, conventions, patterns | here, in their folders, tracked with the code they describe |
-| **Refsheet:** a sheet a reader looks things up on: a convention, values, a map | `Modules/Motor/Docs/Refsheets/` (`PwmConvention.md`); `Refsheets/` here for a library-wide one, none yet |
-| **Design:** a feature, how it works and the reasoning behind it: its decisions and their alternatives, analysis | [Design/](Design/README.md), or `Modules/Motor/Docs/Design/` when it stays inside the motor stack; a feature with several notes gets a subfolder (`Modules/Motor/Docs/Design/Sensorless/`) |
-| **Across modules:** a note that spans several | `Docs/` either way: a lookup sheet in `Refsheets/` (`Modules/Motor/Docs/Refsheets/ThreadOwnership.md`), the rest in the Design folders (`Modules/Motor/Docs/Design/StateMachineOverview.md`) |
-| **Theory:** the physics and math the code rests on | `Modules/Motor/Docs/Theory/` (`PhaseInductance.md`) |
-| **Beside the source:** what one source file or folder does | an `.md` next to it (`Modules/Motor/Motor/Motor_StateMachine.md` next to `Motor_StateMachine.c`); a folder's overview is its `README.md` ([Modules/Peripheral/README.md](../Modules/Peripheral/README.md)), also its GitHub landing page |
-| Simulations | `Modules/Motor/Docs/Simulation/<topic>/` |
-| External publications | [Literature/](Literature/README.md), and `Modules/Motor/Docs/Literature/` for the motor stack |
+| Front matter | `type`, and a key the category adds. A value from a fixed set, never prose or a link |
+| Title | The H1 is the name |
+| Claim | The first paragraph: one sentence that stands alone, under no heading. The category index quotes it verbatim, so entry and index cannot drift |
+| Fields | Each a `##` heading, named and ordered in the category README after the category's published source. A part of a field is a `###` heading |
+| Required | The general form: the claim, its grounds, where it lands in code by path, and its provenance (the published source, or the owner's ruling with its date) |
+| Optional | Every other field, written only when it has content. An empty field is left out, not filled with "none" |
 
-On trial since 2026-12-19; each line below is the owner's unless it says otherwise.
+A new category derives its fields from the general form and names its source, or says none. Entries follow this repo's code style, `PascalCase.md`.
 
-- **`Refsheets/` is named for the format and the content:** a sheet, dense, for looking up. The board project's sheet folder has the same name.
-- **A feature's own sheet stays with the feature,** in its Design folder beside the notes that explain it (`Design/Sensorless/Sensorless.md`); `Refsheets/` holds the sheets that belong to no one feature. This tie-break is not the owner's; it follows where the owner put Sensorless.
-- **`Design/` is filed by feature, with the reasoning behind it.** Subfolders as needed, and files stay granular: one topic per file, split when a second grows in it.
-- **A note that spans modules goes to `Docs/` too,** since no one source folder is its place.
-- **`Theory/` is reserved for what is more theory than design.** The test is not the owner's: a note that would stay true if the code changed, such as a motor model or a derivation.
-- **A note beside the source lets a reader understand quickly what that code does.** It states what is the case and carries no history. Where a module's note ends and a feature's begins is not settled: Sensorless's three notes went to `Design/Sensorless/` as the example.
-- **The owner picks which existing notes move.** Moving every note into Design folders was tried on 2026-12-18 and undone the next day. A central `Docs/Modules/` folder, mirroring the source paths, is rejected for now.
-- **Move a note with [Scripts/move_docs.py](../Scripts/README.md),** which rewrites the links to it and the links in it.
-- A sheet's detail and record, `Topic.exp.md`, stays with its `Topic.md` until the form is dropped.
-- The kinds match Diátaxis's reference (a refsheet, a note beside source) and explanation (design, theory): diataxis.fr.
-- A leading `.` on a folder or file marks it outside the library proper: a sketch, retired code, tool data. A draft note is `_*.md`. Both stay beside their topic, and tools and reviews skip them: [Conventions/LeadingDot.md](Conventions/LeadingDot.md).
+### Front matter keys
 
+| Key | Values | On |
+|---|---|---|
+| `type` | `pattern`, `principle`, `convention`, `design`, `refsheet`, `theory` | every entry |
+| `level` | `architectural`, `design`, `idiom` | a pattern |
+| `status` | `open`: its decision is not made. Absent: settled | an entry it applies to |
 
+```markdown
+---
+type: pattern
+level: idiom
+---
+
+# Guarded Call
+
+An optional feature: compile its definitions in every build, guard the one reference, and the linker drops them.
+
+## Force
+```
+
+#### The title and the claim are not repeated as `title` and `description`.
+A site builder (MkDocs, Zensical) reads both keys, but the H1 and the first paragraph already hold them, and a second copy drifts. A build step sets them from the body if the site needs them. `tags` are not used yet.
+
+#### A key is added to the table when an entry first needs it.
+A value that takes reasoning or a link is a field, not a key: front matter is not shown on a built page, and a link in it is not live.
+
+#### Entries in their category's shape were converted on 2026-12-20.
+The conventions written before the single-rule shape, and the two design notes, gained front matter only; each takes the heading fields when next touched.

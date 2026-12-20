@@ -1,3 +1,7 @@
+---
+type: convention
+---
+
 # Adding Logic
 
 A refactor takes logic out of a function. Adding logic to a function that works is a decision, weighed before it is
@@ -15,7 +19,9 @@ written, and what the new logic is decides where it goes:
 static inline angle_freq_t _Motor_Electrical_RateOfSi(int32_t si, uint32_t scale) { return (si > 0) ? angle16_of_arc(scale, si) : 0; }
 ```
 
-**Backed by** — [OpenClosed.md](../Principles/OpenClosed.md).
+## Backed by
+
+[OpenClosed.md](../Principles/OpenClosed.md).
 
 ## Why
 

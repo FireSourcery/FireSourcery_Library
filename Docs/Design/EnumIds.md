@@ -1,3 +1,7 @@
+---
+type: design
+---
+
 # Enum Ids
 
 A function or a struct is selected by its pointer, not by an enum id that a `switch` or a table maps back to it; an id stays only where its value is fixed from outside, and it is resolved to the pointer once, where it enters.

@@ -1,3 +1,7 @@
+---
+type: convention
+---
+
 # Leading dot
 
 A folder or file whose name starts with `.` is outside the library proper. Tools and reviews skip

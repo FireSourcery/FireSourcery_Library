@@ -1,3 +1,7 @@
+---
+type: convention
+---
+
 # Fixed-Point Quantities
 
 A stored integer `n` stands for
@@ -254,5 +258,4 @@ The split would match a float HAL (`real_float.h`, not wired): per-unit values b
 - Speed above 1.0 pu. Resolve to 2.0 in `Angle_ResolveSpeed_Pu` as the counters do, or a base with headroom?
 - PID. [PID_Config_T] stores `Ki` per second with its `SampleFreq`, the per-tick gain derived on init. Keep, or store per tick by rule 4?
 - Wrap. `angle32_t` state (local), or `-fwrapv` (global, and it hides real overflow from UBSan)?
-
 

@@ -1,13 +1,20 @@
+---
+type: pattern
+level: design
+---
+
 # Hw Sequenced Scan
 
-**Level** — design.
+A Hw trigger converts one of several channel sets and a transfer copies them: sets as records, the selection in the library, one completion ISR.
 
-**Force** — A hardware trigger starts a channel set, and a transfer copies its results without the
+## Force
+
+A hardware trigger starts a channel set, and a transfer copies its results without the
 CPU. Which set converts may change at run time, and the change must land between one sequence's end
 and the next trigger. Only the board knows which slot feeds which consumer. The selection protocol is
 the same on every board.
 
-**Shape**
+## Shape
 
 | Part | Holds | Written |
 |---|---|---|
@@ -42,7 +49,8 @@ void Scan_Select(void)       { ADC_SequenceTrigger_SetNext(&Trigger, IsFloating(
 void SCAN_COMPLETE_ISR(void) { ClearTransferFlag(); ADC_SequenceTrigger_OnCompleteDma_ISR(&Trigger); }
 ```
 
-**In code**
+## In code
+
 - `ADC_Sequence_T`, `ADC_SequenceTrigger_T`, `ADC_SequenceTrigger_ActivateDma`,
   `ADC_SequenceTrigger_SetNext` and `ADC_SequenceTrigger_OnCompleteDma_ISR`,
   `Peripheral/ADC/ADC_Sequence.h`. The hardware write is `_ADC_ActivateDma`, `Peripheral/ADC/_ADC.h`.
@@ -51,7 +59,8 @@ void SCAN_COMPLETE_ISR(void) { ClearTransferFlag(); ADC_SequenceTrigger_OnComple
   alternates a current set and a phase voltage set of 4 slots each, or converts all 8 on every
   trigger. The other ADC free runs on its own PDB.
 
-**Limit**
+## Consequences
+
 - A set is a contiguous range: the hardware converts slot ranges, and `ADC_Sequence_ActivateDma`
   asserts it. Order the slot table so each set is one range.
 - A request applies at the next completion, and converts on the trigger after it.
@@ -59,7 +68,7 @@ void SCAN_COMPLETE_ISR(void) { ClearTransferFlag(); ADC_SequenceTrigger_OnComple
 - The protocol moved more than it shrank: the board's binding header lost 32 live lines, and
   `ADC_Sequence.h` holds 68, with one user.
 
-**Rejected**
+## Rejected
 
 | Alternative | Why not |
 |---|---|
@@ -69,5 +78,7 @@ void SCAN_COMPLETE_ISR(void) { ClearTransferFlag(); ADC_SequenceTrigger_OnComple
 | The board keeps the next set: an id, a snapshot, a compare, an activate per set | The protocol is the same for every trigger, so the library answers it once |
 | One capture call per channel | The consumer needs the set, and the set lands at once |
 
-**Source** — table-driven methods (McConnell, *Code Complete*, 2nd ed., ch. 18) for the set records;
+## Source
+
+Table-driven methods (McConnell, *Code Complete*, 2nd ed., ch. 18) for the set records;
 none recorded for the whole. The rules it follows: [HardwareBinding.md](../Conventions/HardwareBinding.md).

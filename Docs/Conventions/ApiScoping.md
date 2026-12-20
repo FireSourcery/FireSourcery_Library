@@ -1,3 +1,7 @@
+---
+type: convention
+---
+
 # API Scoping
 
 The rules that apply [InterfaceSegregation.md](../Principles/InterfaceSegregation.md). `CLAUDE.md`
@@ -15,8 +19,16 @@ holds the same rules under "API Scoping".
   `Set` is runtime-safe; `Reconfigure`, `Apply`, `Reset*FromDefaults` are init or stop only.
   Precedent: Linux `inode_set_bytes` (inode only) vs `truncate_setsize` (propagates to the page
   cache), the same parameter type under different names.
-- **A leading underscore marks a module-internal helper**, e.g. [_FOC_ProcVCircle]. It is not used for
-  a narrower-scope public API.
+- **A leading underscore marks a function outside the public API: protected or internal.** It is not
+  used for a narrower-scope public API.
+  - **Protected:** the counterpart of a public function, under the same name with a leading `_`,
+    taking the parts the public one unpacks from its descriptor: `_TimerT_Poll(p_base, p_state)`
+    beside `TimerT_Poll(p_timer)`. A composite that holds both parts calls it
+    ([DescriptorComposition.md](../Patterns/DescriptorComposition.md)); the owner, 2026-12-20.
+  - **Internal:** a helper with no public counterpart, e.g. [_FOC_ProcVCircle]. Only its own module
+    calls it.
+  - A composite reaches protected functions through the part's public header, never by including a
+    `_` file ([Naming.md](Naming.md)).
 - **Promote to a wider scope only on demand:** add a thin forwarder taking the wider handle only when
   a real caller holds it often enough that the extra typing matters.
 

@@ -1,17 +1,24 @@
+---
+type: pattern
+level: idiom
+---
+
 # Parameterized Function
 
 A parameter earns its place in two ways: on the API it trims the surface, one function over the values of one body; behind the API it lets internals reuse one implementation, its optional slots never reaching a caller. A parameter that picks which logic runs is a flag, and its variants stay separate functions.
 
-**Level** — idiom. C has no overloading and no default arguments, so a family of variants is either N
+## Force
+
+C has no overloading and no default arguments, so a family of variants is either N
 functions or one function with a parameter.
 
-**Force** — API scoping and focused HAL signatures want each function to take only what it uses,
+API scoping and focused HAL signatures want each function to take only what it uses,
 which pushes against optional parameters and the super function, a mode argument that picks the
 logic inside. Variants written one function each pay the other way: a direct path from every call,
 with no conditional inside, at the cost of N entries in the API and N copies of the body. Where the
 parameter sits decides it: on the API, or behind it.
 
-**Shape**
+## Shape
 
 | The parameter sits | It buys | Accepted when | Instance |
 |---|---|---|---|
@@ -69,7 +76,7 @@ The second block is simplified: `State_AcceptInputUp` goes through `ApplyUp`, th
   [EnumIds.md](../Design/EnumIds.md). `_Phase_WriteGates` carries "Let the compiler optimize/expand
   into the 8 derived functions"; that one is not checked in the disassembly.
 
-**In code**
+## In code
 
 - `_Phase_WriteGates` in `Motor/Motor/Phase/Phase_VOut.h`. Its constant callers `Phase_Deactivate`
   and `Phase_ActivateOutput` are in `Phase_VOut.c`, its runtime callers in `Phase_Polar.c`.
@@ -81,7 +88,7 @@ The second block is simplified: `State_AcceptInputUp` goes through `ApplyUp`, th
 - Merges: `_Motor_Electrical_SiOf`, `_Motor_Electrical_RateOfSi` in `Motor/Motor/Motor_Electrical.h`,
   called for ψ, Ld and Lq in `Motor_Config.c`; the split kept in `Motor/Motor/Math/motor_electrical_math.h`.
 
-**Rejected**
+## Rejected
 
 | Alternative | Why not |
 |---|---|
@@ -91,7 +98,9 @@ The second block is simplified: `State_AcceptInputUp` goes through `ApplyUp`, th
 | Exposing the internal's shape, `State_AcceptInputUp(p_start, NULL, NULL, id)` | The API takes what it does not use: the optional parameter API scoping refuses |
 | An implementation per API function: a traversal per bound and visitor, a `START_CMD` type per command shape | The same loop several times; the NvMemory engine dispatches one slot, and a type per shape needs a dispatch per shape (the alternative noted at `HAL_NvMemory_StartCmd_T`) |
 
-**Source** — Parameterize Function and Remove Flag Argument (Fowler, *Refactoring*, 2nd ed., 2018),
+## Source
+
+Parameterize Function and Remove Flag Argument (Fowler, *Refactoring*, 2nd ed., 2018),
 and "FlagArgument" (Fowler, bliki, 2011). Fowler's test separates the first row from the third: an
 argument is a flag when the callers pass a literal and the body uses it for control flow, not as
 data. The hidden row is information hiding (Parnas, *CACM* 15(12), 1972): the shared implementation

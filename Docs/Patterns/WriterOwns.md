@@ -1,15 +1,20 @@
+---
+type: pattern
+level: design
+---
+
 # Writer Owns
 
 A value crossing threads is held by the module whose thread writes it, with the only mutable path; a module on another thread holds a `const` pointer, `volatile` where the write is asynchronous to its reads.
 
-**Level** — design.
+## Force
 
-**Force** — A value is written in one context (a transfer, an ISR, a periodic thread) and read in
+A value is written in one context (a transfer, an ISR, a periodic thread) and read in
 others. Which side holds it by value and which by pointer follows from that, so the type states the
 direction of the crossing and a write from the reading side does not compile. What stays still is
 one writer per value.
 
-**Shape**
+## Shape
 
 | Side | Holds | Qualifier | Writes |
 |---|---|---|---|
@@ -41,7 +46,7 @@ static inline void Motor_ADC_CaptureIabc(Motor_Context_T * p_motor, adc_result_t
   is Decision 0010's option 2; the crossings, field by field, are in
   [Modules/Motor/Docs/Refsheets/ThreadOwnership.md](../../Modules/Motor/Docs/Refsheets/ThreadOwnership.md).
 
-**In code**
+## In code
 
 - `ADC_T.P_CHANNEL_RESULTS` in `Peripheral/ADC/ADC.h`, written by the transfer or `_ADC_CaptureTo`
   (`_ADC.h`). `ADC_Conversion_T.P_RESULT` in `Peripheral/ADC/ADC_Conversion.h` is the reference:
@@ -54,14 +59,14 @@ static inline void Motor_ADC_CaptureIabc(Motor_Context_T * p_motor, adc_result_t
   `Protocol_T.P_TIMER`, `CAN_T.P_TIMER`, `UserDIn_T.P_TIMER`.
 - Capture: `Motor_ADC_CaptureIabc` (`Motor/Motor/ADC/Motor_ADC.h`), above.
 
-**Exceptions in code**
+### Exceptions in code
 
 - `_TimerT_ZeroBase` (`Framework/Timer/_TimerT.h`) casts the `const` off `P_TIME` to zero the base.
   Its wrapper `Timer_ZeroBase` has no caller.
 - Two writers: `Motor_Context_T.UserCmd`, both `FaultFlags` words, the `PhaseInput` flags. Located in
   ThreadOwnership.md; the multi-word ones are 0010's rows.
 
-**Rejected**
+## Rejected
 
 | Alternative | Why not |
 |---|---|
@@ -70,7 +75,9 @@ static inline void Motor_ADC_CaptureIabc(Motor_Context_T * p_motor, adc_result_t
 | A copy per reader by default | A copy is a capture with a writer of its own; it pays only where the reader needs its own terms or a held value |
 | A lock around shared storage | The thread model decides locks once: Decisions 0010 and 0011 |
 
-**Source** — The single-writer principle (Martin Thompson, "Single Writer Principle", *Mechanical
+## Source
+
+The single-writer principle (Martin Thompson, "Single Writer Principle", *Mechanical
 Sympathy*, 2011): one writer per datum, any number of readers. Shared references are read-only, one
 mutable reference excludes all others (*The Rust Programming Language*, ch. 4.2, "References and
 Borrowing"). The temporal firewall, a unidirectional data-sharing interface that the sender writes and

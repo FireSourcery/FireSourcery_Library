@@ -1,3 +1,7 @@
+---
+type: convention
+---
+
 # Init Macros
 
 An `*_INIT` macro does something a designated initializer at the config site cannot do as clearly.

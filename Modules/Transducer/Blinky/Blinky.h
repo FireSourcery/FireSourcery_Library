@@ -24,8 +24,8 @@ struct Blinky;
 */
 typedef struct Blinky_State
 {
-    Timer_State_T TimerState;   /*!< The timer's state, when built by BLINKY_INIT_FROM */
-    bool IsOn;                  /*!< The level last set by Blinky_On() or Blinky_Off() */
+    Timer_State_T TimerState;   /*!< The timer's state, run by the _TimerT_ functions with TIMER_BASE */
+    bool IsOn;                  /*!< The pin's level, on or off; every write to the pin keeps it */
     uint32_t OnTime;            /*!< On time of the N blinks or the pattern, timer ticks */
     uint32_t OffTime;           /*!< Off time of the N blinks or the pattern, timer ticks */
     void (*PatternFunction)(const struct Blinky * p_this); /*!< Called each period of the pattern; NULL for none */
@@ -33,44 +33,26 @@ typedef struct Blinky_State
 Blinky_State_T;
 
 /*!
-    @brief  One indicator: its pin, its state, and its timer.
+    @brief  One indicator: its pin, the clock its timer reads, and its state.
+    @see    [DescriptorComposition.md](../../../Docs/Patterns/DescriptorComposition.md)
 */
 typedef const struct Blinky
 {
     Pin_T PIN;
-    Blinky_State_T * P_STATE;   /*!< Runtime state */
-    TimerT_T TIMER;
+    Timer_Base_T TIMER_BASE;    /*!< The free-running counter and its tick rate */
+    Blinky_State_T * P_STATE;
 }
 Blinky_T;
 
 /*!
-    @brief  Indicator from a built pin and timer.
-    @param  Pin - Pin_T
-    @param  p_State - Blinky_State_T *
-    @param  Timer - TimerT_T
-*/
-#define BLINKY_INIT(Pin, p_State, Timer) (Blinky_T){ .PIN = Pin, .P_STATE = p_State, .TIMER = Timer, }
-
-/*!
-    @brief  Indicator from a pin HAL and a timer base, with the timer's state kept in p_State.
-    @param  p_PinHal, PinId - the pin
-    @param  p_State - Blinky_State_T *
-    @param  p_TimerBase - the free-running counter the timer reads
-    @param  TimerBaseFreq - its tick rate, Hz
-*/
-#define BLINKY_INIT_FROM(p_PinHal, PinId, p_State, p_TimerBase, TimerBaseFreq) BLINKY_INIT(PIN_INIT(p_PinHal, PinId), p_State, TIMER_T_INIT(p_TimerBase, TimerBaseFreq, &((p_State)->TimerState)))
-
-
-
-/*!
     @brief  Blinky_Proc() does nothing until Blinky_Enable().
 */
-static inline void Blinky_Disable(Blinky_T * p_blinky) { p_blinky->TIMER.P_STATE->Mode = TIMER_MODE_DISABLED; }
+static inline void Blinky_Disable(Blinky_T * p_blinky) { _TimerT_Disable(&p_blinky->P_STATE->TimerState); }
 
 /*!
     @brief  Undoes Blinky_Disable(), with no blink running.
 */
-static inline void Blinky_Enable(Blinky_T * p_blinky) { p_blinky->TIMER.P_STATE->Mode = TIMER_MODE_STOPPED; }
+static inline void Blinky_Enable(Blinky_T * p_blinky) { _TimerT_Enable(&p_blinky->P_STATE->TimerState); }
 
 /*!
     @brief  Sets the pin as an output, off, with no pattern.

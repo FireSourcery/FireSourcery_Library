@@ -1,3 +1,7 @@
+---
+type: convention
+---
+
 # Naming
 
 How names are built. An underscore separates scope segments, and case separates the words inside a

@@ -1,10 +1,16 @@
+---
+type: principle
+---
+
 # Kinds of Change
 
-**Statement** — A change is one kind at a time, refactor, repair, extension or optimization, and its
+A change is one kind at a time, refactor, repair, extension or optimization, and its
 kind decides what it needs, where it goes and how it is verified. A refactor needs no case because
 it leaves the code simpler; one that does not is a design change.
 
-**Rationale** — Each kind changes one thing and is verified against what it keeps: a refactor keeps
+## Rationale
+
+Each kind changes one thing and is verified against what it keeps: a refactor keeps
 behavior, a repair keeps the contract, an optimization keeps behavior and shows a measurement. Two
 kinds in one change lose both checks: a behavior change inside a restructure passes as a refactor,
 and the restructure buries the repair in its diff. A refactor is defined by its result, structure
@@ -23,7 +29,7 @@ The boundaries:
 - **A repair is minimal.** The cleanup it suggests is the next change, a refactor.
 - **Refactor first**, so the repair or extension that follows is the small change.
 
-**Implications**
+## Implications
 
 | Kind | Changes | Needs | Goes | Verified by |
 |---|---|---|---|---|
@@ -35,7 +41,7 @@ The boundaries:
 - Where repaired and added logic go inside a function: [AddingLogic.md](../Conventions/AddingLogic.md).
 - "Removing logic needs no case", `CLAUDE.md`, is the refactor row.
 
-**Instances**
+## Instances
 
 - A planned refactor: the var-id rename pass of
   Decision 0012 keeps values and order, so the image
@@ -44,7 +50,9 @@ The boundaries:
   `Motor/Motor/Motor_Electrical.h`.
 - No repair or optimization is recorded yet.
 
-**Source** — The four reasons to change software: adding a feature, fixing a bug, improving the
+## Source
+
+The four reasons to change software: adding a feature, fixing a bug, improving the
 design, optimizing resource usage (Feathers, *Working Effectively with Legacy Code*, 2004, ch. 1).
 Refactoring as a change to internal structure "to make it easier to understand and cheaper to
 modify without changing its observable behavior" (Fowler, *Refactoring*). The two hats, refactoring

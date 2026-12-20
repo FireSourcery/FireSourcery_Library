@@ -1,3 +1,7 @@
+---
+type: convention
+---
+
 # Comments
 
 Code expresses everything code can express. A comment that restates a declaration, a constant, a bit

@@ -1,3 +1,7 @@
+---
+type: convention
+---
+
 # Boolean State
 
 An on/off is the 0 of a value that already bounds the logic, else a value of a mode enum the poll

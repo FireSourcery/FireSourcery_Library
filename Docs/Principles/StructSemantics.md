@@ -1,26 +1,32 @@
+---
+type: principle
+---
+
 # Struct Semantics
 
-**Statement** — A struct defines the shape of memory; the module around it defines what the struct
+A struct defines the shape of memory; the module around it defines what the struct
 means. Each struct has a kind, set by its purpose and access pattern: who writes it, when, where it
 lives and how it is passed. The kind, not the shape, decides its storage, its passing form and its
 API. Two structs of one shape in different kinds are different types.
 
-**Rationale** — C has one aggregate, and the compiler checks only its layout. A descriptor folded
+## Rationale
+
+C has one aggregate, and the compiler checks only its layout. A descriptor folded
 from FLASH, a config the user writes, coefficients derived at init, state stepped every tick and a
 packet whose offsets are the wire format are all `struct`, and any access to any of them compiles.
 The kind carries the contract the type system cannot: which fields change, who writes them, how
 often, and whether the layout itself is the interface. Named, the kind tells the reader that
 contract from the type, and each kind takes the storage and passing form that suit it.
 
-**Implications**
+## Implications
 
 | Kind | What it holds | Written by | Lives in, passed | In code | Rules in |
 |---|---|---|---|---|---|
 | Compile-time context | A generic module's constants paired with its state, folded into each inlined call: static polymorphism | initializer, `const` | FLASH, pointer | `TimerT_T` | [DescriptorTemplate.md](../Patterns/DescriptorTemplate.md), [Descriptor.md](../Patterns/Descriptor.md) |
-| HAL descriptor | A peripheral instance: register base and constants, mixed into each register access | initializer, `const` | FLASH, pointer | `PWM_T` | [DescriptorPattern.md](../Patterns/DescriptorPattern.md) |
+| HAL descriptor | A peripheral instance: register base and constants, mixed into each register access | initializer, `const` | FLASH, pointer | `PWM_T` | [DescriptorModule.md](../Patterns/DescriptorModule.md) |
 | Runtime configuration | Parameters selectable at runtime, persisted, read back as written | user, protocol, NVM load | NVM, working copy in RAM; pointer | `MotorController_Config_T` | [ConfigStateRef.md](../Conventions/ConfigStateRef.md) Option 1, [ConfigValidity.md](../Conventions/ConfigValidity.md) |
 | Derived (Ref) | A runtime optimization: coefficients precomputed from config for the step | Init and Reinit only | RAM; pointer to `const`, or by value when built | `Angle_SpeedPuRef_T`, `Linear_T` | [ConfigStateRef.md](../Conventions/ConfigStateRef.md) Option 2, [EquationStruct.md](../Patterns/EquationStruct.md) § Coefficients |
-| Runtime model | State with invariants, stepped by its module; the default kind | its module's functions | RAM, pointer | `Motor_Context_T`, `Angle_T` | [EquationStruct.md](../Patterns/EquationStruct.md), [DescriptorPattern.md](../Patterns/DescriptorPattern.md) |
+| Runtime model | State with invariants, stepped by its module; the default kind | its module's functions | RAM, pointer | `Motor_Context_T`, `Angle_T` | [EquationStruct.md](../Patterns/EquationStruct.md), [DescriptorModule.md](../Patterns/DescriptorModule.md) |
 | Value | Almost a primitive: a pure function's multiple returns | a pure function, returning | registers, or unpacked into the caller's fields; by value | `struct foc_abc` | [Naming.md](../Conventions/Naming.md) § Types |
 | Data model | Transparent data handed from a producer to a consumer | the producer | RAM, or by value | `Phase_Data_T` | Decision 0003 |
 | Packet | A wire format: each field's offset and size is the contract, and the shape encodes metadata (`sizeof` is a length) | the wire, or a builder | a buffer, pointer; `MOT_PACKET_PACKED` | `MotPacket_Header_T`, `MotPacket_Var16WriteReq_T` | none yet |
@@ -52,7 +58,7 @@ contract from the type, and each kind takes the storage and passing form that su
   AUTOSAR and ASAM A2L store the representation the code consumes and carry the unit as metadata
   (CompuMethod, `COMPU_METHOD`).
 
-**Source**
+## Source
 
 | For | Source |
 |---|---|

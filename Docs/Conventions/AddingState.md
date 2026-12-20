@@ -1,10 +1,28 @@
+---
+type: convention
+---
+
 # Adding State
 
-**Rule** — A struct gains a field only when no data it already has can carry the fact: a condition is derived from a value already held, a flag the capture already consumes, or the state machine's structure.
-**Backed by** — a principle to write: one authoritative copy of each fact (DRY, Hunt and Thomas, *The Pragmatic Programmer*, 1999). [ConfigStateRef.md](ConfigStateRef.md) applies it to Config; this applies it to runtime state.
-**Instead of** — a mark, flag or counter added beside the data that already says the same thing.
-**Instance** — `EmfObserver_IsIndeterminate` ([Modules/Motor/Motor/Model/EmfObserver.h](../../Modules/Motor/Motor/Model/EmfObserver.h)) reads the PLL magnitude against `MagFloor`; no stored flag.
-**From** — the owner, 2026-11-05: removed a write mark (`IsFocWritten`) and an uncorrected-cycle counter added for the sensorless correction, then stated the rule with the PASSIVE fixes.
+A struct gains a field only when no data it already has can carry the fact: a condition is derived from a value already held, a flag the capture already consumes, or the state machine's structure.
+
+## Backed by
+
+A principle to write: one authoritative copy of each fact (DRY, Hunt and Thomas, *The Pragmatic Programmer*, 1999). [ConfigStateRef.md](ConfigStateRef.md) applies it to Config; this applies it to runtime state.
+
+## Instead of
+
+A mark, flag or counter added beside the data that already says the same thing.
+
+## Instance
+
+`EmfObserver_IsIndeterminate` ([Modules/Motor/Motor/Model/EmfObserver.h](../../Modules/Motor/Motor/Model/EmfObserver.h)) reads the PLL magnitude against `MagFloor`; no stored flag.
+
+## From
+
+The owner, 2026-11-05: removed a write mark (`IsFocWritten`) and an uncorrected-cycle counter added for the sensorless correction, then stated the rule with the PASSIVE fixes.
+
+## Cases
 
 The sources, in the order they are tried:
 

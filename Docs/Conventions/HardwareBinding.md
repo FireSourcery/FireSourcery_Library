@@ -1,3 +1,7 @@
+---
+type: convention
+---
+
 # Hardware Binding
 
 Rules for the code that binds a peripheral to the application: the HAL functions, the board's setup,

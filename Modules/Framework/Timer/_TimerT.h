@@ -40,28 +40,28 @@
     - Internal implementation details
 */
 /******************************************************************************/
-static inline uint32_t _TimerT_Ticks(const Timer_Base_T * p_base) { return *p_base->P_TIME; }
+static inline uint32_t _TimerT_Ticks(Timer_Base_T * p_base) { return *p_base->P_TIME; }
 /* Only this functions casts away P_BASE const. Call with writable base only */
-static inline void _TimerT_ZeroBase(const Timer_Base_T * p_base) { *((volatile uint32_t *)p_base->P_TIME) = 0UL; }
+static inline void _TimerT_ZeroBase(Timer_Base_T * p_base) { *((volatile uint32_t *)p_base->P_TIME) = 0UL; }
 
 /* Polling */
-static inline uint32_t _TimerT_Elapsed(const Timer_Base_T * p_base, const Timer_State_T * p_state) { return _Timer_Elapsed(p_state->TimeRef, *p_base->P_TIME); }
-static inline bool _TimerT_IsElapsed(const Timer_Base_T * p_base, const Timer_State_T * p_state) { return _Timer_IsElapsed(p_state->Period, p_state->TimeRef, *p_base->P_TIME); }
-static inline void _TimerT_Restart(const Timer_Base_T * p_base, Timer_State_T * p_state) { p_state->TimeRef = *p_base->P_TIME; }
+static inline uint32_t _TimerT_Elapsed(Timer_Base_T * p_base, const Timer_State_T * p_state) { return _Timer_Elapsed(p_state->TimeRef, *p_base->P_TIME); }
+static inline bool _TimerT_IsElapsed(Timer_Base_T * p_base, const Timer_State_T * p_state) { return _Timer_IsElapsed(p_state->Period, p_state->TimeRef, *p_base->P_TIME); }
+static inline void _TimerT_Restart(Timer_Base_T * p_base, Timer_State_T * p_state) { p_state->TimeRef = *p_base->P_TIME; }
 
 /******************************************************************************/
 /*
     Polling Logic
 */
 /******************************************************************************/
-static inline bool _TimerT_PollElapsed(const Timer_Base_T * p_base, Timer_State_T * p_state)
+static inline bool _TimerT_PollElapsed(Timer_Base_T * p_base, Timer_State_T * p_state)
 {
     uint32_t time = *p_base->P_TIME;
     if (_Timer_IsElapsed(p_state->Period, p_state->TimeRef, time)) { p_state->TimeRef = time; return true; }
     else { return false; }
 }
 
-static inline bool _TimerT_PollElapsedCount(const Timer_Base_T * p_base, Timer_State_T * p_state)
+static inline bool _TimerT_PollElapsedCount(Timer_Base_T * p_base, Timer_State_T * p_state)
 {
     if (_TimerT_PollElapsed(p_base, p_state)) { p_state->Counter++; return true; } else { return false; }
 }
@@ -69,8 +69,8 @@ static inline bool _TimerT_PollElapsedCount(const Timer_Base_T * p_base, Timer_S
 /*
     Common
 */
-static inline void __TimerT_Init(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t ticks) { p_state->Period = ticks; p_state->Counter = 0U; _TimerT_Restart(p_base, p_state); }
-static inline void __TimerT_Start(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t ticks) { p_state->Period = ticks; _TimerT_Restart(p_base, p_state); }
+static inline void __TimerT_Init(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t ticks) { p_state->Period = ticks; p_state->Counter = 0U; _TimerT_Restart(p_base, p_state); }
+static inline void __TimerT_Start(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t ticks) { p_state->Period = ticks; _TimerT_Restart(p_base, p_state); }
 
 
 /******************************************************************************/
@@ -82,22 +82,22 @@ static inline void __TimerT_Start(const Timer_Base_T * p_base, Timer_State_T * p
 */
 /******************************************************************************/
 /* Periodic - no Stop or Disable */
-static inline bool _TimerT_Periodic_Poll(const Timer_Base_T * p_base, Timer_State_T * p_state) { return _TimerT_PollElapsed(p_base, p_state); }
+static inline bool _TimerT_Periodic_Poll(Timer_Base_T * p_base, Timer_State_T * p_state) { return _TimerT_PollElapsed(p_base, p_state); }
 /* Reset */
-static inline void _TimerT_Periodic_Init(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { __TimerT_Init(p_base, p_state, period); }
-static inline void _TimerT_Periodic_Set(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { (void)p_base; p_state->Period = period; }
-static inline void _TimerT_Periodic_Stop(const Timer_Base_T * p_base, Timer_State_T * p_state) { (void)p_base; p_state->Period = UINT32_MAX; }
-static inline void _TimerT_Periodic_Reset(const Timer_Base_T * p_base, Timer_State_T * p_state) { _TimerT_Restart(p_base, p_state); }
+static inline void _TimerT_Periodic_Init(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { __TimerT_Init(p_base, p_state, period); }
+static inline void _TimerT_Periodic_Set(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { (void)p_base; p_state->Period = period; }
+static inline void _TimerT_Periodic_Stop(Timer_Base_T * p_base, Timer_State_T * p_state) { (void)p_base; p_state->Period = UINT32_MAX; }
+static inline void _TimerT_Periodic_Reset(Timer_Base_T * p_base, Timer_State_T * p_state) { _TimerT_Restart(p_base, p_state); }
 
 
 /*
     Periodic Counter / Count Up
     Poll Elapsed Count
 */
-static inline bool _TimerT_Counter_Poll(const Timer_Base_T * p_base, Timer_State_T * p_state) { return _TimerT_PollElapsedCount(p_base, p_state); }
-static inline void _TimerT_Counter_Init(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { __TimerT_Init(p_base, p_state, period); }
-static inline void _TimerT_Counter_Set(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { (void)p_base; p_state->Period = period; }
-static inline void _TimerT_Counter_Reset(const Timer_Base_T * p_base, Timer_State_T * p_state) { p_state->Counter = 0U; _TimerT_Restart(p_base, p_state); }
+static inline bool _TimerT_Counter_Poll(Timer_Base_T * p_base, Timer_State_T * p_state) { return _TimerT_PollElapsedCount(p_base, p_state); }
+static inline void _TimerT_Counter_Init(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { __TimerT_Init(p_base, p_state, period); }
+static inline void _TimerT_Counter_Set(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { (void)p_base; p_state->Period = period; }
+static inline void _TimerT_Counter_Reset(Timer_Base_T * p_base, Timer_State_T * p_state) { p_state->Counter = 0U; _TimerT_Restart(p_base, p_state); }
 static inline bool _TimerT_Counter_IsAligned(const Timer_State_T * p_state, uint32_t mask) { return ((p_state->Counter & mask) == 0UL); }
 // static inline bool _TimerT_Counter_IsAlignedValue(const Timer_State_T * p_state, uint32_t divider) { return _TimerT_Counter_IsAligned(p_state, divider - 1U); }
 // static inline bool _TimerT_Counter_IsAlignedDivider(const Timer_State_T * p_state, uint32_t divider) { return ((p_state->Counter % divider) == 0UL); }
@@ -107,25 +107,25 @@ static inline bool _TimerT_Counter_IsAligned(const Timer_State_T * p_state, uint
     Counter with N repeat / Count Down
     or as OneShotCounter
 */
-static inline bool _TimerT_CountN_Poll(const Timer_Base_T * p_base, Timer_State_T * p_state)
+static inline bool _TimerT_CountN_Poll(Timer_Base_T * p_base, Timer_State_T * p_state)
 {
     if ((p_state->Counter > 0U) && _TimerT_PollElapsed(p_base, p_state)) { p_state->Counter--; return true; } else { return false; }
 }
 
 /* Inits Stopped */
-static inline void _TimerT_CountN_Init(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { (void)p_base; p_state->Counter = 0U; p_state->Period = period; }
-static inline void _TimerT_CountN_Restart(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t count) { p_state->Counter = count; _TimerT_Restart(p_base, p_state); }
-static inline void _TimerT_CountN_Start(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period, uint32_t count) { p_state->Counter = count; __TimerT_Start(p_base, p_state, period); }
+static inline void _TimerT_CountN_Init(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { (void)p_base; p_state->Counter = 0U; p_state->Period = period; }
+static inline void _TimerT_CountN_Restart(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t count) { p_state->Counter = count; _TimerT_Restart(p_base, p_state); }
+static inline void _TimerT_CountN_Start(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period, uint32_t count) { p_state->Counter = count; __TimerT_Start(p_base, p_state, period); }
 
 /* OneShot as a special case of CountN */
-static inline bool _TimerT_OneShot_Poll(const Timer_Base_T * p_base, Timer_State_T * p_state)
+static inline bool _TimerT_OneShot_Poll(Timer_Base_T * p_base, Timer_State_T * p_state)
 {
     if ((p_state->Counter != 0U) && (_TimerT_IsElapsed(p_base, p_state))) { p_state->Counter = 0U; return true; } else { return false; }
 }
 
-static inline void _TimerT_OneShot_Init(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t ticks) { (void)p_base; p_state->Counter = 0U; p_state->Period = ticks; }
-static inline void _TimerT_OneShot_Restart(const Timer_Base_T * p_base, Timer_State_T * p_state) { p_state->Counter = 1U; _TimerT_Restart(p_base, p_state); }
-static inline void _TimerT_OneShot_Start(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t ticks) { p_state->Counter = 1U; __TimerT_Start(p_base, p_state, ticks); }
+static inline void _TimerT_OneShot_Init(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t ticks) { (void)p_base; p_state->Counter = 0U; p_state->Period = ticks; }
+static inline void _TimerT_OneShot_Restart(Timer_Base_T * p_base, Timer_State_T * p_state) { p_state->Counter = 1U; _TimerT_Restart(p_base, p_state); }
+static inline void _TimerT_OneShot_Start(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t ticks) { p_state->Counter = 1U; __TimerT_Start(p_base, p_state, ticks); }
 
 
 /******************************************************************************/
@@ -149,7 +149,7 @@ static inline void _TimerT_OneShot_Start(const Timer_Base_T * p_base, Timer_Stat
 /*
     Modal without disabled state
 */
-static inline bool _TimerT_Poll(const Timer_Base_T * p_base, Timer_State_T * p_state)
+static inline bool _TimerT_Poll(Timer_Base_T * p_base, Timer_State_T * p_state)
 {
     if ((p_state->Period > 0U) && _TimerT_PollElapsed(p_base, p_state))
     {
@@ -176,7 +176,7 @@ static inline bool _TimerT_Poll(const Timer_Base_T * p_base, Timer_State_T * p_s
     Modal mode with enum state id. Common implementation for specialized modes
     Adds Disabled State.
 */
-static inline bool _TimerT_Modal_Poll(const Timer_Base_T * p_base, Timer_State_T * p_state)
+static inline bool _TimerT_Modal_Poll(Timer_Base_T * p_base, Timer_State_T * p_state)
 {
     bool isElapsed;
 
@@ -245,12 +245,12 @@ static inline void _TimerT_InitMode(Timer_State_T * p_state, Timer_Mode_T mode)
 }
 static inline void _TimerT_Init(Timer_State_T * p_state) { _TimerT_InitMode(p_state, TIMER_MODE_STOPPED); }
 
-static inline void _TimerT_InitPeriodic(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { p_state->Mode = TIMER_MODE_PERIODIC; _TimerT_Periodic_Init(p_base, p_state, period); }
-static inline void _TimerT_InitOneShot(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t ticks) { p_state->Mode = TIMER_MODE_ONE_SHOT; _TimerT_OneShot_Init(p_base, p_state, ticks); }
-static inline void _TimerT_InitCounter(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { p_state->Mode = TIMER_MODE_PERIODIC_COUNTER; _TimerT_Counter_Init(p_base, p_state, period); }
-static inline void _TimerT_InitCountN(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { p_state->Mode = TIMER_MODE_ONE_SHOT_COUNTER; _TimerT_CountN_Init(p_base, p_state, period); }
+static inline void _TimerT_InitPeriodic(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { p_state->Mode = TIMER_MODE_PERIODIC; _TimerT_Periodic_Init(p_base, p_state, period); }
+static inline void _TimerT_InitOneShot(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t ticks) { p_state->Mode = TIMER_MODE_ONE_SHOT; _TimerT_OneShot_Init(p_base, p_state, ticks); }
+static inline void _TimerT_InitCounter(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { p_state->Mode = TIMER_MODE_PERIODIC_COUNTER; _TimerT_Counter_Init(p_base, p_state, period); }
+static inline void _TimerT_InitCountN(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { p_state->Mode = TIMER_MODE_ONE_SHOT_COUNTER; _TimerT_CountN_Init(p_base, p_state, period); }
 
-static inline void _TimerT_Start(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { if (p_state->Mode != TIMER_MODE_DISABLED) { __TimerT_Start(p_base, p_state, period); } }
+static inline void _TimerT_Start(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period) { if (p_state->Mode != TIMER_MODE_DISABLED) { __TimerT_Start(p_base, p_state, period); } }
 static inline void _TimerT_Stop(Timer_State_T * p_state) { if (p_state->Mode != TIMER_MODE_DISABLED) { p_state->Mode = TIMER_MODE_STOPPED; p_state->Period = 0U; } }
 /* useful for updating period after elapsed */
 static inline void _TimerT_SetPeriod(Timer_State_T * p_state, uint32_t ticks) { p_state->Period = ticks; }
@@ -263,7 +263,7 @@ static inline void _TimerT_Enable(Timer_State_T * p_state) { p_state->Mode = TIM
 /* Start/Stop operations */
 /* check for disabled state */
 
-static inline void _TimerT_StartMode(const Timer_Base_T * p_base, Timer_State_T * p_state, Timer_Mode_T mode, uint32_t period)
+static inline void _TimerT_StartMode(Timer_Base_T * p_base, Timer_State_T * p_state, Timer_Mode_T mode, uint32_t period)
 {
     if (p_state->Mode != TIMER_MODE_DISABLED)
     {
@@ -272,25 +272,25 @@ static inline void _TimerT_StartMode(const Timer_Base_T * p_base, Timer_State_T 
     }
 }
 
-static inline void _TimerT_StartPeriodic(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period)
+static inline void _TimerT_StartPeriodic(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period)
 {
     _TimerT_StartMode(p_base, p_state, TIMER_MODE_PERIODIC, period);
     p_state->Counter = 0;
 }
 
-static inline void _TimerT_StartOneShot(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period)
+static inline void _TimerT_StartOneShot(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period)
 {
     _TimerT_StartMode(p_base, p_state, TIMER_MODE_ONE_SHOT, period);
     p_state->Counter = 1;
 }
 
-static inline void _TimerT_RestartOneShot(const Timer_Base_T * p_base, Timer_State_T * p_state)
+static inline void _TimerT_RestartOneShot(Timer_Base_T * p_base, Timer_State_T * p_state)
 {
     _TimerT_StartMode(p_base, p_state, TIMER_MODE_ONE_SHOT, p_state->Period);
     p_state->Counter = 1;
 }
 
-static inline void _TimerT_StartCountN(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period, uint32_t shots)
+static inline void _TimerT_StartCountN(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t period, uint32_t shots)
 {
     _TimerT_StartMode(p_base, p_state, TIMER_MODE_ONE_SHOT_COUNTER, period);
     p_state->Counter = shots;
@@ -299,20 +299,20 @@ static inline void _TimerT_StartCountN(const Timer_Base_T * p_base, Timer_State_
 /*
     Unit Conversions
 */
-static inline uint32_t _TimerT_GetElapsed_Seconds(const Timer_Base_T * p_base, Timer_State_T * p_state) { return _TimerT_Elapsed(p_base, p_state) / p_base->FREQ; }
+static inline uint32_t _TimerT_GetElapsed_Seconds(Timer_Base_T * p_base, Timer_State_T * p_state) { return _TimerT_Elapsed(p_base, p_state) / p_base->FREQ; }
 /* overflow at 1 hour for millis, 3 min for 20khz */
-static inline uint32_t _TimerT_GetElapsed_Millis(const Timer_Base_T * p_base, Timer_State_T * p_state) { return _TimerT_Elapsed(p_base, p_state) * 1000U / p_base->FREQ; }
+static inline uint32_t _TimerT_GetElapsed_Millis(Timer_Base_T * p_base, Timer_State_T * p_state) { return _TimerT_Elapsed(p_base, p_state) * 1000U / p_base->FREQ; }
 
-static inline uint32_t _TimerT_GetElapsed_Micros(const Timer_Base_T * p_base, Timer_State_T * p_state)
+static inline uint32_t _TimerT_GetElapsed_Micros(Timer_Base_T * p_base, Timer_State_T * p_state)
 {
     uint32_t ticks = _TimerT_Elapsed(p_base, p_state);
     return (ticks > UINT32_MAX / 1000000U) ? (ticks / p_base->FREQ * 1000000U) : (ticks * 1000000U / p_base->FREQ);
 }
 
 /* freq != 0U, freq < BaseFreq */
-static inline void _TimerT_SetFreq(const Timer_Base_T * p_base, Timer_State_T * p_state, uint16_t freq) { p_state->Period = p_base->FREQ / freq; }
-static inline void _TimerT_SetPeriod_Millis(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t millis) { p_state->Period = p_base->FREQ * millis / 1000U; }
-static inline void _TimerT_StartPeriod_Millis(const Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t millis) { _TimerT_SetPeriod_Millis(p_base, p_state, millis); _TimerT_Restart(p_base, p_state); }
+static inline void _TimerT_SetFreq(Timer_Base_T * p_base, Timer_State_T * p_state, uint16_t freq) { p_state->Period = p_base->FREQ / freq; }
+static inline void _TimerT_SetPeriod_Millis(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t millis) { p_state->Period = p_base->FREQ * millis / 1000U; }
+static inline void _TimerT_StartPeriod_Millis(Timer_Base_T * p_base, Timer_State_T * p_state, uint32_t millis) { _TimerT_SetPeriod_Millis(p_base, p_state, millis); _TimerT_Restart(p_base, p_state); }
 
 
 

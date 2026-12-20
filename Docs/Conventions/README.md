@@ -24,16 +24,50 @@ One file per rule or per rule family, named for what it is (`AddingLogic.md`).
 A single rule:
 
 ```markdown
+---
+type: convention
+---
+
 # <Rule>
 
-**Rule** — the rule, in a sentence; the index quotes it.
-**Backed by** — the principle it applies, by link, or coordination.
-**Instead of** — what it replaces.
-**Instance** — a real instance in code, by path.
-**From** — the ruling or the published source, dated.
+The rule, in a sentence, under no heading; the index quotes it.
 
-Then the detail: cases, limits, the reasoning.
+## Backed by
+The principle it applies, by link, or coordination.
+
+## Instead of
+What it replaces.
+
+## Instance
+A real instance in code, by path.
+
+## From
+The ruling or the published source, dated.
+
+## <Detail>
+Cases, limits, the reasoning: each under a heading that names it (`## Cases`, `## Why`).
+
+## Exception
+Optional. When the rule does not apply.
+
+## Check
+Optional. How a violation is found: a compiler flag, a `grep`, a script, review.
+
+## Not yet
+Optional. Code known not to conform, and what happens to it.
+
+## Open
+Optional. What is not decided.
 ```
+
+| Optional field | Follows |
+|---|---|
+| Exception | Exception (MISRA C:2012; the C++ Core Guidelines) |
+| Check | Enforcement (the C++ Core Guidelines), Analysis (MISRA C:2012) |
+| Not yet | a deviation record (MISRA Compliance) |
+| Open | Unresolved questions (the Rust RFC template); the older entries' "Not decided" |
+
+The entry contract, with the front matter keys, is in [../README.md](../README.md#entry-contract).
 
 A rule family — several rules on one subject — is a sheet: one table, each row a rule with what it
 replaces and what backs it, as [HardwareBinding.md](HardwareBinding.md) does. An entry written

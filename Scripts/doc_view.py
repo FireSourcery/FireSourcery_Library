@@ -68,6 +68,8 @@ def split_row(line):
 def parse_sheet(text, inline):
     """The sheet as a title, a lead and `##` sections of blocks, in order."""
     lines = text.split('\n')
+    if lines and lines[0].strip() == '---' and '---' in (l.strip() for l in lines[1:]):
+        lines = lines[[l.strip() for l in lines[1:]].index('---') + 2:]   # skip the front matter
     title, lead, sections, cur = '', [], [], None
     i = 0
     while i < len(lines):

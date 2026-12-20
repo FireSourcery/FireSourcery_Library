@@ -1,53 +1,52 @@
+---
+type: pattern
+level: architectural
+---
+
 # Descriptor
 
-A `typedef const struct`, defined once with a designated initializer, holding what is fixed for the
-image: bindings, compile-time constants, and pointers to the instance's mutable parts. It is C's
-stand-in for a template argument. A descriptor the compiler can see at an inlined call folds into
-that call, so one function body compiles to a hard-coded copy per instance.
+What is fixed for the image goes in a `typedef const struct`, defined once with a designated initializer, which the compiler folds into each inlined call: C's stand-in for a template argument.
 
-**Level** — architectural: every hardware binding and every generic primitive takes this form.
+## Force
 
-**Force** — An instance has parts fixed for the build (which peripheral, what element size, which
+Every hardware binding and every generic primitive takes this form.
+
+An instance has parts fixed for the build (which peripheral, what element size, which
 time base) and parts that change at runtime. The fixed parts should cost what a literal costs: no
 RAM and no copy at init. C has no template parameter, and `CLAUDE.md` bans token pasting, so no code
 is generated per instance. A `const` object the optimizer can see is the compile-time argument
 that is left.
 
-**Shape**
+## Shape
 
 ```c
-typedef const struct Module
+typedef const struct Name
 {
-    HAL_Module_T * P_HAL;                   /* binding */
-    uint32_t CHANNEL_ID;                    /* constant */
-    Module_State_T * P_STATE;               /* RAM */
-    const Module_Config_T * P_NVM_CONFIG;   /* NVM, if persisted */
+    /* fixed for the image: bindings, constants */
+    Name_State_T * P_STATE;     /* the mutable portion, in RAM */
 }
-Module_T;
+Name_T;
 
-static inline void Module_Op(Module_T * p_module) { HAL_Module_Op(p_module->P_HAL, p_module->CHANNEL_ID); }
+static const Name_T NAME_0 = { /* ... */ .P_STATE = &(Name_State_T){0}, };
 ```
 
-- `typedef const struct` makes every `Module_T *` a pointer to const, and lets the object live in
+- `typedef const struct` makes every `Name_T *` a pointer to const, and lets the object live in
   FLASH.
 - Members are `UPPER_SNAKE_CASE`, pointers prefixed `P_` ([Naming.md](../Conventions/Naming.md)
   § Types).
-- State is allocated at the initializer as a compound literal, `.P_STATE = &(Module_State_T){0}`,
+- State is allocated at the initializer as a compound literal, `.P_STATE = &(Name_State_T){0}`,
   or by `RING_STATE_ALLOC` where a flexible array member needs sizing
-  ([InitMacros.md](../Conventions/InitMacros.md)).
-- Descriptors nest by value: `Hall_T` holds three `Pin_T`, `Motor_T` holds `TimerT_T CONTROL_TIMER`.
-  The board's top-level descriptors compose them.
+  ([InitMacros.md](../Conventions/InitMacros.md)). A state whose first member is a struct takes
+  `{}`: `{0}` fails `-Werror=missing-braces`.
+- Descriptors nest by value, and the board's top-level descriptors compose them: `Hall_T` holds
+  three `Pin_T`. A nested part with state of its own follows
+  [DescriptorComposition.md](DescriptorComposition.md).
 - Only for hardware bindings and static polymorphism (`CLAUDE.md`). A struct that could be
   mutable-only is state, not a descriptor.
+- It takes three forms, Module, Template and Composition, compared in
+  [Design/Descriptor.md](../Design/Descriptor.md).
 
-**Forms**
-
-| Form | Functions take | Entry |
-|---|---|---|
-| Module descriptor: a hardware-bound module's handle, owning the pointers to its state and config | the descriptor alone, `Module_Op(p_module)` | [DescriptorPattern.md](DescriptorPattern.md) |
-| Template descriptor: the shape of a generic primitive | descriptor and state as separate parameters; a pairing handle joins them | [DescriptorTemplate.md](DescriptorTemplate.md) |
-
-**Folding**
+### Folding
 
 A descriptor is visible when it is `const`, defined at file scope in the caller's translation unit,
 and the call is inlined.
@@ -72,13 +71,13 @@ and the call is inlined.
 - Checked with `arm-none-eabi-gcc` 15.2.1, `-mcpu=cortex-m0plus -mthumb`, `-O2` and `-Os`,
   2026-10-31. Not measured: Cortex-M4, LTO.
 
-**In code**
+## In code
 
-- `Pin_T` — `Peripheral/Pin/Pin.h`; `PWM_T` — `Peripheral/PWM/PWM.h`
-- `Hall_T` — `Motor/Motor/Sensor/Hall/Hall.h`; `Motor_T` — `Motor/Motor/Motor.h`
-- `RingT_T` — `Framework/Ring/RingT.h`; `TimerT_T` — `Framework/Timer/TimerT.h`
+Every instance takes one of the three forms, and each form's entry lists its own:
+[DescriptorModule.md](DescriptorModule.md), [DescriptorTemplate.md](DescriptorTemplate.md),
+[DescriptorComposition.md](DescriptorComposition.md).
 
-**Rejected**
+## Rejected
 
 - **Constants copied into RAM state at init**, the commented-out `Ring_InitFrom` in
   `Framework/Ring/Ring.c`. RAM per instance, writable, and nothing folds.
@@ -89,6 +88,8 @@ and the call is inlined.
 - **File-scope singletons the functions reach directly.** Hidden state, one instance per image, not
   reentrant.
 
-**Source** — Partial evaluation, specializing a program on its static inputs (Jones, Gomard and
+## Source
+
+Partial evaluation, specializing a program on its static inputs (Jones, Gomard and
 Sestoft, *Partial Evaluation and Automatic Program Generation*, 1993). Here the optimizer's constant
 propagation through an inlined call does it. `CLAUDE.md` calls the pattern static polymorphism.
