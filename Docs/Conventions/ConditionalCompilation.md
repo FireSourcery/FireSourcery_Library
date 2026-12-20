@@ -9,7 +9,7 @@ the default build never compiles.
 
 - **Variants are functions.** Each implementation is a named function, compiled in every build and
   callable directly. `FOC_ProcIFeedback_Base` and `FOC_ProcIFeedback_Decouple`, and
-  `FOC_MatchIVState_Base` and `FOC_MatchIVState_Decouple`, in `Motor/Motor/Math/FOC.h`.
+  `FOC_MatchIVState_Base` and `FOC_MatchIVState_Decouple`, in `Motor/Motor/FOC/FOC.h`.
 - **One selection point, where the configuration picks.** `FOC_ProcIFeedback` and `FOC_MatchIVState`
   each hold an `#if defined(FOC_DECOUPLE_ENABLE)` that only dispatches to the variants. The `#if`
   earns its place there because it:

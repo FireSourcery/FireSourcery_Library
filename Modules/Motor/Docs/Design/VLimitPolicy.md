@@ -1,6 +1,6 @@
 # V Limit Policy
 
-The q-axis voltage band of the current loop: where [FOC_T] `VLimit` lets v_q go each cycle, and what that does to current control. Not wired yet. The pieces live in `Motor/Motor/Math/foc_math.h` and `Motor/Motor/Math/FOC.h`.
+The q-axis voltage band of the current loop: where [FOC_T] `VLimit` lets v_q go each cycle, and what that does to current control. Not wired yet. The pieces live in `Motor/Motor/Math/foc_math.h` and `Motor/Motor/FOC/FOC.h`.
 
 ## Composition
 

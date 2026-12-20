@@ -265,7 +265,6 @@ static inline uint32_t psi_pu_of_emf_rate(uint16_t v_base_V, uint32_t omega_base
 */
 /******************************************************************************/
 /* L [V·s/(A·rad)] · I_base [A] · ω_base [rad/s] / V_base [V] = [1] */
-
 #define _MOTOR_L_PU(W_Base, V_Base, I_Base, L_Henries) ((float)(L_Henries) * (I_Base) * (W_Base) / (V_Base))
 #define MOTOR_L_PU(AngleFreq_Base, V_Base, I_Base, L_Henries) _MOTOR_L_PU(RADS_OF_ANGLE_FREQ(AngleFreq_Base), V_Base, I_Base, L_Henries)
 

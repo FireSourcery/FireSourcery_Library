@@ -29,7 +29,7 @@
     @brief  FOC math functions - state wrapper for pure math functions.
 */
 /******************************************************************************/
-#include "foc_math.h"
+#include "../Math/foc_math.h"
 #include "Math/Fixed/fract16.h"
 #include "Math/PID/PID.h"
 

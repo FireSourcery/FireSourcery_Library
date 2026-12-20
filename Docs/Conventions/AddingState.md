@@ -16,7 +16,7 @@ A mark, flag or counter added beside the data that already says the same thing.
 
 ## Instance
 
-`EmfObserver_IsIndeterminate` ([Modules/Motor/Motor/Model/EmfObserver.h](../../Modules/Motor/Motor/Model/EmfObserver.h)) reads the PLL magnitude against `MagFloor`; no stored flag.
+`EmfObserver_IsIndeterminate` ([Modules/Motor/Motor/Stator/EmfObserver.h](../../Modules/Motor/Motor/Stator/EmfObserver.h)) reads the PLL magnitude against `MagFloor`; no stored flag.
 
 ## From
 

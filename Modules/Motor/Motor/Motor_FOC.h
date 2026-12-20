@@ -31,8 +31,8 @@
 #define MOTOR_FOC_H
 
 #include "Motor.h"
-#include "Math/FOC.h"
-#include "Math/FOC_Ext.h"
+#include "FOC/FOC.h"
+#include "FOC/FOC_Ext.h"
 #include "Phase/Phase_Svpwm.h"
 
 

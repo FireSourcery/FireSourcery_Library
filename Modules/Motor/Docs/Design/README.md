@@ -38,6 +38,6 @@ before that shape and take its front matter and fields when next touched.
 | Document | About |
 |---|---|
 | [Sensorless/Sensorless.exp.md](Sensorless/Sensorless.exp.md) | The detail behind [Sensorless.md](Sensorless/Sensorless.md): why the observer has its shape, what the float-plant runs found, the options evaluated and not built, and what is open. |
-| [Sensorless/Sensorless.md](Sensorless/Sensorless.md) | The rotor angle from the stator's EMF: the extended-EMF sliding-mode observer (`EmfObserver_T`, `Model/EmfObserver.h`) behind the `RotorSensor_T` interface (`Sensorless_Sensor_T`, `Sensor/Sensorless/Sensorless_Sensor.h`), and its start-up chain (`Sensor/Sensorless/Motor_Sensorless.c`). |
+| [Sensorless/Sensorless.md](Sensorless/Sensorless.md) | The rotor angle from the stator's EMF: the extended-EMF sliding-mode observer (`EmfObserver_T`, `Stator/EmfObserver.h`) behind the `RotorSensor_T` interface (`Sensorless_Sensor_T`, `Sensor/Sensorless/Sensorless_Sensor.h`), and its start-up chain (`Sensor/Sensorless/Motor_Sensorless.c`). |
 | [Sensorless/SensorlessMath.md](Sensorless/SensorlessMath.md) | The math under `EmfObserver_T` and `AnglePll_T`, drawn as shapes. |
 | [Sensorless/SensorlessStructure.md](Sensorless/SensorlessStructure.md) | The types and files behind the sensorless rotor sensor: what holds what, and where each is declared. |

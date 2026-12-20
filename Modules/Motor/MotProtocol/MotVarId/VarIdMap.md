@@ -76,7 +76,7 @@ Dart column: **in-step** same members in the same order; **lags** the C enum gre
 
 | Type | Get | Set | Admission | Instance | C base enum | Dart |
 |---|---|---|---|---|---|---|
-| 0 BOARD_CONST | `Motor_Var_Board_Get`; V_MAX_ADCU, I_MAX_ADCU read 0 | none; OK | none | — (static board constants) | `Motor_Var_Board_T` 13 | in-step |
+| 0 BOARD_CONST | `Motor_Var_Board_Get`; V_MAX_ADCU, I_MAX_ADCU read 0; CONTROL_FREQ is `MOTOR_CONTROL_FREQ` [Hz] | none; OK | none | — (static board constants) | `Motor_Var_Board_T` 14 | in-step |
 | 1 ROTOR_OUT | `_Motor_Var_Rotor_Get` on `p_ActiveSensor` | none; OK | none | motor | `Motor_Var_Rotor_T` 5 | in-step |
 | 2 PHASE | 0, getter commented out | none; OK | none | — | — | n/a |
 | 3 PHASE_INPUT | `Phase_Input_Var_Get` | none; OK | none | motor | `Phase_InputVar_T` 6 | in-step |

@@ -7,7 +7,7 @@ The sensorless math in float, mirroring the C functions the geometry figures dra
     angle_pll_error, angle_pll_normalize, AnglePll_Correct, AnglePll_Predict
                          Math/Angle/AnglePll.h
     EMF_OBSERVER_CONFIG_DEFAULT gains
-                         Motor/Motor/Model/EmfObserver.h
+                         Motor/Motor/Stator/EmfObserver.h
 
 Units: per unit for v, i, e; rad for angles; one control cycle per step.
 """

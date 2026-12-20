@@ -40,7 +40,7 @@
 #include "Sensor/RotorSensor_Table.h"
 #include "Sensor/RotorSensor.h"
 
-#include "Math/FOC.h"
+#include "FOC/FOC.h"
 
 #include "Peripheral/ADC/ADC_Conversion.h"
 

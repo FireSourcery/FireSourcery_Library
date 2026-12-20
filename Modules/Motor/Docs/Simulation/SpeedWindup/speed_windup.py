@@ -6,7 +6,7 @@ mirroring the C functions.
                          Math/PID/PID.c, PID.h (the sliding clamp, Decision 0004)
     pid_proc_pi_hold     form A2, the proposal's PID_ProcPIHold: CalcPI skips the increment toward the pinned side
     ramp_next            Math/Ramp/Ramp.c
-    foc_proc_i_feedback  Motor/Motor/Math/FOC.h FOC_ProcIFeedback_Base
+    foc_proc_i_feedback  Motor/Motor/FOC/FOC.h FOC_ProcIFeedback_Base
     speed_tick           Motor/Motor/Motor.h _Motor_ApplyILimits, Motor_CaptureSpeedHold (form A1i), Motor_ProcSpeedControlOf
     plant_step           a dq PMSM with viscous and Coulomb friction, float SI, ideal inverter
 
@@ -144,7 +144,7 @@ class Ramp:
         return int(self.output)
 
 # ---------------------------------------------------------------------------
-# FOC, Motor/Motor/Math/FOC.h FOC_ProcIFeedback_Base: Vd first within the circle, then Vq within what Vd leaves, intersected with VLimit
+# FOC, Motor/Motor/FOC/FOC.h FOC_ProcIFeedback_Base: Vd first within the circle, then Vq within what Vd leaves, intersected with VLimit
 # ---------------------------------------------------------------------------
 def foc_proc_i_feedback(pid_id, pid_iq, v_circle, v_limit, id_meas, iq_meas, id_req, iq_req):
     pid_capture_output_limits(pid_id, -v_circle, v_circle)

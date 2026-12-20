@@ -177,7 +177,7 @@ typedef enum Motor_Var_Board
     MOTOR_VAR_BOARD_I_PHASE_R_SHUNT,
     MOTOR_VAR_BOARD_I_PHASE_GAIN,
     MOTOR_VAR_BOARD_ROTOR_SENSOR_OPTION,
-    // MOTOR_VAR_BOARD_CONTROL_FREQ,
+    MOTOR_VAR_BOARD_CONTROL_FREQ,           /* [Hz] MOTOR_CONTROL_FREQ, the turn base of the per-unit ψ and L */
 }
 Motor_Var_Board_T;
 

@@ -20,7 +20,7 @@ Where a folder under `Modules/Motor/` goes: nested in the module it is a part of
 
 | A folder that | Goes | Examples today |
 |---|---|---|
-| does not know its parent: a pure part | nested | `Phase/`, `Math/`, `Model/`, `VBus/`, `MotNvm/`, `Shifter/` |
+| does not know its parent: a pure part | nested | `Phase/`, `FOC/`, `Stator/`, `Math/`, `Model/`, `VBus/`, `MotNvm/`, `Shifter/` |
 | holds the parent's own files | nested | `StateMachine/`, `ADC/`, `Extension/` |
 | has a portion that depends on the module it serves | beside that module, in a group | `Sensor/Hall/`, `Traction/`; already so: `Cia402/`, `MotCan/` |
 
@@ -44,7 +44,7 @@ Modules/Motor/
 ├── Motor/                  ## one motor: the core
 │   ├── Motor_Sensor.c/.h   ## the registry: the one file that names every sensor's binding
 │   ├── RotorSensor_Table.c/.h   ## the id space and the table Motor_T embeds
-│   └── Math/ Model/ Phase/ Phase_Input/ VBus/ StateMachine/ ADC/ Extension/
+│   └── FOC/ Stator/ Math/ Model/ Phase/ Phase_Input/ VBus/ StateMachine/ ADC/ Extension/
 ├── RotorSensor/            ## the sensor family, each folder whole
 │   ├── RotorSensor.c/.h    ## the interface: includes Math only
 │   ├── Hall/               ## Hall, Hall_Sensor, Motor_Hall
@@ -91,7 +91,7 @@ An arrow reads "includes"; an include that a longer path already implies is left
 The owner's rule keeps a sensor's folder whole, so the group has a half below the core and a half above it, and the core's registry sits on top of both. `Traction/` has the same two halves. The cost is that the group cannot be drawn as one box above or below the core.
 
 #### `Sensorless_Sensor.h` is the exception in layer 1.
-It includes `Math/FOC.h`, `Model/EmfObserver.h` and `Motor_Electrical.h` from the core. `Motor.h` reaches it through the table, and it reaches back into the core's lower files.
+It includes `FOC/FOC.h`, `Stator/EmfObserver.h` and `Motor_Electrical.h` from the core. `Motor.h` reaches it through the table, and it reaches back into the core's lower files.
 
 ### What B takes, in order
 
@@ -312,4 +312,5 @@ Modules/
 - **`MotorController/` still includes `MotProtocol/`** through `MotorController_Include.h` and the serial binding `MotorController_MotProtocol.c/.h`.
 - **Two `Transducer/Encoder` includes in `Motor.h`:** recheck whether the core needs them once the table is pointers.
 - **Not measured:** flash and ISR time of the pointer table.
+- **`Motor/Motor/Board/`:** the owner's idea, 2026-12-20: `Phase_Board.h` becomes `Motor_Board.h` and moves there with `Motor_Clock.h`, the references one board gives every motor. Open: whether the `Phase_*` conversions in the file keep their prefix, and whether `PHASE_ADC_BOARD` joins.
 - **When built:** the Directory Map and the motor stack diagram in ARCHITECTURE.md, and the `Config.SensorMode` row in EnumIds.md.

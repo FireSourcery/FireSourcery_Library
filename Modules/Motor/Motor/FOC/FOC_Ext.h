@@ -30,7 +30,7 @@
 */
 /******************************************************************************/
 #include "FOC.h"
-#include "motor_electrical_math.h"
+#include "../Math/motor_electrical_math.h"
 #include "../Phase/Phase_VOut.h"
 #include "Math/PID/PID.h"
 #include "Math/Ramp/Ramp.h"
@@ -87,7 +87,7 @@ static inline Phase_Triplet_T FOC_GetVOut(const FOC_T * p_foc)
 // }
 
 
-#include "Motor/Motor/Model/EmfObserver.h"
+#include "Motor/Motor/Stator/EmfObserver.h"
 /*
     One control tick, after the FOC proc
 */

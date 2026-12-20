@@ -29,7 +29,7 @@
 /******************************************************************************/
 #include "Motor_FOC.h"
 #include "ADC/Motor_ADC.h"
-#include "Math/FOC.h"
+#include "FOC/FOC.h"
 
 
 /*

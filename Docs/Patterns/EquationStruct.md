@@ -133,9 +133,9 @@ flowchart LR
 - `Hysteresis_T` — `Math/Hysteresis/Hysteresis.h`
 - `PID_T` — `Math/PID/PID.h`
 - `AnglePll_T` — `Math/Angle/AnglePll.h`, a PI into an integrator
-- `Stator_Winding_T`, `Stator_Axis_T`, `Stator_Orthogonal_T` — `Motor/Motor/Model/Stator.h`, over `stator_math.h`
-- `FOC_T` — `Motor/Motor/Math/FOC.h`
-- `EmfObserver_T` — `Motor/Motor/Model/EmfObserver.h`, a composition: the stator equation in two frames, the filters on its error (`smo_z`, `lpf_step`), and the tracker
+- `Stator_Winding_T`, `Stator_Axis_T`, `Stator_Orthogonal_T` — `Motor/Motor/Stator/Stator.h`, over `stator_math.h`
+- `FOC_T` — `Motor/Motor/FOC/FOC.h`
+- `EmfObserver_T` — `Motor/Motor/Stator/EmfObserver.h`, a composition: the stator equation in two frames, the filters on its error (`smo_z`, `lpf_step`), and the tracker
 
 ## Related
 

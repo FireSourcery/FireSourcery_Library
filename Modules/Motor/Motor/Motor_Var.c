@@ -229,9 +229,9 @@ int Motor_Var_Board_Get(Motor_Var_Board_T varId)
         case MOTOR_VAR_BOARD_I_PHASE_R_MOSFETS:       value = PHASE_ADC_BOARD.I_PHASE_R_MOSFETS;     break;
         case MOTOR_VAR_BOARD_I_PHASE_R_SHUNT:         value = PHASE_ADC_BOARD.I_PHASE_R_SHUNT;       break;
         case MOTOR_VAR_BOARD_I_PHASE_GAIN:            value = PHASE_ADC_BOARD.I_PHASE_GAIN;          break;
-        // case MOTOR_VAR_BOARD_CONTROL_FREQ:                 value =                   break;
         /* Precompile Options */
         case MOTOR_VAR_BOARD_ROTOR_SENSOR_OPTION:     value = ROTOR_SENSOR_ENABLED.ALL;                        break;
+        case MOTOR_VAR_BOARD_CONTROL_FREQ:            value = MOTOR_CONTROL_FREQ;                              break;
         // case MOTOR_VAR_BOARD_VERSION_FLAGS:           value = MOTOR_VERSION_FLAGS.Value;                        break;
         default: break;
     }

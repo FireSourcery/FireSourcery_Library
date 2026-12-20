@@ -180,14 +180,13 @@ Peripheral interrupts (UART, CAN, encoder edges) call their module's `*_ISR` han
 │   │   ├── Motor/                                  ## one motor instance
 │   │   │   ├── Analog/                             ## phase ADC capture, offset calibration
 │   │   │   ├── Extension/                          ## motor table, debug hooks
-│   │   │   ├── Math/                               ## FOC math
-│   │   │   │   ├── FOC.c/h                         ## FOC state over the pure math
-│   │   │   │   ├── FOC_Ext.h                       ## current capture, loop helpers
+│   │   │   ├── FOC/                                ## FOC state over the pure math
+│   │   │   │   ├── FOC.c/h                         ## FOC_T: frame state, current loop, field weakening
+│   │   │   │   └── FOC_Ext.h                       ## current capture, loop helpers
+│   │   │   ├── Math/                               ## pure math, no state
 │   │   │   │   ├── foc_math.h                      ## Clarke, Park, limits
-│   │   │   │   ├── FOC_Sensorless.c/h              ## rotor position observer, superseded by Sensor/Sensorless/EmfObserver.h
-│   │   │   │   ├── foc_sensorless_math.h           ## back-EMF, SMO, PLL detector
 │   │   │   │   ├── motor_electrical_math.h         ## per-unit parameters, identification
-│   │   │   │   ├── smo_math.h                      ## sliding-mode switching function
+│   │   │   │   ├── stator_math.h                   ## stator equation terms, SMO steps
 │   │   │   │   └── svpwm_math.h                    ## space vector modulation
 │   │   │   ├── Phase/                              ## 3-phase PWM output
 │   │   │   ├── Phase_Input/                        ## phase current and voltage capture
@@ -201,6 +200,9 @@ Peripheral interrupts (UART, CAN, encoder edges) call their module's `*_ISR` han
 │   │   │   │   ├── Motor_CalibrationElectrical.c   ## Rs, Ld, Lq identification
 │   │   │   │   ├── Motor_Intervention.c/h          ## zero torque, ramp-down, safe stop
 │   │   │   │   └── Motor_OpenLoop.c/h              ## alignment, open-loop start-up
+│   │   │   ├── Stator/                             ## the stator's model
+│   │   │   │   ├── Stator.h                        ## per-axis image of the stator, the winding
+│   │   │   │   └── EmfObserver.h                   ## rotor angle from the stator's EMF
 │   │   │   ├── VBus/                               ## DC bus voltage, supply limits
 │   │   │   ├── Motor.c/h                           ## Motor_T
 │   │   │   ├── Motor_Clock.h                       ## time references

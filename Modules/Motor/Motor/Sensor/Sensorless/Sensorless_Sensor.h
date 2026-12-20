@@ -29,9 +29,9 @@
     @brief  RotorSensor reading the rotor through the stator [EmfObserver_T].
 */
 /******************************************************************************/
-#include "../../Model/EmfObserver.h"
+#include "../../Stator/EmfObserver.h"
 #include "../RotorSensor.h"
-#include "../../Math/FOC.h"
+#include "../../FOC/FOC.h"
 #include "../../Motor_Electrical.h"
 
 /*
