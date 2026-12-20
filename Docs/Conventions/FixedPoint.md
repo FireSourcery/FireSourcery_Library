@@ -75,7 +75,7 @@ A speed is angle per time, and ψ and L hold time in the numerator, so their bas
 | Form | F_base [angle_freq_t] | ω_pu | Holds |
 |---|---|---|---|
 | Turn | Fs · 2^15, ω_base = π · Fs | Δθ [angle16/Ts] | identification, in samples; the observer gain; FOC decoupling |
-| Speed | AngleFreqPerVolt · V_base · `MOTOR_SPEED_BASE_V_PU` | `Speed_Pu` | speed loop, limits |
+| Speed | PsiInv · V_base · `MOTOR_SPEED_BASE_V_PU` | `Speed_Pu` | speed loop, limits |
 
 - The turn form is time in ticks of Fs. Δθ_base = 2^15, a half turn, so ω_pu and Δθ are one integer, Q15 of π rad per tick.
 - The speed form anchors to the motor and resolves k = Fs · 2^15 / F_base times finer.
@@ -159,7 +159,7 @@ Bits [31:16] are whole turns per second, [15:0] the angle16 fraction.
 - Range ±32768 Hz, ±1,966,080 erpm. LSB 1.53e-5 Hz = 9.59e-5 rad/s.
 - 3000 rad/s = 477.46 Hz = 28,648 erpm → 31,291,135, 1.5% of the range.
 - Nyquist at Fs is Fs · 2^15 (`angle_freq_nyquist`), in int32 for Fs ≤ 65,535 Hz.
-- Per volt it is the motor constant, `AngleFreqPerVolt`: 11 bits at Kv 1 with 1 pole pair, 27 at Kv 10,000 with 7.
+- Per volt it is the motor constant, `PsiInv`: 11 bits at Kv 1 with 1 pole pair, 27 at Kv 10,000 with 7.
 
 ### `angle_dt_t` — rate per tick
 
@@ -243,7 +243,7 @@ The split would match a float HAL (`real_float.h`, not wired): per-unit values b
 | `angle_freq_t` LSB | 9.59e-5 rad/s; relative 9.2e-4 at 1 erpm, 4.6e-8 at 20,000 erpm |
 | Nyquist in int32 | Fs ≤ 65,535 Hz |
 | `angle_dt_t` LSB, 20 kHz | 0.305 Hz, 18.3 erpm; `.Delta` 4.7e-6 Hz |
-| `AngleFreqPerVolt` | 11–27 bits over Kv 1–10,000 |
+| `PsiInv` | 11–27 bits over Kv 1–10,000 |
 | tick counts | uint32: 59.6 h at 20 kHz, 49.7 d at 1 kHz. uint16: 3.3 s, 65.5 s |
 | `_PerTick` slope, Q30 | ≤ 1% truncation for full-scale ramps to 8.9 min at 20 kHz, 3.0 h at 1 kHz |
 | L_turn · Δi_pu / v_L,pu | π exactly (80 µH, 94 V, 600 A, 20 kHz) |

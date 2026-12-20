@@ -55,8 +55,6 @@ Pin_T;
 #define PIN_INIT(p_Hal, Id) { .P_HAL_PIN = p_Hal, .ID = PIN_ID_INIT(Id), .IS_INVERT = false } /* Default to not inverted */
 #define PIN_INIT_INVERT(p_Hal, Id, IsInvert) { .P_HAL_PIN = p_Hal, .ID = PIN_ID_INIT(Id), .IS_INVERT = IsInvert, }
 
-// {p_Hal, PIN_ID_INIT(Id)}
-
 /******************************************************************************/
 /*!
     Pin Output

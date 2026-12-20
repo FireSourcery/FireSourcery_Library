@@ -155,11 +155,11 @@ void Motor_Config_ValidateFwSensorMode(Motor_Config_T * p_config) { if (p_config
 /* Reboot unless deinit is implemented in HAL */
 void Motor_Config_SetSensorMode(Motor_Config_T * p_config, RotorSensor_Id_T mode) { p_config->SensorMode = mode; Motor_Config_ValidateFwSensorMode(p_config); }
 
-/* Holds the electrical AngleFreqPerVolt. Kv entered after PolePairs, in id order, holds Kv */
+/* Holds the electrical PsiInv. Kv entered after PolePairs, in id order, holds Kv */
 void Motor_Config_SetPolePairs(Motor_Config_T * p_config, uint8_t polePairs) { p_config->Electrical.PolePairs = polePairs; }
 
 /* Setting Kv overwrites SpeedRefs. SpeedRefs can be set independently from Kv or lock */
-void Motor_Config_SetKv(Motor_Config_T * p_config, uint16_t kv) { p_config->Electrical.AngleFreqPerVolt = angle_freq_of_kv(kv, p_config->Electrical.PolePairs); }
+void Motor_Config_SetKv(Motor_Config_T * p_config, uint16_t kv) { p_config->Electrical.PsiInv = angle_freq_of_kv(kv, p_config->Electrical.PolePairs); }
 
 /*
     V of Speed Ref
@@ -201,7 +201,7 @@ static inline void Motor_Config_SetDirectionCalibration(Motor_Config_T * p_confi
 
 static inline RotorSensor_Id_T Motor_Config_GetSensorMode(const Motor_Config_T * p_config) { return p_config->SensorMode; }
 static inline uint8_t Motor_Config_GetPolePairs(const Motor_Config_T * p_config) { return p_config->Electrical.PolePairs; }
-static inline uint16_t Motor_Config_GetKv(const Motor_Config_T * p_config) { return kv_of_angle_freq(p_config->Electrical.AngleFreqPerVolt, p_config->Electrical.PolePairs); }
+static inline uint16_t Motor_Config_GetKv(const Motor_Config_T * p_config) { return kv_of_angle_freq(p_config->Electrical.PsiInv, p_config->Electrical.PolePairs); }
 // static inline uint16_t Motor_Config_GetSpeedRated(const Motor_Config_T * p_config) { return _Motor_SpeedRated_Rpm(&p_config->SpeedRating); }
 static inline uint16_t Motor_Config_GetVSpeedRatio(const Motor_Config_T * p_config) { return p_config->VSpeedAdjustment; }
 
@@ -509,9 +509,9 @@ int _Motor_Var_ConfigElectrical_Get(const Motor_Config_T * p_motor, Motor_Var_Co
     int value = 0;
     switch (varId)
     {
-        case MOTOR_VAR_ELECTRICAL_PSI:  value = p_motor->Electrical.AngleFreqPerVolt;   break;
-        case MOTOR_VAR_ELECTRICAL_LD:   value = p_motor->Electrical.AngleFreqPerOhmD;   break;
-        case MOTOR_VAR_ELECTRICAL_LQ:   value = p_motor->Electrical.AngleFreqPerOhmQ;   break;
+        case MOTOR_VAR_ELECTRICAL_PSI:  value = p_motor->Electrical.PsiInv;   break;
+        case MOTOR_VAR_ELECTRICAL_LD:   value = p_motor->Electrical.LdInv;    break;
+        case MOTOR_VAR_ELECTRICAL_LQ:   value = p_motor->Electrical.LqInv;    break;
         case MOTOR_VAR_ELECTRICAL_RS:   value = p_motor->Electrical.Rs;                 break;
         case MOTOR_VAR_FW_ID_LIMIT:     value = p_motor->FieldWeakening.IfwLimit;       break;
         case MOTOR_VAR_FW_ID_GAIN:      value = p_motor->FieldWeakening.IfwGain;        break;
@@ -524,9 +524,9 @@ void _Motor_Var_ConfigElectrical_Set(Motor_Config_T * p_motor, Motor_Var_ConfigE
 {
     switch (varId)
     {
-        case MOTOR_VAR_ELECTRICAL_PSI:  p_motor->Electrical.AngleFreqPerVolt = varValue;    break;
-        case MOTOR_VAR_ELECTRICAL_LD:   p_motor->Electrical.AngleFreqPerOhmD = varValue;    break;
-        case MOTOR_VAR_ELECTRICAL_LQ:   p_motor->Electrical.AngleFreqPerOhmQ = varValue;    break;
+        case MOTOR_VAR_ELECTRICAL_PSI:  p_motor->Electrical.PsiInv = varValue;    break;
+        case MOTOR_VAR_ELECTRICAL_LD:   p_motor->Electrical.LdInv = varValue;     break;
+        case MOTOR_VAR_ELECTRICAL_LQ:   p_motor->Electrical.LqInv = varValue;     break;
         case MOTOR_VAR_ELECTRICAL_RS:   p_motor->Electrical.Rs = varValue;                  break;
         case MOTOR_VAR_FW_ID_LIMIT:     Motor_Config_SetFwIdLimit(p_motor, varValue);       break;
         case MOTOR_VAR_FW_ID_GAIN:      p_motor->FieldWeakening.IfwGain = varValue;         break;
@@ -542,9 +542,9 @@ int _Motor_Var_ConfigElectricalSi_Get(const Motor_Config_T * p_motor, Motor_Var_
     int value = 0;
     switch (varId)
     {
-        case MOTOR_VAR_ELECTRICAL_PSI:  value = _Motor_Electrical_SiOf(p_motor->Electrical.AngleFreqPerVolt, 1000000UL);    break;
-        case MOTOR_VAR_ELECTRICAL_LD:   value = _Motor_Electrical_SiOf(p_motor->Electrical.AngleFreqPerOhmD, 1000000UL);    break;
-        case MOTOR_VAR_ELECTRICAL_LQ:   value = _Motor_Electrical_SiOf(p_motor->Electrical.AngleFreqPerOhmQ, 1000000UL);    break;
+        case MOTOR_VAR_ELECTRICAL_PSI:  value = _Motor_Electrical_SiOf(p_motor->Electrical.PsiInv, 1000000UL);    break;
+        case MOTOR_VAR_ELECTRICAL_LD:   value = _Motor_Electrical_SiOf(p_motor->Electrical.LdInv, 1000000UL);     break;
+        case MOTOR_VAR_ELECTRICAL_LQ:   value = _Motor_Electrical_SiOf(p_motor->Electrical.LqInv, 1000000UL);     break;
         case MOTOR_VAR_ELECTRICAL_RS:   value = rs_mohm_of_pu(Phase_VMaxVolts(), Phase_IMaxAmps(), p_motor->Electrical.Rs); break;
         case MOTOR_VAR_FW_ID_LIMIT:     value = p_motor->FieldWeakening.IfwLimit;        break;
         case MOTOR_VAR_FW_ID_GAIN:      value = p_motor->FieldWeakening.IfwGain;         break;
@@ -557,9 +557,9 @@ void _Motor_Var_ConfigElectricalSi_Set(Motor_Config_T * p_motor, Motor_Var_Confi
 {
     switch (varId)
     {
-        case MOTOR_VAR_ELECTRICAL_PSI:  p_motor->Electrical.AngleFreqPerVolt = _Motor_Electrical_RateOfSi(varValue, 1000000UL);     break;
-        case MOTOR_VAR_ELECTRICAL_LD:   p_motor->Electrical.AngleFreqPerOhmD = _Motor_Electrical_RateOfSi(varValue, 1000000UL);     break;
-        case MOTOR_VAR_ELECTRICAL_LQ:   p_motor->Electrical.AngleFreqPerOhmQ = _Motor_Electrical_RateOfSi(varValue, 1000000UL);     break;
+        case MOTOR_VAR_ELECTRICAL_PSI:  p_motor->Electrical.PsiInv = _Motor_Electrical_RateOfSi(varValue, 1000000UL);     break;
+        case MOTOR_VAR_ELECTRICAL_LD:   p_motor->Electrical.LdInv = _Motor_Electrical_RateOfSi(varValue, 1000000UL);      break;
+        case MOTOR_VAR_ELECTRICAL_LQ:   p_motor->Electrical.LqInv = _Motor_Electrical_RateOfSi(varValue, 1000000UL);      break;
         case MOTOR_VAR_ELECTRICAL_RS:   p_motor->Electrical.Rs = rs_pu_of_mohm(Phase_VMaxVolts(), Phase_IMaxAmps(), varValue);      break;
         case MOTOR_VAR_FW_ID_LIMIT:     Motor_Config_SetFwIdLimit(p_motor, varValue);       break;
         case MOTOR_VAR_FW_ID_GAIN:      p_motor->FieldWeakening.IfwGain = varValue;         break;

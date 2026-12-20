@@ -4,8 +4,8 @@ Ld, Lq and Ls are each phase A's inductance in a different circuit: Ls is phase 
 
 | | Circuit | Value | SPM (L_B = 0) | Stored | Measured |
 |---|---|---|---|---|---|
-| **Ld** | A carries i, B and C return i/2 each; d on A (θ = 0) | L_ls + 3/2 · (L_A − L_B) | L_ls + 3/2 · L_A | `AngleFreqPerOhmD` | `LD_INJECT`: a Vd step at angle 0, Ld = Rs·τ |
-| **Lq** | the same, q on A (θ = 90°) | L_ls + 3/2 · (L_A + L_B) | = Ld | `AngleFreqPerOhmQ` | `LQ_HFI`: a Vq sine with d on A, current from B to C, none in A |
+| **Ld** | A carries i, B and C return i/2 each; d on A (θ = 0) | L_ls + 3/2 · (L_A − L_B) | L_ls + 3/2 · L_A | `LdInv` | `LD_INJECT`: a Vd step at angle 0, Ld = Rs·τ |
+| **Lq** | the same, q on A (θ = 90°) | L_ls + 3/2 · (L_A + L_B) | = Ld | `LqInv` | `LQ_HFI`: a Vq sine with d on A, current from B to C, none in A |
 | **Ls** | A alone, terminal to neutral, B and C open | L_aa = L_ls + L_A − L_B · cos 2θ | L_ls + L_A = Ld − L_A / 2 | none | none: it takes the neutral |
 
 θ is the electrical angle of the rotor's d axis from phase A. L_ls is the leakage, L_A the mean magnetizing term, L_B its 2θ term (L_B > 0 where Lq > Ld). The definition of Ls is the owner's, 2026-12-18.

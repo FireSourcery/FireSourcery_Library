@@ -60,7 +60,7 @@ An optional feature: compile its definitions in every build, guard the one refer
 A site builder (MkDocs, Zensical) reads both keys, but the H1 and the first paragraph already hold them, and a second copy drifts. A build step sets them from the body if the site needs them. `tags` are not used yet.
 
 #### A key is added to the table when an entry first needs it.
-A value that takes reasoning or a link is a field, not a key: front matter is not shown on a built page, and a link in it is not live.
+A value that takes reasoning or a link is a field, not a key: front matter is not shown on a built page, and a link in it is not live. The key names stand for now (the owner, 2026-12-20) and are revisited as a site tool, MkDocs or Zensical, is taken up.
 
 #### Entries in their category's shape were converted on 2026-12-20.
 The conventions written before the single-rule shape, and the two design notes, gained front matter only; each takes the heading fields when next touched.

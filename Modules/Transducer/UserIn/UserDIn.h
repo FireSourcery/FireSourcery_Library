@@ -171,7 +171,7 @@ static inline int UserDIn_Var_Get(UserDIn_T * p_dev, UserDIn_VarId_T varId)
     switch (varId)
     {
         case USER_DIN_OUTPUT:       return UserDIn_GetState(p_dev);
-        case USER_DIN_PIN_STATE:    return Pin_Output_ReadPhysical(&p_dev->PIN);
+        case USER_DIN_PIN_STATE:    return Pin_Output_ReadPhysical(&p_dev->PIN); /* Ignores board compile-time fixed invert */
         default:  return 0;
     }
 }

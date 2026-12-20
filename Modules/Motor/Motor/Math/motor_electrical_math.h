@@ -125,8 +125,8 @@ static inline uint32_t pu_tau_rebase(uint32_t x_pu, angle_freq_t base_from, angl
     @brief [angle16/s · A/V]
     integer storage form. free of a speed base, Fs, and the board base.
 
-    AngleFreqPerVolt  [angle16/s / V]
-    AngleFreqPerOhm   [angle16/s · A/V],   ψ / L [A], the short-circuit current.
+    PsiInv  [angle16/s / V]
+    LInv    [angle16/s · A/V],   ψ / L [A], the short-circuit current.
 */
 /*  SI of the rate: angle16_arc_radius(rate, scale), angle16_of_arc(scale, si)  */
 
@@ -154,9 +154,9 @@ static inline uint32_t pu_tau_rebase(uint32_t x_pu, angle_freq_t base_from, angl
 /*!
     @brief  BEMF speed per volt [angle16/s / Volt] — the motor constant as a rate, free of a speed base.
 
-    Angle Freq Per Volt: (1/ψ)·2^15/π [angle16/s / V]
-    From the rate: ψ_pu = F_base / (AngleFreqPerVolt · V_base)
-    Turn base: ψ_turn = Fs · 2^30 / (AngleFreqPerVolt · V_base)
+    PsiInv: (1/ψ)·2^15/π [angle16/s / V]
+    From the rate: ψ_pu = F_base / (PsiInv · V_base)
+    Turn base: ψ_turn = Fs · 2^30 / (PsiInv · V_base)
 */
 #define MOTOR_PSI_INV(Psi_Webers) ANGLE_FREQ_OF_RADS(1.0F / (Psi_Webers))
 
@@ -286,9 +286,9 @@ static inline uint32_t l_h_of_pu_turn(uint32_t fs_hz, uint16_t v_base_V, uint16_
     int32 holds L ≥ 4.86 µH.
     ψ / L [A], the short-circuit current.
 
-    Angle Freq Per Ohm: (1/L)·2^16/2π [angle16/s · A/V]
-    From the rate: L_pu = F_base / (AngleFreqPerOhm · V_base / I_base)
-    Turn base: L_turn = Fs · 2^30 / (AngleFreqPerOhm · V_base / I_base)
+    LInv: (1/L)·2^16/2π [angle16/s · A/V]
+    From the rate: L_pu = F_base / (LInv · V_base / I_base)
+    Turn base: L_turn = Fs · 2^30 / (LInv · V_base / I_base)
 */
 #define MOTOR_L_INV(L_Henries) ANGLE_FREQ_OF_RADS(1.0F / (L_Henries))
 

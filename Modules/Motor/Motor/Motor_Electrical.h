@@ -41,7 +41,7 @@
 /******************************************************************************/
 /*
     Unit bases. The control algorithm holds none: per-unit values derive here, the composite assembles each algorithm's view
-        Owns        speed base          Motor_SpeedBase_AngleFreq, from AngleFreqPerVolt
+        Owns        speed base          Motor_SpeedBase_AngleFreq, from PsiInv
         Mediates    V_base, I_base      [Phase_Board_T]
                     Fs, turn base       MOTOR_CONTROL_FREQ [Motor_Clock]
 */
@@ -53,8 +53,8 @@
     Stores ψ and L as reciprocal, s in the denominator, radians scaled to angle16.
     Independent of Fs, V_base, I_base.
 
-        F(V) = AngleFreqPerVolt · V     [angle16/s], V phase peak. 1 / ψ
-        F(X) = AngleFreqPerOhm · X      [angle16/s], X = ω · L. 1 / Ld, 1 / Lq
+        F(V) = PsiInv · V  [angle16/s], V phase peak. 1 / ψ
+        F(X) = LInv · X    [angle16/s], X = ω · L. 1 / Ld, 1 / Lq
         The rates are free of rpm, rad/s, Fs, and the board base.
         Rs [V_base / I_base].
     Kv, rpm, and µH are views at the user boundary.
@@ -65,9 +65,9 @@
 typedef struct
 {
     uint8_t PolePairs;
-    angle_freq_t AngleFreqPerVolt;  /* 1 / ψ  [angle16/s / V], phase peak */
-    angle_freq_t AngleFreqPerOhmD;  /* 1 / Ld [angle16/s · A/V] */
-    angle_freq_t AngleFreqPerOhmQ;  /* 1 / Lq [angle16/s · A/V] */
+    angle_freq_t PsiInv;  /* 1 / ψ  [angle16/s / V], phase peak */
+    angle_freq_t LdInv;   /* 1 / Ld [angle16/s · A/V] */
+    angle_freq_t LqInv;   /* 1 / Lq [angle16/s · A/V] */
     uint32_t Rs;
 }
 Motor_Electrical_T;
@@ -75,7 +75,7 @@ Motor_Electrical_T;
 /* The divisors set: PolePairs and the rates. Their conversions assume it, unguarded */
 static inline bool Motor_Electrical_IsValid(const Motor_Electrical_T * p_electrical)
 {
-    return (p_electrical->PolePairs != 0U) && (p_electrical->AngleFreqPerVolt > 0) && (p_electrical->AngleFreqPerOhmD > 0) && (p_electrical->AngleFreqPerOhmQ > 0);
+    return (p_electrical->PolePairs != 0U) && (p_electrical->PsiInv > 0) && (p_electrical->LdInv > 0) && (p_electrical->LqInv > 0);
 }
 
 /******************************************************************************/
@@ -84,23 +84,23 @@ static inline bool Motor_Electrical_IsValid(const Motor_Electrical_T * p_electri
     Turn base [V_base · Ts / π]/[<I_base>], identification in samples.
 */
 /******************************************************************************/
-/* ψ_turn = Fs·2^30 / (AngleFreqPerVolt·V_base), v_emf = Δθ·ψ_turn */
-static inline uint32_t Motor_Psi_PuTurn(const Motor_Electrical_T * p_electrical) { return psi_pu_of_angle_freq(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), p_electrical->AngleFreqPerVolt); }
-static inline void Motor_SetPsi_PuTurn(Motor_Electrical_T * p_electrical, uint32_t psi_turn) { p_electrical->AngleFreqPerVolt = angle_freq_of_psi_pu(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), psi_turn); }
+/* ψ_turn = Fs·2^30 / (PsiInv·V_base), v_emf = Δθ·ψ_turn */
+static inline uint32_t Motor_Psi_PuTurn(const Motor_Electrical_T * p_electrical) { return psi_pu_of_angle_freq(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), p_electrical->PsiInv); }
+static inline void Motor_SetPsi_PuTurn(Motor_Electrical_T * p_electrical, uint32_t psi_turn) { p_electrical->PsiInv = angle_freq_of_psi_pu(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), psi_turn); }
 
-static inline uint16_t Motor_Kv(const Motor_Electrical_T * p_electrical) { return kv_of_angle_freq(p_electrical->AngleFreqPerVolt, p_electrical->PolePairs); }
+static inline uint16_t Motor_Kv(const Motor_Electrical_T * p_electrical) { return kv_of_angle_freq(p_electrical->PsiInv, p_electrical->PolePairs); }
 /*
     Kv [rpm per bus volt], M = 2: phase-peak back-EMF V/2 at Kv · V rpm [motor_electrical_math.md, Kv convention].
     Every speed bound trusts it: a Kv quoted per line-to-line peak volt converts as Kv_LL · √3/2; entered as is, the real back-EMF runs 2/√3 over the model.
 */
-static inline void Motor_SetKv(Motor_Electrical_T * p_electrical, uint16_t kv) { p_electrical->AngleFreqPerVolt = angle_freq_of_kv(kv, p_electrical->PolePairs); }
+static inline void Motor_SetKv(Motor_Electrical_T * p_electrical, uint16_t kv) { p_electrical->PsiInv = angle_freq_of_kv(kv, p_electrical->PolePairs); }
 
-/* L_turn = Fs · 2^30 · I_base / (AngleFreqPerOhm · V_base), v_L = Δθ·L·i_pu  */
-static inline uint32_t Motor_Ld_PuTurn(const Motor_Electrical_T * p_electrical) { return l_pu_of_angle_freq(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), Phase_IMaxAmps(), p_electrical->AngleFreqPerOhmD); }
-static inline uint32_t Motor_Lq_PuTurn(const Motor_Electrical_T * p_electrical) { return l_pu_of_angle_freq(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), Phase_IMaxAmps(), p_electrical->AngleFreqPerOhmQ); }
+/* L_turn = Fs · 2^30 · I_base / (LInv · V_base), v_L = Δθ·L·i_pu  */
+static inline uint32_t Motor_Ld_PuTurn(const Motor_Electrical_T * p_electrical) { return l_pu_of_angle_freq(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), Phase_IMaxAmps(), p_electrical->LdInv); }
+static inline uint32_t Motor_Lq_PuTurn(const Motor_Electrical_T * p_electrical) { return l_pu_of_angle_freq(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), Phase_IMaxAmps(), p_electrical->LqInv); }
 
-static inline void Motor_SetLd_PuTurn(Motor_Electrical_T * p_electrical, uint32_t ld_turn) { p_electrical->AngleFreqPerOhmD = angle_freq_of_l_pu(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), Phase_IMaxAmps(), ld_turn); }
-static inline void Motor_SetLq_PuTurn(Motor_Electrical_T * p_electrical, uint32_t lq_turn) { p_electrical->AngleFreqPerOhmQ = angle_freq_of_l_pu(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), Phase_IMaxAmps(), lq_turn); }
+static inline void Motor_SetLd_PuTurn(Motor_Electrical_T * p_electrical, uint32_t ld_turn) { p_electrical->LdInv = angle_freq_of_l_pu(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), Phase_IMaxAmps(), ld_turn); }
+static inline void Motor_SetLq_PuTurn(Motor_Electrical_T * p_electrical, uint32_t lq_turn) { p_electrical->LqInv = angle_freq_of_l_pu(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), Phase_IMaxAmps(), lq_turn); }
 
 /* ψ_a = (L_aa − L_ab)·i_a = [L_ls + (L_A − L_B) + (L_A − L_B)/2]·i_a = Ld·i_a */
 
@@ -111,9 +111,9 @@ static inline angle_freq_t _Motor_Electrical_RateOfSi(int32_t si, uint32_t scale
 
 
 // #define MOTOR_ANGLE_FREQ_RAD     ANGLE_FREQ_OF_RADS(MOTOR_CONTROL_FREQ)  /* 1 rad per Ts. ω_base = Fs [rad/s] */
-/* L_rad = L / (R_base · Ts) = Fs · 2^30 · I_base / (π · AngleFreqPerOhm · V_base) */
-// static inline uint32_t Motor_Ld_PuRad(const Motor_Electrical_T * p_electrical)  { return l_pu_of_angle_freq(MOTOR_ANGLE_FREQ_RAD, Phase_VMaxVolts(), Phase_IMaxAmps(), p_electrical->AngleFreqPerOhmD); }
-// static inline uint32_t Motor_Psi_PuRad(const Motor_Electrical_T * p_electrical) { return psi_pu_of_angle_freq(MOTOR_ANGLE_FREQ_RAD, Phase_VMaxVolts(), p_electrical->AngleFreqPerVolt); }
+/* L_rad = L / (R_base · Ts) = Fs · 2^30 · I_base / (π · LInv · V_base) */
+// static inline uint32_t Motor_Ld_PuRad(const Motor_Electrical_T * p_electrical)  { return l_pu_of_angle_freq(MOTOR_ANGLE_FREQ_RAD, Phase_VMaxVolts(), Phase_IMaxAmps(), p_electrical->LdInv); }
+// static inline uint32_t Motor_Psi_PuRad(const Motor_Electrical_T * p_electrical) { return psi_pu_of_angle_freq(MOTOR_ANGLE_FREQ_RAD, Phase_VMaxVolts(), p_electrical->PsiInv); }
 
 
 /*
@@ -142,9 +142,9 @@ static inline angle_freq_t _Motor_Electrical_RateOfSi(int32_t si, uint32_t scale
 //     return (Motor_Stator_T)
 //     {
 //         .PolePairs          = p_si->PolePairs,
-//         .AngleFreqPerVolt   = p_si->AngleFreqPerVolt, /* or SI use Hz or rad/s */
-//         .AngleFreqPerOhmD   = p_si->AngleFreqPerOhmD,
-//         .AngleFreqPerOhmQ   = p_si->AngleFreqPerOhmQ,
+//         .PsiInv             = p_si->PsiInv, /* or SI use Hz or rad/s */
+//         .LdInv              = p_si->LdInv,
+//         .LqInv              = p_si->LqInv,
 //         .Rs                 = rs_pu_of_ohm(Phase_VMaxVolts(), Phase_IMaxAmps(), p_si->Rs, 1000000UL),
 //     };
 // }
@@ -208,7 +208,7 @@ static inline uint16_t Motor_SpeedOfVPhase_Pu(ufract16_t vPhase) { return math_m
     OmegaPsi = 0.5, when ω_pu = 1.0 pu
 */
 /* Speed at a bus voltage, phase peak back-EMF = V_bus / 2. V_MAX gives the base, VNominal the rated speed */
-static inline angle_freq_t Motor_Speed_AngleFreqOfVBus(const Motor_Electrical_T * p_electrical, uint16_t vBus_V) { return (uint64_t)p_electrical->AngleFreqPerVolt * vBus_V * MOTOR_SPEED_BASE_V_PU / FRACT16_SCALE; }
+static inline angle_freq_t Motor_Speed_AngleFreqOfVBus(const Motor_Electrical_T * p_electrical, uint16_t vBus_V) { return (uint64_t)p_electrical->PsiInv * vBus_V * MOTOR_SPEED_BASE_V_PU / FRACT16_SCALE; }
 
 static inline angle_freq_t Motor_SpeedBase_AngleFreq(const Motor_Electrical_T * p_electrical) { return Motor_Speed_AngleFreqOfVBus(p_electrical, Phase_VMaxVolts()); }
 static inline angle_dt_t Motor_SpeedBase_AngleDt(const Motor_Electrical_T * p_electrical) { return angle_dt_of_angle_freq(MOTOR_CONTROL_FREQ, Motor_SpeedBase_AngleFreq(p_electrical)); }

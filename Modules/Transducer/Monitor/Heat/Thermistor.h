@@ -55,13 +55,6 @@ typedef THERMISTOR_VALUE_T thermal_t; /* Use thermal_value_t for all logic */
 
 static const thermal_t ABSOLUTE_ZERO_CELSIUS = -273.15F;
 
-
-// typedef enum Thermistor_Type
-// {
-//     THERMISTOR_TYPE_NTC,
-//     THERMISTOR_TYPE_PTC,
-// }
-// Thermistor_Type_T;
 typedef enum { THERM_FIT_NONE, THERM_FIT_LINEAR, THERM_FIT_STEINHART, THERM_FIT_QUADRATIC } Thermistor_Fit_T;
 
 /*
@@ -95,7 +88,6 @@ typedef struct Thermistor_Coeffs
         when it is THERM_FIT_NONE, show all parameters, resolve locally.
     */
    Thermistor_Fit_T Fit;
-    // Thermistor_Type_T Type;
 }
 Thermistor_Coeffs_T;
 

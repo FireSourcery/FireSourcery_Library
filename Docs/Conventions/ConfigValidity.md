@@ -10,8 +10,8 @@ Validity is a config invariant, checked once at the config layer. Derivations as
   "no guards"). No `rate > 0` or `l_pu != 0` checks inside them; `_Motor_Electrical_LPuOf` and
   `_Motor_Electrical_RateOfLPu` were dropped for that.
 - **Each sub-struct has its own `X_IsValid`**, composed by the outer `Config_IsValid`:
-  `Motor_Electrical_IsValid` inside `Motor_Config_IsValid`, which requires `AngleFreqPerVolt` and
-  `AngleFreqPerOhmD/Q` > 0.
+  `Motor_Electrical_IsValid` inside `Motor_Config_IsValid`, which requires `PsiInv` and
+  `LdInv/Q` > 0.
 - **`*_Config_IsValid` faults, `*_Config_Validate` clamps or repairs.** A new invariant goes in one
   of the two, not in the conversion.
 - **The resolve step skips an invalid model** and keeps the prior view: `Motor_ResolveFocParams`

@@ -652,7 +652,6 @@ static inline void Motor_CaptureSpeedHold(Motor_Context_T * p_motor)
 
 static inline fract16_t Motor_ProcSpeedControlOf(Motor_Context_T * p_motor, int16_t speedReq)
 {
-    // PID_CaptureOutputLimits(&p_motor->PidSpeed, Ramp_GetLimitLower(&p_motor->SpeedRamp), Ramp_GetLimitUpper(&p_motor->SpeedRamp));
     return PID_ProcPI(&p_motor->PidSpeed, Motor_GetSpeedFeedback(p_motor), Ramp_ProcNextOf(&p_motor->SpeedRamp, speedReq));
 }
 

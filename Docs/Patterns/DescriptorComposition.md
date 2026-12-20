@@ -82,8 +82,8 @@ void Blinky_Blink_OnOff(Blinky_T * p_blinky, uint32_t duration)
 
 ## Consequences
 
-- **The part must offer a protected layer**, taking its descriptor and its state apart. Hall and
-  PulseTimer do not yet.
+- **The part must offer a protected layer**, taking its descriptor and its state apart. Hall,
+  PulseTimer and UserDIn do not yet.
 - **Each call names both portions**, `&p->TIMER_BASE, &p->P_STATE->TimerState`, where a handle call
   names one.
 - **One pointer less per part in FLASH**, and no init macro at the config site.
@@ -107,7 +107,8 @@ typedef const struct Blinky { Pin_T PIN; Blinky_State_T * P_STATE; TimerT_T TIME
 ```
 
 - **Use it** where the part has no protected layer, or where a composite only starts and stops the
-  part and never runs it. Motor's timers and `Hall_RotorSensor_T`'s parts take this form today.
+  part and never runs it. Motor's timers, `Hall_RotorSensor_T`'s parts and `Shifter_T`'s `UserDIn_T` pins take this form
+  today.
 - **It costs** one more pointer per part in FLASH and one more state object, and the composite's
   state is no longer whole.
 
@@ -126,13 +127,14 @@ typedef const struct Blinky { Pin_T PIN; Blinky_State_T * P_STATE; TimerT_T TIME
 | `Motor_T.STATE_MACHINE`, `MotorController_T.STATE_MACHINE` | StateMachine | the part's handle pointed into the composite's state, `P_ACTIVE` = `&state.StateMachine` through `MOTOR_STATE_MACHINE_INIT` | `_StateMachine_*(p_active, p_context, ...)` |
 | `Motor_T.CONTROL_TIMER`, `SPEED_TIMER`; `MotorController_T.MILLIS_TIMER` | Timer | the part's handle, with its own state | `_TimerT_*` |
 | `Hall_RotorSensor_T.HALL`, `.TIMER` | Hall, PulseTimer | the parts' descriptors, each with its own state | none |
+| `Shifter_T.FORWARD_DIN`, `REVERSE_DIN`, `NEUTRAL_DIN` | UserDIn | the parts' descriptors, each with its own state (2026-12-20, replacing `SHIFTER_INIT_FROM`) | none |
 
 - **A state machine's composite would hold no `StateMachine_T`.** The machine is a global `const`
   (`MSM_MACHINE`), the context is the composite itself, and the active state is already a member of
   the composite's state. Whether `StateMachine_T` stays for standalone machines, and what
   `Framework/StateMachine/Architecture.md` then says of `P_CONTEXT`, is open.
-- **Hall and PulseTimer need a protected layer first**: each splits its descriptor's fixed part
-  from its `P_STATE` and offers `_Hall_*`, `_PulseTimer_*` taking both.
+- **Hall, PulseTimer and UserDIn need a protected layer first**: each splits its descriptor's fixed
+  part from its `P_STATE` and offers `_Hall_*`, `_PulseTimer_*`, `_UserDIn_*` taking both.
 - **Layer names**: DescriptorTemplate.md's Open item on `_TimerT_` and `_RingT_` naming their layers
   differently.
 

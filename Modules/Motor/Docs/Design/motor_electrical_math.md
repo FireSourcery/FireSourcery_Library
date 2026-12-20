@@ -16,12 +16,12 @@ Units cancel: ψ [V·s/rad] · F [angle16/s] · π [rad per 2^15 angle16] / V_ba
 | Base | F_base | ω_pu | Holds |
 |---|---|---|---|
 | Turn | `angle_freq_nyquist(Fs)` = Fs · 2^15, ω_base = π · Fs | Δθ [angle16/Ts], 32768 = π rad/Ts | Identification, the observer gain, FOC decoupling. Measurements are in samples, and Nyquist is the largest usable base, so every other base is a scale-down |
-| Speed base | `Motor_SpeedBase_AngleFreq` = AngleFreqPerVolt · V_base · `MOTOR_SPEED_BASE_V_PU` | `Speed_Pu` | Speed loop, limits, UI. ψ_pu = `MOTOR_SPEED_BASE_V_PU` by definition |
+| Speed base | `Motor_SpeedBase_AngleFreq` = PsiInv · V_base · `MOTOR_SPEED_BASE_V_PU` | `Speed_Pu` | Speed loop, limits, UI. ψ_pu = `MOTOR_SPEED_BASE_V_PU` by definition |
 
 ```mermaid
 flowchart LR
-    Entry["Kv · ψ · V at Hz"] --> Rate["Motor_Electrical_T: PolePairs, AngleFreqPerVolt"]
-    SI["L · datasheet"] --> RateL["Motor_Electrical_T: AngleFreqPerOhmD, AngleFreqPerOhmQ"]
+    Entry["Kv · ψ · V at Hz"] --> Rate["Motor_Electrical_T: PolePairs, PsiInv"]
+    SI["L · datasheet"] --> RateL["Motor_Electrical_T: LdInv, LqInv"]
     ID["Identification in samples"] -->|"turn → rate"| RateL
     Rate -->|"F_nyq / (rate · V_base)"| Turn["FOC_Electrical_T at turn base"]
     RateL -->|"F_nyq / (rate · V_base / I_base)"| Turn
@@ -59,9 +59,9 @@ L is stored as a rate (Inductance as a rate, below), and the var interface carri
 
 ## Speed base
 
-[Motor_Electrical_T] stores the speed constant, a BEMF speed per volt: `AngleFreqPerVolt` [angle16/s / V, electrical, phase peak], 1 / ψ. It holds no rpm, rad/s, or board base. The speed base is derived, a multiply:
+[Motor_Electrical_T] stores the speed constant, a BEMF speed per volt: `PsiInv` [angle16/s / V, electrical, phase peak], 1 / ψ. It holds no rpm, rad/s, or board base. The speed base is derived, a multiply:
 
-    F_base = AngleFreqPerVolt · V_base · MOTOR_SPEED_BASE_V_PU / 2^15        Motor_SpeedBase_AngleFreq
+    F_base = PsiInv · V_base · MOTOR_SPEED_BASE_V_PU / 2^15        Motor_SpeedBase_AngleFreq
 
 `MOTOR_SPEED_BASE_V_PU` is the speed-scaling choice, not motor data: ω_pu = 1.0 where the BEMF reaches that fraction of V_base, and ψ_pu at the speed base equals it. It is 0.5, so these hold with shifts only, and a static_assert holds them to it: VSpeed = ω_pu / 2, no-field-weakening ceiling = VBus_pu, rated = VNominal_pu.
 
@@ -84,9 +84,9 @@ L takes the shape of ψ. The rate is the speed at which the reactance X = ω · 
 
     1 / L               [A / (V·s)]
     · 2^16 / 2π         [angle16 / rad], L per radian of ω
-    AngleFreqPerOhm     [angle16/s · A/V]
+    LInv                [angle16/s · A/V]
 
-[Motor_Electrical_T] holds one per axis, `AngleFreqPerOhmD` = 1 / Ld and `AngleFreqPerOhmQ` = 1 / Lq. The rate is free of Fs, the board base, and the speed base. Every pu form is one division from it, and the forms of ψ and L are the same expression with Z_base = V_base for ψ and V_base / I_base for L:
+[Motor_Electrical_T] holds one per axis, `LdInv` = 1 / Ld and `LqInv` = 1 / Lq. The rate is free of Fs, the board base, and the speed base. Every pu form is one division from it, and the forms of ψ and L are the same expression with Z_base = V_base for ψ and V_base / I_base for L:
 
     x_pu   = F_base / (rate · Z_base)               [angle16/s] / ([angle16/s · A/V] · [V/A]) = [1]
     x_turn = Fs · 2^30 / (rate · Z_base)            F_base = angle_freq_nyquist(Fs), π-free
@@ -101,16 +101,16 @@ L takes the shape of ψ. The rate is the speed at which the reactance X = ω · 
 
 - int32 holds L ≥ 4.86 µH: 31 bits at 5 µH, 27 at 80 µH, 16.7 at 100 mH. µH reads back exactly (80 → 130,379,729 → 80).
 - Identification stays in samples, at the turn base. `Motor_SetLd_PuTurn` and `Motor_SetLq_PuTurn` convert on commit. The observer reads `Motor_Lq_PuTurn`: Lq on both αβ axes, the active-flux EMF.
-- The ratio of the two rates is a current: AngleFreqPerOhmD / AngleFreqPerVolt = ψ / Ld [A], the short-circuit current. 122,710,328 / 1,310,720 = 93.6 A on the debug motor (Kv 150, 4 pole pairs, Ld 85 µH).
+- The ratio of the two rates is a current: LdInv / PsiInv = ψ / Ld [A], the short-circuit current. 122,710,328 / 1,310,720 = 93.6 A on the debug motor (Kv 150, 4 pole pairs, Ld 85 µH).
 - Ldelta = Lq − Ld has no rate form, since its reciprocal diverges at Ld = Lq. Each axis is stored on its own.
 
 ### Base dependence
 
-A stored pu value follows its base. Changing V_base or I_base (board), or F_base (Kv, V_base), rescales everything stored against it. A value relative by intent stays pu, as a limit is a fraction of capability. A value describing the motor is stored free of the motor-derived base: in [Motor_Electrical_T], the motor constant as `AngleFreqPerVolt` [angle16/s / V], Ld and Lq as `AngleFreqPerOhmD`, `AngleFreqPerOhmQ` [angle16/s · A/V], free of Fs and the board, and Rs, which is time-free.
+A stored pu value follows its base. Changing V_base or I_base (board), or F_base (Kv, V_base), rescales everything stored against it. A value relative by intent stays pu, as a limit is a fraction of capability. A value describing the motor is stored free of the motor-derived base: in [Motor_Electrical_T], the motor constant as `PsiInv` [angle16/s / V], Ld and Lq as `LdInv`, `LqInv` [angle16/s · A/V], free of Fs and the board, and Rs, which is time-free.
 
 ## Storage and the FOC view
 
-FOC and the sensorless observer hold no unit bases and no model config. Motor_Electrical owns the speed base, derived from its AngleFreqPerVolt, and mediates the board base, V_base and I_base [Phase_Board_T], and Fs, the turn base. It returns per-unit values in its own terms (`Motor_Ld_PuTurn`, `Motor_Lq_PuTurn`, `Motor_Psi_PuTurn`) and names no algorithm type. `Motor_FOC_InitParams`, which holds both sides, assembles each algorithm's view, and each algorithm derives its own coefficients: the observer's winding, L = Lq_turn / π at the rad base and G = 1 / L, in `EmfObserver_InitWinding`.
+FOC and the sensorless observer hold no unit bases and no model config. Motor_Electrical owns the speed base, derived from its PsiInv, and mediates the board base, V_base and I_base [Phase_Board_T], and Fs, the turn base. It returns per-unit values in its own terms (`Motor_Ld_PuTurn`, `Motor_Lq_PuTurn`, `Motor_Psi_PuTurn`) and names no algorithm type. `Motor_FOC_InitParams`, which holds both sides, assembles each algorithm's view, and each algorithm derives its own coefficients: the observer's winding, L = Lq_turn / π at the rad base and G = 1 / L, in `EmfObserver_InitWinding`.
 
 ```mermaid
 flowchart LR
@@ -125,14 +125,14 @@ flowchart LR
 
 | Struct | Holds | Base | Persisted |
 |---|---|---|---|
-| `Motor_Config_T.Electrical` [Motor_Electrical_T] | PolePairs, AngleFreqPerVolt, AngleFreqPerOhmD, AngleFreqPerOhmQ | none | yes |
+| `Motor_Config_T.Electrical` [Motor_Electrical_T] | PolePairs, PsiInv, LdInv, LqInv | none | yes |
 | | Rs | V_base / I_base | |
 | `Motor_Config_T.FieldWeakening` [Motor_FieldWeakeningTuning_T] | IfwLimit, IfwGain | I_base | yes |
 | `FOC_T.Electrical` [FOC_Electrical_T] | Ld, Lq, Rs, ψ | turn | no, derived |
 | `FOC_T.FieldWeakening` [FOC_FieldWeakeningTuning_T] | IdLimit, IdGain | I_base | no, derived: IfwLimit within the board FW rating |
 | `EmfObserver_T.Winding` [Stator_Winding_T] | R, L = Lq, G = 1 / L | rad | no, derived: one plant for every front end |
 
-`Motor_FOC_InitParams` derives them on `Motor_Init` and `Motor_Reinit`, after the calibration commit, and after every electrical var write. An invalid model keeps the prior view. The FOC view is at the turn base, so the decoupling input is Δθ (`Motor_GetDecouplingOmega`), and the products ω·L, ω·ψ are base-invariant. ψ_turn derives from AngleFreqPerVolt, the one copy of the motor constant. The FW limit stays as written; `Motor_Config_ValidateFw` bounds ILimitMotoring_Pu to the rated vector left beside it.
+`Motor_FOC_InitParams` derives them on `Motor_Init` and `Motor_Reinit`, after the calibration commit, and after every electrical var write. An invalid model keeps the prior view. The FOC view is at the turn base, so the decoupling input is Δθ (`Motor_GetDecouplingOmega`), and the products ω·L, ω·ψ are base-invariant. ψ_turn derives from PsiInv, the one copy of the motor constant. The FW limit stays as written; `Motor_Config_ValidateFw` bounds ILimitMotoring_Pu to the rated vector left beside it.
 
 `MOTOR_VAR_TYPE_FOC_CONFIG` carries [Motor_Var_ConfigElectrical_T], the fields as stored: the rates, Rs, and the field weakening tuning. Motor_Config owns the accessors, `_Motor_Var_ConfigElectrical_Get/Set`, and the SI form, `_Motor_Var_ConfigElectricalSi_Get/Set`: ψ [µWb], Ld, Lq [µH], Rs [mΩ]. The Motor_Var layer wraps the set to re-resolve the FOC params, `Motor_Var_ConfigElectrical_Set`. A ψ write re-resolves the FOC view at once. The speed base it also moves applies with the sensor units on `Motor_Reinit`, as Kv does.
 

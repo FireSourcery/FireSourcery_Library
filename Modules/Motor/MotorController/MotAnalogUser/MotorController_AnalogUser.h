@@ -75,6 +75,9 @@ typedef enum MotAnalogUser_ConfigId
     MOT_ANALOG_USER_SWITCH_BRAKE_VALUE,
     MOT_ANALOG_USER_SWITCH_BRAKE_IS_ENABLE,
     MOT_ANALOG_USER_DIRECTION_PINS,
+    MOT_ANALOG_USER_FORWARD_DIN_INVERT,     /* user polarity on top of the board's wiring; live, persisted */
+    MOT_ANALOG_USER_REVERSE_DIN_INVERT,
+    MOT_ANALOG_USER_NEUTRAL_DIN_INVERT,
     //
     // MOT_ANALOG_USER_OPT_DIN_FN,
     // MOT_ANALOG_USER_OPT_DIN_IS_ENABLED,
@@ -155,6 +158,11 @@ static inline int32_t MotAnalogUser_ConfigId_Get(MotorController_T * p_mc, MotAn
         case MOT_ANALOG_USER_BRAKE_EDGE_PIN_IS_ENABLE:     return UserAIn_Config_Get(&p_mc->AINS[MOT_AIN_BRAKE].PIN, USER_AIN_EDGE_PIN_IS_ENABLE);
         case MOT_ANALOG_USER_SWITCH_BRAKE_VALUE:           return p_mc->P_MC->Config.OptDinConfig.SwitchBrakeFloor_Percent16;
         case MOT_ANALOG_USER_DIRECTION_PINS:               return p_mc->P_MC->Config.ShifterConfig.PinMode;
+        case MOT_ANALOG_USER_FORWARD_DIN_INVERT:           return UserDIn_Config_Get(&p_mc->SHIFTER.FORWARD_DIN, USER_DIN_CONFIG_INVERT);
+        case MOT_ANALOG_USER_REVERSE_DIN_INVERT:           return UserDIn_Config_Get(&p_mc->SHIFTER.REVERSE_DIN, USER_DIN_CONFIG_INVERT);
+#if defined(SHIFTER_NEUTRAL_PIN_ENABLE)
+        case MOT_ANALOG_USER_NEUTRAL_DIN_INVERT:           return UserDIn_Config_Get(&p_mc->SHIFTER.NEUTRAL_DIN, USER_DIN_CONFIG_INVERT);
+#endif
         default: return 0;
     }
 }
@@ -175,6 +183,11 @@ static inline void MotAnalogUser_ConfigId_Set(MotorController_T * p_mc, MotAnalo
             p_mc->P_MC->Config.ShifterConfig.PinMode = (Shifter_PinMode_T)value;
             Shifter_SetPinMode(&p_mc->SHIFTER, p_mc->P_MC->Config.ShifterConfig.PinMode);
             break;
+        case MOT_ANALOG_USER_FORWARD_DIN_INVERT:           UserDIn_Config_Set(&p_mc->SHIFTER.FORWARD_DIN, USER_DIN_CONFIG_INVERT, (value != 0));          break;
+        case MOT_ANALOG_USER_REVERSE_DIN_INVERT:           UserDIn_Config_Set(&p_mc->SHIFTER.REVERSE_DIN, USER_DIN_CONFIG_INVERT, (value != 0));          break;
+#if defined(SHIFTER_NEUTRAL_PIN_ENABLE)
+        case MOT_ANALOG_USER_NEUTRAL_DIN_INVERT:           UserDIn_Config_Set(&p_mc->SHIFTER.NEUTRAL_DIN, USER_DIN_CONFIG_INVERT, (value != 0));          break;
+#endif
         default: break;
     }
 }

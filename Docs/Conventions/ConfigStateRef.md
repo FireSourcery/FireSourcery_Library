@@ -8,7 +8,7 @@ type: convention
 
 ## What the device stores
 
-The remote app can, in principle, compute any derived configuration: it holds the user's figures and the same conversions. It computes as much of it as it can, so that the device's concern is execution. Config holds each value in the form the control loop runs on, and the user's units are the app's: no speed is stored in rpm. `Motor_Electrical_T` stores 1/ψ as `AngleFreqPerVolt` [angle16/s / V], which `MOTOR_VAR_ELECTRICAL_PSI` writes raw; Kv, rpm and µH are views at the user boundary.
+The remote app can, in principle, compute any derived configuration: it holds the user's figures and the same conversions. It computes as much of it as it can, so that the device's concern is execution. Config holds each value in the form the control loop runs on, and the user's units are the app's: no speed is stored in rpm. `Motor_Electrical_T` stores 1/ψ as `PsiInv` [angle16/s / V], which `MOTOR_VAR_ELECTRICAL_PSI` writes raw; Kv, rpm and µH are views at the user boundary.
 
 The exception is a user value that several derived values come from. The device keeps that value and derives the rest itself, so the derived values stay consistent with each other. Written one by one from the app, they could disagree after a partial write or a write from an older app.
 
@@ -17,7 +17,7 @@ The exception is a user value that several derived values come from. The device 
 | one value the device runs on | the app | that value |
 | several | the device, in Init/Reinit | the user value, in its stored form |
 
-- `AngleFreqPerVolt` gives FOC's ψ (`Motor_Psi_PuTurn`, in `Motor_FOC_InitParams`), the speed base (`Motor_SpeedBase_AngleFreq`) and the rated speed (`Motor_Speed_AngleFreqOfVBus`).
+- `PsiInv` gives FOC's ψ (`Motor_Psi_PuTurn`, in `Motor_FOC_InitParams`), the speed base (`Motor_SpeedBase_AngleFreq`) and the rated speed (`Motor_Speed_AngleFreqOfVBus`).
 - `IfwLimit` gives both `Motor_FieldWeakening_IdLimit` and `Motor_FieldWeakening_IqLimit`.
 
 The split is [InformationExpert.md](../Principles/InformationExpert.md): execution is the device's question; units and presentation are the app's.

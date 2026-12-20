@@ -40,7 +40,6 @@
     Private Helper Functions
 */
 /******************************************************************************/
-// static inline bool ReadPin(UserDIn_T * p_dev) { return Pin_Input_Read(&p_dev->PIN); }
 /* Polarity composes: board wiring (PIN.IS_INVERT, compile time) then user preference (Config.Invert, persisted) */
 static inline bool ReadPin(UserDIn_T * p_dev) { return Pin_Input_Read(&p_dev->PIN) ^ p_dev->P_STATE->Config.Invert; }
 static inline uint32_t GetTime(UserDIn_T * p_dev) { return *p_dev->P_TIMER; }

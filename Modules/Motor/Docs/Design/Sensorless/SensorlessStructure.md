@@ -85,7 +85,7 @@ classDiagram
     }
     class Motor_Electrical_T {
         Rs
-        AngleFreqPerOhmQ
+        LqInv
     }
 
     Motor_T --> Motor_Context_T : P_MOTOR

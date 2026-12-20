@@ -90,11 +90,6 @@ Shifter_Config_T;
 /******************************************************************************/
 typedef struct Shifter_State
 {
-    UserDIn_State_T ForwardState;
-    UserDIn_State_T ReverseState;
-#if defined(SHIFTER_NEUTRAL_PIN_ENABLE)
-    UserDIn_State_T NeutralState;
-#endif
     const Shifter_Direction_T * p_DecodeTable; /* by Config.PinMode */
     Shifter_Direction_T LastDirection;     /* For change-edge query */
     Shifter_Config_T Config;
@@ -106,6 +101,10 @@ Shifter_State_T;
     Compile-time context
 */
 /******************************************************************************/
+/*
+    Each UserDIn_T holds its own state, allocated at the config site:
+    the part's own handle, DescriptorComposition.md § Related, until UserDIn offers protected functions.
+*/
 typedef const struct Shifter
 {
     Shifter_State_T * P_STATE;
@@ -117,26 +116,6 @@ typedef const struct Shifter
     // const Shifter_Config_T * P_NVM_CONFIG;
 }
 Shifter_T;
-
-#define SHIFTER_DIN_INIT(PinHal, PinId, IsInvert, p_State, p_Timer)                                                                         \
-    { .PIN = PIN_INIT_INVERT((PinHal), (PinId), (IsInvert)), .P_STATE = (p_State), .P_TIMER = (p_Timer), .DEBOUNCE_TIME = 50U, }
-
-#if defined(SHIFTER_NEUTRAL_PIN_ENABLE)
-#define SHIFTER_INIT_FROM(p_State, ForwardHal, ForwardId, ReverseHal, ReverseId, NeutralHal, NeutralId, IsInvert, p_Timer) (Shifter_T)      \
-{                                                                                                                                           \
-    .P_STATE = (p_State),                                                                                                                   \
-    .FORWARD_DIN = SHIFTER_DIN_INIT((ForwardHal), (ForwardId), (IsInvert), &(p_State)->ForwardState, (p_Timer)),                            \
-    .REVERSE_DIN = SHIFTER_DIN_INIT((ReverseHal), (ReverseId), (IsInvert), &(p_State)->ReverseState, (p_Timer)),                            \
-    .NEUTRAL_DIN = SHIFTER_DIN_INIT((NeutralHal), (NeutralId), (IsInvert), &(p_State)->NeutralState, (p_Timer)),                            \
-}
-#else
-#define SHIFTER_INIT_FROM(p_State, ForwardHal, ForwardId, ReverseHal, ReverseId, IsInvert, p_Timer) (Shifter_T)                             \
-{                                                                                                                                           \
-    .P_STATE = (p_State),                                                                                                                   \
-    .FORWARD_DIN = SHIFTER_DIN_INIT((ForwardHal), (ForwardId), (IsInvert), &(p_State)->ForwardState, (p_Timer)),                            \
-    .REVERSE_DIN = SHIFTER_DIN_INIT((ReverseHal), (ReverseId), (IsInvert), &(p_State)->ReverseState, (p_Timer)),                            \
-}
-#endif
 
 /******************************************************************************/
 /*

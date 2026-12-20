@@ -94,7 +94,7 @@ static const angle32_t ANGLE32_PER_RADIAN = 683565275UL; /* 2^32 / 2π */
     int64, divide at init time. fract16_arc_length for 32 bit runtime.
     e.g.
         ω [angle16/s] = angle16_of_arc(rads, scale)
-        ψ [Wb · scale] = angle16_arc_radius(AngleFreqPerVolt, scale)
+        ψ [Wb · scale] = angle16_arc_radius(PsiInv, scale)
 */
 static inline rot32_t angle16_of_arc(int32_t arc_length, int32_t r) { return (int64_t)arc_length * ANGLE32_PER_RADIAN / ANGLE16_PER_REVOLUTION / r; }
 
