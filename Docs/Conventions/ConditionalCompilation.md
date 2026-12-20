@@ -21,6 +21,8 @@ the default build never compiles.
 - **Guard the reference, not the definition.** An optional feature's functions compile in every
   build; the `#if` goes around the call or table row that pulls them in, and the linker drops them
   where it is off: [GuardedCall.md](../Patterns/GuardedCall.md).
+- **A group of functions is a file.** A set a user takes or leaves together gets a file of its own,
+  and the `#include` selects it: [UnitOfInclusion.md](UnitOfInclusion.md).
 - **A choice the caller can make is a function, not a macro.** Where the variant follows the state or
   the caller, the caller calls the function it needs. `Motor_FOC_CaptureI` and
   `Motor_FOC_TakeCapturedI`, the Park at the I set's completion, replaced `MOTOR_I_CAPTURE_ON_PHASE`

@@ -1,6 +1,6 @@
 # RotorSensor interface
 
-The rotor angle sensor interface `RotorSensor_T`: its vtable, state and registry, the four sensors that implement it (Hall, Encoder, SinCos, Sensorless), what each does in each operation, and the order the motor calls them. Board-agnostic; which sensors a board compiles and wires is the board's sheet. The sensorless entry in depth: [Sensorless.md](Sensorless/Sensorless.md).
+The rotor angle sensor interface `RotorSensor_T`: its vtable, state and registry, the four sensors that implement it (Hall, Encoder, SinCos, Sensorless), what each does in each operation, and the order the motor calls them. Board-agnostic; which sensors a board compiles and wires is the board's sheet. The sensorless entry in depth: [Sensorless.md](../../Docs/Design/Sensorless/Sensorless.md).
 
 ## Interface, state, registry, implementations
 

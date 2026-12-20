@@ -37,7 +37,7 @@
 /*!
     @brief initialize blink switch
 */
-void Blinky_Init(const Blinky_T * p_blinky)
+void Blinky_Init(Blinky_T * p_blinky)
 {
     Pin_Output_Init(&p_blinky->PIN);
     Pin_Output_Off(&p_blinky->PIN);
@@ -45,14 +45,14 @@ void Blinky_Init(const Blinky_T * p_blinky)
     p_blinky->P_STATE->PatternFunction = NULL;
 }
 
-static void Pattern_PeriodicToggle(const Blinky_T * p_blinky);
+static void Pattern_PeriodicToggle(Blinky_T * p_blinky);
 
 /*!
     @brief
     @param[in]
 */
 //disabled, oneshot, periodic
-void Blinky_Proc(const Blinky_T * p_blinky)
+void Blinky_Proc(Blinky_T * p_blinky)
 {
     Blinky_State_T * p_state = p_blinky->P_STATE;
     if (TimerT_Modal_Poll(&p_blinky->TIMER) == true)
@@ -79,12 +79,12 @@ void Blinky_Proc(const Blinky_T * p_blinky)
 }
 
 
-void Blinky_On(const Blinky_T * p_blinky) { p_blinky->P_STATE->IsOn = true; Pin_Output_High(&p_blinky->PIN); }
-void Blinky_Off(const Blinky_T * p_blinky) { p_blinky->P_STATE->IsOn = false; Pin_Output_Low(&p_blinky->PIN); }
-void _Blinky_Toggle(const Blinky_T * p_blinky) { Pin_Output_Toggle(&p_blinky->PIN); } /* with register state */
-void Blinky_Toggle(const Blinky_T * p_blinky) { if (p_blinky->P_STATE->IsOn == true) { Blinky_Off(p_blinky); } else { Blinky_On(p_blinky); } }
+void Blinky_On(Blinky_T * p_blinky) { p_blinky->P_STATE->IsOn = true; Pin_Output_High(&p_blinky->PIN); }
+void Blinky_Off(Blinky_T * p_blinky) { p_blinky->P_STATE->IsOn = false; Pin_Output_Low(&p_blinky->PIN); }
+void _Blinky_Toggle(Blinky_T * p_blinky) { Pin_Output_Toggle(&p_blinky->PIN); } /* with register state */
+void Blinky_Toggle(Blinky_T * p_blinky) { if (p_blinky->P_STATE->IsOn == true) { Blinky_Off(p_blinky); } else { Blinky_On(p_blinky); } }
 
-void Blinky_Stop(const Blinky_T * p_blinky)
+void Blinky_Stop(Blinky_T * p_blinky)
 {
     TimerT_Stop(&p_blinky->TIMER);
     Blinky_Off(p_blinky);
@@ -92,25 +92,25 @@ void Blinky_Stop(const Blinky_T * p_blinky)
 }
 
 /* Start with On first */
-void Blinky_Blink_OnOff(const Blinky_T * p_blinky, uint32_t duration)
+void Blinky_Blink_OnOff(Blinky_T * p_blinky, uint32_t duration)
 {
     Blinky_On(p_blinky);
     TimerT_StartOneShot(&p_blinky->TIMER, duration);
 }
 
 /* Toggle */
-void Blinky_Blink_Toggle(const Blinky_T * p_blinky, uint32_t duration)
+void Blinky_Blink_Toggle(Blinky_T * p_blinky, uint32_t duration)
 {
     _Blinky_Toggle(p_blinky);
     TimerT_StartOneShot(&p_blinky->TIMER, duration);
 }
 
-void Blinky_Blink(const Blinky_T * p_blinky, uint32_t onTime)
+void Blinky_Blink(Blinky_T * p_blinky, uint32_t onTime)
 {
     Blinky_Blink_OnOff(p_blinky, onTime);
 }
 
-void Blinky_BlinkN(const Blinky_T * p_blinky, uint32_t onTime, uint32_t offTime, uint8_t nRepeat)
+void Blinky_BlinkN(Blinky_T * p_blinky, uint32_t onTime, uint32_t offTime, uint8_t nRepeat)
 {
     p_blinky->P_STATE->OnTime = onTime;
     p_blinky->P_STATE->OffTime = offTime;
@@ -123,7 +123,7 @@ void Blinky_BlinkN(const Blinky_T * p_blinky, uint32_t onTime, uint32_t offTime,
 /*
 */
 /******************************************************************************/
-static void Pattern_PeriodicToggle(const Blinky_T * p_blinky)
+static void Pattern_PeriodicToggle(Blinky_T * p_blinky)
 {
     if (p_blinky->P_STATE->IsOn == true)
     {
@@ -137,7 +137,7 @@ static void Pattern_PeriodicToggle(const Blinky_T * p_blinky)
     }
 }
 
-void Blinky_StartPeriodic(const Blinky_T * p_blinky, uint32_t onTime, uint32_t offTime)
+void Blinky_StartPeriodic(Blinky_T * p_blinky, uint32_t onTime, uint32_t offTime)
 {
     p_blinky->P_STATE->OnTime = onTime;
     p_blinky->P_STATE->OffTime = offTime;

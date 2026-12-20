@@ -29,7 +29,7 @@
     @brief  This drive's PDO set — CiA 402 defaults over [PDO_Channel_T]
 */
 /******************************************************************************/
-#include "Motor/MotProtocol/CANopen/PDO.h"
+#include "Framework/Protocol/CANopen/PDO.h"
 
 
 /******************************************************************************/

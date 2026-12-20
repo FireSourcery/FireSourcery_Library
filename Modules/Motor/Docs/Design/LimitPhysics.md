@@ -2,7 +2,7 @@
 
 Which bound binds where, and why each frame needs its key. The frames and keys themselves are decided
 in Decision 0005; the V side is in
-`Motor/Motor/Math/VLimitPolicy.md`. Worked numbers use a 72 V / 50 A pack, a 90 mΩ winding and a 200 A
+[VLimitPolicy.md](VLimitPolicy.md). Worked numbers use a 72 V / 50 A pack, a 90 mΩ winding and a 200 A
 phase rating.
 
 ## Supply (DC) limit → i_q

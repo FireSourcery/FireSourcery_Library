@@ -319,4 +319,4 @@ sequenceDiagram
 - The `AUTO` standby exit (analog, no standby input) and `MotorController_StandbyPin` edges are drawn as `START_MAIN` /
   `STOP_MAIN` only.
 - Which thread `Fault_Entry` runs on, and the lock it holds while it sends the motor inputs, is in
-  [InputVsLoop.md](../../../Framework/StateMachine/InputVsLoop.md).
+  [InputVsLoop.md](../../Docs/Design/InputVsLoop.md).

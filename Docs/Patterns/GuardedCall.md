@@ -53,4 +53,5 @@ it, and the module reads as if the feature didn't exist. What the guarded call c
 compile time, which isn't a concern here.
 
 **Source** — none recorded. [ConditionalCompilation.md](../Conventions/ConditionalCompilation.md) has
-the rule for when a preprocessor path is used at all.
+the rule for when a preprocessor path is used at all. For a group of functions the unit is a file:
+[UnitOfInclusion.md](../Conventions/UnitOfInclusion.md).

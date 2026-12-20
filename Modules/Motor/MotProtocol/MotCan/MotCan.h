@@ -31,9 +31,9 @@
 /******************************************************************************/
 #include "Motor/MotProtocol/MotPacket.h"
 #include "Motor/MotProtocol/MotVarId/MotVarId.h"
-#include "Motor/MotProtocol/CANopen/CANopen.h"
-#include "Motor/MotProtocol/CANopen/OD.h"
-#include "Motor/MotProtocol/CANopen/SDO.h"
+#include "Framework/Protocol/CANopen/CANopen.h"
+#include "Framework/Protocol/CANopen/OD.h"
+#include "Framework/Protocol/CANopen/SDO.h"
 
 #include <stdint.h>
 #include <stdbool.h>

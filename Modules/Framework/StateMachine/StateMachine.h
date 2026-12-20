@@ -103,6 +103,7 @@ typedef const struct StateMachine
 }
 StateMachine_T;
 
+// alternatively caller wraps over each void* function
 #define STATE_MACHINE_INIT(p_Context, p_Machine, p_Active) (StateMachine_T){ .P_CONTEXT = (void *)(p_Context), .P_MACHINE = (p_Machine), .P_ACTIVE = (p_Active) }
 
 

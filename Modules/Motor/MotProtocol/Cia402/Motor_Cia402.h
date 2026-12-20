@@ -53,7 +53,7 @@
 */
 /******************************************************************************/
 #include "Cia402.h"
-#include "Motor/MotProtocol/CANopen/SDO.h"
+#include "Framework/Protocol/CANopen/SDO.h"
 #include "Motor/Motor/Motor_User.h"
 
 

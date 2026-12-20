@@ -1,18 +1,20 @@
 # Design
 
-How a part of the library works and why it has that shape, the alternatives included: the documents whose topic spans modules. A module's own notes stay in the module's folder, beside its source (Placement, in [../README.md](../README.md)).
+A feature of the library and the reasoning behind it: how it works, its decisions and their alternatives, analysis. A note that spans modules is here too. Lookup sheets are in `Refsheets/`, motor theory in `Modules/Motor/Docs/Theory/`, and what one source file does is described beside it (Placement, in [../README.md](../README.md)).
 
 ---
 
 ## Entry shape
 
-`TopicName.md`.
+`TopicName.md`, one topic per file. A feature with several notes gets a subfolder, `Feature/TopicName.md` (`Modules/Motor/Docs/Design/Sensorless/`). Files stay granular: a note that grows a second topic is split.
 
-1. **The sheet** — what is the case: facts, rules, options and their defaults, limits.
-2. **Why** — the reasons it has that shape.
+A note that explains a choice has three parts:
+
+1. **The decision or the result** — stated first, with a link to the note that says how it is now.
+2. **Why** — the reasons, or the derivation.
 3. **Alternatives** — what each was, why it was not taken, and what would reopen it.
 
-The alternatives section follows the RFC template's "Rationale and alternatives" (rust-lang/rfcs, `0000-template.md`); the sheet-first order is ours.
+The alternatives section follows the RFC template's "Rationale and alternatives" (rust-lang/rfcs, `0000-template.md`).
 
 ---
 

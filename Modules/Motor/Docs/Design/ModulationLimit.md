@@ -1,6 +1,6 @@
 # Modulation Limit
 
-The current loop's modulation limit is its v_dq circle radius, `FOC_V_CIRCLE_PER_V_BUS`. SVPWM is linear to Vbus/√3. A current sensor on the low side, a shunt or the low-side switch's R_DS(on), sees a phase only while its low side conducts, and that window can set a tighter limit. Zero-sequence placement is the lever. The PWM convention: [PwmConvention.md](../Phase/PwmConvention.md). Where the sample sits in the period: [CurrentSampling.md](../ADC/CurrentSampling.md). The q-axis band inside the circle: [VLimitPolicy.md](VLimitPolicy.md).
+The current loop's modulation limit is its v_dq circle radius, `FOC_V_CIRCLE_PER_V_BUS`. SVPWM is linear to Vbus/√3. A current sensor on the low side, a shunt or the low-side switch's R_DS(on), sees a phase only while its low side conducts, and that window can set a tighter limit. Zero-sequence placement is the lever. The PWM convention: [PwmConvention.md](../Refsheets/PwmConvention.md). Where the sample sits in the period: [CurrentSampling.md](./CurrentSampling.md). The q-axis band inside the circle: [VLimitPolicy.md](VLimitPolicy.md).
 
 ## The window sets the modulation limit
 
@@ -50,15 +50,18 @@ Defined in the board's `Precompile.h`. The placement is selected in `Phase_Write
 
 - The zero sequence moves every phase's duty together. The line-to-line voltages, all the motor sees, are unchanged.
 - **Lowering it adds the same low-side time to every phase.** Only the lowest phase's duty is there to give, and at Vbus/√3 that is 0 at each line-to-line peak. So reading 3 phases, no placement reaches Vbus/√3, and a top duty held to D reaches r = D/√3.
-- General clamp, with spread = vMax − vMin and duty = v − vZero:
+- General clamp, `svpwm_clamp`: k is the share of the null time at O111, all phases high; 1 − k goes to O000, all phases low. With spread = vMax − vMin and duty = v − vZero:
 
       vZero = k·(vMax − 1) + (1 − k)·vMin
       lowest duty    k·(1 − spread)
       highest duty   spread + k·(1 − spread),   the shortest low-side window (1 − k)·(1 − spread)·T
 
-- `svpwm_clamp` at k = ½ is within 1 LSB of `svpwm_midclamp`.
+      k = 0      the bottom clamp,   vZero = vMin
+      k = ½      midclamp,           within 1 LSB of svpwm_midclamp
+      k = 1      the top clamp,      vZero = vMax − 1
+
 - The ceiling is the general clamp with k solved per vector for the highest duty at D, k = (D − spread)/(1 − spread), held to [0, ½]. vZero is linear in k, so it holds vZero between midclamp's and the bottom clamp's instead, without the division: `math_clamp(vMax − D, midclamp, vMin)`. A spread past D takes the bottom clamp.
-- At D = √3/2 the ceiling is midclamp below 0.423·Vbus, holds the top duty over the whole cycle from 0.488·Vbus, takes the bottom clamp at each line-to-line peak from Vbus/2, and over the whole cycle at Vbus/√3.
+- At D = √3/2 the ceiling is midclamp below 0.423·Vbus, holds the top duty over the whole cycle from 0.488·Vbus, takes the bottom clamp at each line-to-line peak from Vbus/2, and over the whole cycle at Vbus/√3. At D = `FRACT16_MAX` it is midclamp inside the linear range.
 - PWM ripple current, RMS relative to midclamp at the same radius:
 
   | Radius | ceiling √3/2 | bottom clamp |

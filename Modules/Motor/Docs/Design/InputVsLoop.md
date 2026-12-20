@@ -4,7 +4,8 @@ Where the periodic `LOOP` and the asynchronous inputs of the two built machine i
 `StateMachine_Active_T.p_ActiveState`, and the context their handlers write. Both instances build with
 `STATE_MACHINE_ASYNC_CRITICAL`: the locked input paths mask every interrupt (`_Critical_DisableIrq`, PRIMASK) for the handler,
 the entry walk and the publish, and unmask unconditionally (`_Critical_EnableIrq`). The engine's lock table is in
-[Architecture.md](Architecture.md), Threads and the lock; the open decisions this sheet illustrates are
+[Architecture.md](../../../Framework/StateMachine/Architecture.md), Threads and the lock, and the two paths themselves, for any instance, in
+[CallPaths.md](../../../Framework/StateMachine/CallPaths.md); the open decisions this sheet illustrates are
 Decision 0010 (shared word writes) and
 Decision 0011 (lock nesting). No fix is proposed here.
 

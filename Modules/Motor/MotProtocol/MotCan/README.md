@@ -7,7 +7,7 @@ their own — they are the `ccs` field of an ordinary SDO request.
 This document has two halves, matching the two layers of the code:
 
 - **Part 1 — the SDO/OD contract**: generic CiA 301, true of every object this drive
-  serves. Implemented by `CANopen/OD.h` and `CANopen/SDO.h`.
+  serves. Implemented by `Framework/Protocol/CANopen/OD.h` and `Framework/Protocol/CANopen/SDO.h`.
 - **Part 2 — the MotVar implementation**: how `MotVarId` occupies the manufacturer
   range. Implemented by `MotCan.h` and `MotorController_MotCan.h`.
 
@@ -252,8 +252,8 @@ abort resp  581  [8]  80  50 20  02  02 00 01 06
 
 | Layer | Symbols | Home |
 |---|---|---|
-| Generic SDO engine, OD interface | `SDO_HandleRequest`, `OD_T` | `CANopen/SDO.h`, `CANopen/OD.h` |
-| Frame, abort codes, index view | `SDO_T`, `OD_Status_T`, `OD_Index_T`, `OD_Area_Of` | `CANopen/SDO.h`, `CANopen/OD.h` |
+| Generic SDO engine, OD interface | `SDO_HandleRequest`, `OD_T` | `Framework/Protocol/CANopen/SDO.h`, `Framework/Protocol/CANopen/OD.h` |
+| Frame, abort codes, index view | `SDO_T`, `OD_Status_T`, `OD_Index_T`, `OD_Area_Of` | `Framework/Protocol/CANopen/SDO.h`, `Framework/Protocol/CANopen/OD.h` |
 | MotVar mapping, pure wire format | `MotCan_Od_IsVarIndex`, `MotCan_Od_ToVarId`, `MotCan_Od_IndexOf`, `MotCan_Od_SubIndexOf`, `MotCan_Od_GetInfo`, `MotCan_Od_StatusOf`, `MotCan_VarSdo_T`, `MotCan_VarSdo_IsVarId`, `MotCan_VarSdo_VarId` | `MotCan.h` |
 | MotVar OD callbacks, context-bound | `_MotCan_OdGetInfo`, `_MotCan_OdGet`, `_MotCan_OdSet` | `MotorController_MotCan.h` |
 | Server and range dispatch | `MotCan_HandleSdo`, `Req_HandleSdo` | `MotorController_MotCan.h` |

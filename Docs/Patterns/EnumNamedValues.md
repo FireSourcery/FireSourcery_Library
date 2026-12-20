@@ -88,7 +88,7 @@ A direction of ±1 is the signed form with a single level, and the value is used
 | Enum | Form | Arithmetic | Path |
 |---|---|---|---|
 | `angle16_quadrant_t` | bound | `theta & ANGLE16_QUADRANT_MASK` | `Math/Fixed/angle16.h` |
-| `OD_Area_T` | bound, unequal ranges | switch on `OD_AREA_ID(index)` | `Motor/MotProtocol/CANopen/OD.h` |
+| `OD_Area_T` | bound, unequal ranges | switch on `OD_AREA_ID(index)` | `Framework/Protocol/CANopen/OD.h` |
 | `RangeMonitor_Status_T` | signed level | `abs`, comparison of `abs` | `Transducer/Monitor/Base/RangeMonitor.h` |
 | `Motor_QuadrantId_T` | signed level | `motion * (1 + generating + plugging)` | `Motor/Motor/Model/Motor_Types.h` |
 | `sign_t`, `Motor_Direction_T` | sign | `OpenLoopRampSpeedFinal_Pu * Motor_Direction(p_context)`, `Config.DirectionForward * Motor_Direction(p_motor)` | `Math/math_general.h`, `Motor/Motor/Motor.h` |

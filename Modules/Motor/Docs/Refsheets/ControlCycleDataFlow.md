@@ -1,6 +1,6 @@
 # Control Cycle Data Flow
 
-One control cycle of the current loop, from the ADC's counts to the PWM compare registers, one lane per thread: which `FOC_T` / `Motor_Context_T` field holds each value and in what unit. The units are [FixedPoint.md](../../../Docs/Conventions/FixedPoint.md)'s: counts, fract16 pu of a base, angle16, duty as fract16 of the period, timer ticks. Which thread owns each field across the boundary: [ThreadOwnership.md](../Docs/Design/ThreadOwnership.md). The limits that bound the PI: [LimitChain.md](LimitChain.md). The sample's timing: [CurrentSampling.md](ADC/CurrentSampling.md).
+One control cycle of the current loop, from the ADC's counts to the PWM compare registers, one lane per thread: which `FOC_T` / `Motor_Context_T` field holds each value and in what unit. The units are [FixedPoint.md](../../../../Docs/Conventions/FixedPoint.md)'s: counts, fract16 pu of a base, angle16, duty as fract16 of the period, timer ticks. Which thread owns each field across the boundary: [ThreadOwnership.md](./ThreadOwnership.md). The limits that bound the PI: [LimitChain.md](../Design/LimitChain.md). The sample's timing: [CurrentSampling.md](../Design/CurrentSampling.md).
 
 ## Flow
 
@@ -90,7 +90,7 @@ The voltage path (`Motor_FOC_ProcAngleV`, built only with `MOTOR_VOLTAGE_CONTROL
 
 ## Not shown / open
 
-- The speed loop feeding `UserCmd`'s place (`Motor_ProcSpeedControlOf` on the speed tick) and the limit bands' sources: [LimitChain.md](LimitChain.md).
+- The speed loop feeding `UserCmd`'s place (`Motor_ProcSpeedControlOf` on the speed tick) and the limit bands' sources: [LimitChain.md](../Design/LimitChain.md).
 - The `FOC_I_SAMPLE_DELAY` Park offset and the decouple feedforward (`FOC_DECOUPLE_ENABLE`): neither built.
 - The 2-of-3 current capture (`PHASE_ADC_I_SENSOR_LOW_SIDE`, `_Phase_ADC_SolveI`): not supported by the boards' completion maps.
 - The six-step path (`Phase_Polar.c`).

@@ -1,6 +1,6 @@
 # Phase Current Sampling
 
-Where the phase-current sample sits in the PWM period, how its conversion starts, and where the current loop takes it. The duty convention and counter events: [PwmConvention.md](../Phase/PwmConvention.md). A low-side sensor's window and the modulation limit it sets: [ModulationLimit.md](../Math/ModulationLimit.md).
+Where the phase-current sample sits in the PWM period, how its conversion starts, and where the current loop takes it. The duty convention and counter events: [PwmConvention.md](../Refsheets/PwmConvention.md). A low-side sensor's window and the modulation limit it sets: [ModulationLimit.md](./ModulationLimit.md).
 
 ## Placement in the period
 

@@ -19,155 +19,6 @@ The rotor angle from the stator's EMF: the extended-EMF sliding-mode observer (`
 | Not wired | `Motor_Sensorless_StartRunChain` (a command entry), the correction between the take and the PI (`Motor_Sensorless_ProcTorqueReq`, form B), the αβ SMO (`EmfObserver_AlphaBeta_Proc`, `_ProcHeld`) and the voltage model (`EmfObserver_VModel_Proc`) |
 | Not measured | No hardware run, no plant simulation of this wiring. `K_smo`, `SmoSat` and the PLL gains are not tuned per motor. The correction's duration is an instruction-count estimate |
 
-## Structure
-
-```mermaid
-classDiagram
-    direction LR
-    class Motor_T {
-        RotorSensor_Table_T SENSOR_TABLE
-        P_MOTOR
-    }
-    class Motor_Context_T {
-        p_ActiveSensor
-        RotorSensor_State_T SensorState
-        Motor_Config_T Config
-        FOC_T Foc
-        Phase_Input_T PhaseInput
-    }
-    class Sensorless_Sensor_T {
-        RotorSensor_T BASE
-        P_OBSERVER
-        P_FOC
-        P_ELECTRICAL
-        P_NVM_CONFIG
-    }
-    class RotorSensor_T {
-        P_VTABLE
-        P_STATE
-    }
-    class SENSORLESS_SENSOR_VTABLE {
-        INIT
-        INIT_UNITS
-        CAPTURE_ANGLE
-        CAPTURE_STATOR
-        CAPTURE_SPEED
-        IS_FEEDBACK_AVAILABLE
-        ZERO_INITIAL
-        VERIFY_CALIBRATION
-    }
-    class RotorSensor_State_T {
-        Angle_T AngleSpeed
-        UnitRef
-        Speed_Pu
-    }
-    class EmfObserver_T {
-        Stator_Winding_T Winding
-        EmfObserver_Axis_T Alpha, Beta
-        EmfObserver_Axis_T D, Q
-        AnglePll_T Pll
-        fract16_t VOutAlpha, VOutBeta
-        EmfObserver_Config_T Config
-    }
-    class EmfObserver_Axis_T {
-        Stator_Axis_T Stator
-        fract16_t Z
-        fract16_t Emf
-    }
-    class Stator_Axis_T {
-        fract16_t I
-        fract16_t IPrev
-        fract16_t V
-    }
-    class Stator_Winding_T {
-        accum32_t R
-        accum32_t L
-        accum32_t G
-    }
-    class AnglePll_T {
-        Angle_T Base
-        PID_T LoopFilter
-        fract16_t PhaseError
-        AnglePll_FilterTuning_T FilterTuning
-        ufract16_t Magnitude
-        uint16_t LockCount
-        uint16_t LossCount
-    }
-    class EmfObserver_Config_T {
-        fract16_t K_smo
-        fract16_t SmoSat
-        fract16_t LpfCoef
-        AnglePll_FilterTuning_T PllFilterTuning
-        PID_Config_T Pll
-    }
-    class Motor_Electrical_T {
-        Rs
-        AngleFreqPerOhmQ
-    }
-
-    Motor_T --> Motor_Context_T : P_MOTOR
-    Motor_T *-- Sensorless_Sensor_T : SENSOR_TABLE.SENSORLESS
-    Sensorless_Sensor_T *-- RotorSensor_T : BASE
-    RotorSensor_T --> SENSORLESS_SENSOR_VTABLE : P_VTABLE
-    RotorSensor_T --> RotorSensor_State_T : P_STATE
-    Motor_Context_T *-- RotorSensor_State_T : SensorState
-    Motor_Context_T --> RotorSensor_T : p_ActiveSensor
-    Motor_Context_T *-- Motor_Electrical_T : Config.Electrical
-    Sensorless_Sensor_T --> EmfObserver_T : P_OBSERVER, static
-    Sensorless_Sensor_T --> Motor_Electrical_T : P_ELECTRICAL
-    Sensorless_Sensor_T --> EmfObserver_Config_T : P_NVM_CONFIG, in NVM
-    EmfObserver_T *-- Stator_Winding_T : Winding
-    EmfObserver_T *-- EmfObserver_Axis_T : D, Q wired
-    EmfObserver_T *-- AnglePll_T : Pll
-    EmfObserver_T *-- EmfObserver_Config_T : Config, the RAM copy
-    EmfObserver_Axis_T *-- Stator_Axis_T : Stator, the model
-```
-
-The observer is allocated by the table entry (`SENSORLESS_SENSOR_INIT`), so `Motor_Context_T` carries none of it. `RotorSensor_State_T` is shared by every sensor of the motor.
-
-```mermaid
-flowchart TB
-    subgraph App["Application"]
-        PWM["BOARD_PWM_ISR"]
-        ADC["ADC completion ISR"]
-    end
-    subgraph MotorLayer["Motor"]
-        Thread["Motor_Thread.h<br/>Motor_PWM_Thread"]
-        SM["Motor_StateMachine.c<br/>PASSIVE entry, feedback lost"]
-        Chain["Motor_Sensorless.c<br/>start-up chain"]
-        FOCm["Motor_FOC.c<br/>Motor_FOC_AngleControl, Motor_FOC_WriteDuty marks the tick"]
-        Analog["Analog/Motor_ADC.h<br/>PhaseInput"]
-    end
-    subgraph SensorLayer["Sensor"]
-        RS["RotorSensor.h<br/>the vtable, RotorSensor_State_T"]
-        Adapter["Sensorless_Sensor.h, .c<br/>vtable methods, CAPTURE_STATOR"]
-    end
-    subgraph ModelLayer["Model"]
-        Obs["EmfObserver.h"]
-        Stator["Stator.h"]
-    end
-    subgraph MathLayer["Math"]
-        Pll["Math/Angle/AnglePll.h"]
-        SMath["foc_sensorless_math.h<br/>stator_math.h, foc_math.h"]
-        Base["Angle.h, PID.h"]
-    end
-
-    PWM --> Thread
-    ADC --> Analog
-    Thread --> RS
-    Thread --> SM
-    SM --> Chain
-    SM --> FOCm
-    RS -. P_VTABLE .-> Adapter
-    Chain --> FOCm
-    FOCm --> Analog
-    Adapter --> Obs
-    Obs --> Stator
-    Obs --> Pll
-    Obs --> SMath
-    Pll --> Base
-```
-
 ## One control cycle
 
 ```mermaid
@@ -317,9 +168,9 @@ flowchart LR
 
 What each step of control cycle k reads and writes in RUN, on the built current-loop sequence: KE06, the 20 kHz PWM, a 100 µs control cycle, the set on the trigger 16.5 µs before the top. The lanes are the values as they stand: a value lasts from its write to the next. Open circles read, filled ones write. The bottom panel puts the angles in the rotor's frame at 300 Hz electrical, locked: θ̂(j) stands for the rotor at sample j.
 
-![The observer's values on the current-loop timeline](../../../Docs/Simulation/Sensorless/SensorlessSequenceA.png)
+![The observer's values on the current-loop timeline](../../Simulation/Sensorless/SensorlessSequenceA.png)
 
-[Simulation/Sensorless/sensorless_sequence.py](../../../Docs/Simulation/Sensorless/sensorless_sequence.py), on the ISample scheduler and its built sequence, with the prediction in place of the Hall capture and the correction after the write. Durations are estimates at k = 1, the model's 32 ns per instruction; the board measured its code at about 1.2 times its estimates.
+[Simulation/Sensorless/sensorless_sequence.py](../../Simulation/Sensorless/sensorless_sequence.py), on the ISample scheduler and its built sequence, with the prediction in place of the Hall capture and the correction after the write. Durations are estimates at k = 1, the model's 32 ns per instruction; the board measured its code at about 1.2 times its estimates.
 
 | Step | Reads | Writes | At, µs from the top |
 |---|---|---|---|
@@ -339,7 +190,7 @@ What each step of control cycle k reads and writes in RUN, on the built current-
 
 ### Fixes, not built
 
-Two fixes were drawn on the removed thread ([sensorless_sequence_fixed.py](../../../Docs/Simulation/Sensorless/sensorless_sequence_fixed.py)):
+Two fixes were drawn on the removed thread ([sensorless_sequence_fixed.py](../../Simulation/Sensorless/sensorless_sequence_fixed.py)):
 1. **The correction after the arm.** At the 20 kHz PWM, the PWM ISR between control cycles runs it, after its marks and its arm: on the thread, the arm 29.9 µs ahead at k 1 and 1.2, and the next control cycle's write past its top from k 1.23. In the LOOP, the correction precedes the arm wherever the arm follows the PWM thread; moving it after the arm takes it out of the state again.
 2. **The hold angle by the load.** v(k−1) is Parked at θ̂(k) + (L/P − ½)·Δθ̂, in place of θ̂(k) − Δθ̂/2. L is the time from sample to load, 62 µs; P is the control period, 100 µs. It applies to the built form as is, and closes the 6.7°.
 
@@ -452,6 +303,7 @@ stateDiagram-v2
 - The hand-off re-Parks the FOC's sample and command at θ̂ (`FOC_MatchTheta`), and `Run_Entry` seeds the loop and the torque ramp from them. The lock it reads is the last cycle's: the correction runs after the state machine.
 - **No reliable catch-spin.** In PASSIVE the observer corrects on i = 0 and the last RUN command held in `Foc.Valpha`, `Vbeta`: ê reads that command, the lock drops after `LossHoldCount`, and ω̂, the speed feedback, drifts on it. A PWM request then waits on a speed that is not the rotor's. The acquisition procedure's DETECT phase replaces this.
 - `SENSORLESS_RUN`, the alternate RUN for form B, is kept commented out in `Motor_Sensorless.c`.
-- Full state machine: [Motor_StateMachine.md](../../Motor_StateMachine.md).
+- Full state machine: [Motor_StateMachine.md](../../../Motor/Motor_StateMachine.md).
+- The types and files, with links to the source: [SensorlessStructure.md](SensorlessStructure.md).
 - The math, drawn as geometry: [SensorlessMath.md](SensorlessMath.md).
 - Why the observer has its shape, the float-plant findings, the options not built, the Open list: [Sensorless.exp.md](Sensorless.exp.md).

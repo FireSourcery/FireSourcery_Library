@@ -11,7 +11,7 @@ The detail behind [Sensorless.md](Sensorless.md): why the observer has its shape
 
 ## The front end
 
-- **Lq on both axes.** The active-flux EMF ([stator_math.h](../../Math/stator_math.h)): one `Stator_Winding_T` for every front end, SPM or IPM. The αβ SMO's G comes from Lq too, not Ls. The extended EMF of DRM148 Eq. 30 puts Ld on both axes instead: the angle holds through current transients, where this form tilts θ̂ by (Ld − Lq)·di_d/dt while i_d moves. i_d is 0 under sensorless today: no field weakening, no MTPA.
+- **Lq on both axes.** The active-flux EMF ([stator_math.h](../../../Motor/Math/stator_math.h)): one `Stator_Winding_T` for every front end, SPM or IPM. The αβ SMO's G comes from Lq too, not Ls. The extended EMF of DRM148 Eq. 30 puts Ld on both axes instead: the angle holds through current transients, where this form tilts θ̂ by (Ld − Lq)·di_d/dt while i_d moves. i_d is 0 under sensorless today: no field weakening, no MTPA.
 - **The frame θ̂ is the caller's.** The front ends take i_dq, v_dq already in θ̂: i Parked at θ̂, the held command at θ̂ − Δθ̂/2. The observer Parks the held command (`EmfObserver_ParkHold`); i_dq is the FOC's take. Where the FOC ran at another angle, `EmfObserver_ParkI` Parks Iα, Iβ at θ̂: not wired.
 - **The struct keeps outputs.** An input consumed in the call is not stored, so the observer holds no dq image. The one held input is the command, `VOutAlpha`, `VOutBeta`: it spans the period the next sample closes. A stored dq image of v carried a stale value across `EmfObserver_Reset`.
 - **The SMO step's order follows its v.** The same steps, one call shifted: `EmfObserver_AlphaBeta_ProcHeld` matches `EmfObserver_AlphaBeta_Proc` shifted one call, bit for bit.
@@ -83,11 +83,11 @@ Built 2026-11-05: the correction on the FOC's take, form A, as the sensor's `CAP
 
 **B, `Motor_Sensorless_ProcTorqueReq`.** v(k−1) is still in `Foc.Valpha`, `Vbeta`: no hold. A second copy of the loop. The write comes at 60.9 µs, past the top, and loads at the bottom 25 µs later: sample → load 87 µs, and the modeled voltage leads the applied one by 9.4° at 300 Hz, against A's 6.7°. Same inputs as A, the same ω̂.
 
-Estimates at k = 1 on the sheet's timeline model: [SensorlessSequenceA.png](../../../Docs/Simulation/Sensorless/SensorlessSequenceA.png), [SensorlessSequenceB.png](../../../Docs/Simulation/Sensorless/SensorlessSequenceB.png), from [sensorless_sequence.py](../../../Docs/Simulation/Sensorless/sensorless_sequence.py).
+Estimates at k = 1 on the sheet's timeline model: [SensorlessSequenceA.png](../../Simulation/Sensorless/SensorlessSequenceA.png), [SensorlessSequenceB.png](../../Simulation/Sensorless/SensorlessSequenceB.png), from [sensorless_sequence.py](../../Simulation/Sensorless/sensorless_sequence.py).
 
 ## References
 
-The PLL's loop structure, error sign and seeding were checked against NXP's application notes in [Literature/](../../../Docs/Literature). AN12235 (p. 39) runs its observer on its own estimated position one calculation step delayed, as the hold angle does. A tan⁻¹(−e_d / e_q) detector has period π, a second lock at θ + π; the normalized −y / ‖ê‖ here is sin(θ̂ − θ), period 2π. Its tracking-observer gains, in continuous units: Kp = 4πξf₀, Ki = (2πf₀)².
+The PLL's loop structure, error sign and seeding were checked against NXP's application notes in [Literature/](../../Literature). AN12235 (p. 39) runs its observer on its own estimated position one calculation step delayed, as the hold angle does. A tan⁻¹(−e_d / e_q) detector has period π, a second lock at θ + π; the normalized −y / ‖ê‖ here is sin(θ̂ − θ), period 2π. Its tracking-observer gains, in continuous units: Kp = 4πξf₀, Ki = (2πf₀)².
 
 ## Open
 

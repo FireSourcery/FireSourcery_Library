@@ -30,7 +30,7 @@
 */
 /******************************************************************************/
 #include "Cia402.h"
-#include "Motor/MotProtocol/CANopen/CANopen.h"
+#include "Framework/Protocol/CANopen/CANopen.h"
 #include "Motor/MotorController/MotorController_Var.h"
 #include "Peripheral/CAN/CAN.h"
 #include "Peripheral/CAN/CAN_Service.h"

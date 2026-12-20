@@ -39,7 +39,7 @@ static inline void Motor_ADC_CaptureIabc(Motor_Context_T * p_motor, adc_result_t
   (`Peripheral/ADC/ADC.h`).
 - The pattern places the storage once a writer is chosen. Choosing one writer where two exist today
   is Decision 0010's option 2; the crossings, field by field, are in
-  [Modules/Motor/Docs/Design/ThreadOwnership.md](../../Modules/Motor/Docs/Design/ThreadOwnership.md).
+  [Modules/Motor/Docs/Refsheets/ThreadOwnership.md](../../Modules/Motor/Docs/Refsheets/ThreadOwnership.md).
 
 **In code**
 

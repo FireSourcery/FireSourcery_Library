@@ -8,7 +8,7 @@ is the map of the code; this folder holds the reasoning behind it.
 | [Principles/](Principles/README.md) | Why: claims that hold whatever the notation, the reasons the conventions, patterns and decisions derive from | `PrincipleName.md` |
 | [Conventions/](Conventions/README.md) | Rules followed every time, each backed by a principle or by coordination: naming, notation, parameter order, API scoping, fixed point, units | `RuleName.md` |
 | [Patterns/](Patterns/README.md) | Solutions applied when their force is present: architectural, design, idiom | `PatternName.md` |
-| [Design/](Design/README.md) | How a part of the library works and why it has that shape, the alternatives included: one document per topic that spans modules | `TopicName.md` |
+| [Design/](Design/README.md) | A feature and the reasoning behind it: how it works, its decisions and their alternatives, analysis; and the notes that span modules | `TopicName.md`, or `Feature/TopicName.md` |
 | [Literature/](Literature/README.md) | External publications, kept as published: MCU reference manuals, standards drafts | as published |
 
 Decisions (what we chose and why, `NNNN_Title.md`) and Findings (what we measured, dated, `YYYY-MM-DD_Title.md`) are
@@ -40,16 +40,26 @@ Obsidian overlay, generated indexes); the summary line is the `description` prop
 | Document | Home |
 |---|---|
 | Principles, conventions, patterns | here, in their folders, tracked with the code they describe |
-| A module's notes | the module's folder, beside the source they describe (`Motor/Motor/Motor_StateMachine.md` next to `Motor_StateMachine.c`) |
-| A folder's own notes: what it holds, its layers, why it is built that way | that folder's `README.md` ([Modules/Peripheral/README.md](../Modules/Peripheral/README.md)), which is also its GitHub landing page |
-| A design document whose topic spans modules | [Design/](Design/README.md), or `Motor/Docs/Design/` when it stays inside the motor stack (`StateMachineOverview.md`, `ThreadOwnership.md`); the owner picks which notes move there |
-| Simulations | `Motor/Docs/Simulation/<topic>/` |
-| External publications | [Literature/](Literature/README.md), and `Motor/Docs/Literature/` for the motor stack |
+| **Refsheet:** a sheet a reader looks things up on: a convention, values, a map | `Modules/Motor/Docs/Refsheets/` (`PwmConvention.md`); `Refsheets/` here for a library-wide one, none yet |
+| **Design:** a feature, how it works and the reasoning behind it: its decisions and their alternatives, analysis | [Design/](Design/README.md), or `Modules/Motor/Docs/Design/` when it stays inside the motor stack; a feature with several notes gets a subfolder (`Modules/Motor/Docs/Design/Sensorless/`) |
+| **Across modules:** a note that spans several | `Docs/` either way: a lookup sheet in `Refsheets/` (`Modules/Motor/Docs/Refsheets/ThreadOwnership.md`), the rest in the Design folders (`Modules/Motor/Docs/Design/StateMachineOverview.md`) |
+| **Theory:** the physics and math the code rests on | `Modules/Motor/Docs/Theory/` (`PhaseInductance.md`) |
+| **Beside the source:** what one source file or folder does | an `.md` next to it (`Modules/Motor/Motor/Motor_StateMachine.md` next to `Motor_StateMachine.c`); a folder's overview is its `README.md` ([Modules/Peripheral/README.md](../Modules/Peripheral/README.md)), also its GitHub landing page |
+| Simulations | `Modules/Motor/Docs/Simulation/<topic>/` |
+| External publications | [Literature/](Literature/README.md), and `Modules/Motor/Docs/Literature/` for the motor stack |
 
-- **Notes beside the source are a trial, since 2026-11-14.** Its purpose is to take long comments about one source file out of the code; whether that holds is decided with the comments rule ([Conventions/Comments.md](Conventions/Comments.md)). A central `Docs/Modules/` folder, mirroring the source paths, is rejected for now.
-- **Moving every note into Design folders was tried on 2026-12-18 and undone the next day.** A note stays with its module; only one that spans modules moves to `Docs/`, picked by the owner.
+On trial since 2026-12-19; each line below is the owner's unless it says otherwise.
+
+- **`Refsheets/` is named for the format and the content:** a sheet, dense, for looking up. The board project's sheet folder has the same name.
+- **A feature's own sheet stays with the feature,** in its Design folder beside the notes that explain it (`Design/Sensorless/Sensorless.md`); `Refsheets/` holds the sheets that belong to no one feature. This tie-break is not the owner's; it follows where the owner put Sensorless.
+- **`Design/` is filed by feature, with the reasoning behind it.** Subfolders as needed, and files stay granular: one topic per file, split when a second grows in it.
+- **A note that spans modules goes to `Docs/` too,** since no one source folder is its place.
+- **`Theory/` is reserved for what is more theory than design.** The test is not the owner's: a note that would stay true if the code changed, such as a motor model or a derivation.
+- **A note beside the source lets a reader understand quickly what that code does.** It states what is the case and carries no history. Where a module's note ends and a feature's begins is not settled: Sensorless's three notes went to `Design/Sensorless/` as the example.
+- **The owner picks which existing notes move.** Moving every note into Design folders was tried on 2026-12-18 and undone the next day. A central `Docs/Modules/` folder, mirroring the source paths, is rejected for now.
 - **Move a note with [Scripts/move_docs.py](../Scripts/README.md),** which rewrites the links to it and the links in it.
-- A sheet's detail and record, `Topic.exp.md`, stays next to its `Topic.md`, wherever that is, until the form is dropped.
+- A sheet's detail and record, `Topic.exp.md`, stays with its `Topic.md` until the form is dropped.
+- The kinds match Diátaxis's reference (a refsheet, a note beside source) and explanation (design, theory): diataxis.fr.
 - A leading `.` on a folder or file marks it outside the library proper: a sketch, retired code, tool data. A draft note is `_*.md`. Both stay beside their topic, and tools and reviews skip them: [Conventions/LeadingDot.md](Conventions/LeadingDot.md).
 
 

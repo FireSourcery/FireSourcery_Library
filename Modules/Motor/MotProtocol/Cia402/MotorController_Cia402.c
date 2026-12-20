@@ -30,7 +30,7 @@
 #include "MotorController_Cia402.h"
 #include "Cia402.h"
 #include "Cia402_Pdo.h"
-#include "Motor/MotProtocol/CANopen/SDO.h"
+#include "Framework/Protocol/CANopen/SDO.h"
 #include "Motor_Cia402.h"
 #include "Motor/MotorController/MotorController.h"
 // #include "Motor/MotorController/MotorController_Var.h"

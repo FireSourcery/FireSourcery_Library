@@ -33,7 +33,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "Motor/MotProtocol/CANopen/OD.h"
+#include "Framework/Protocol/CANopen/OD.h"
 
 
 /******************************************************************************/

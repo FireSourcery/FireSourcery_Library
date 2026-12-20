@@ -85,7 +85,7 @@ flowchart TB
 
     subgraph Engines["MotProtocol: wire engines"]
         Serial["<b>MotPacket</b> · MotProtocol<br/>serial packets · var access<br/>flash loader"]
-        CANopen["<b>CANopen</b> · Cia402 · MotCan<br/>SDO · PDO · drive profile"]
+        CanProfiles["<b>Cia402</b> · MotCan<br/>drive profile · variables over SDO"]
     end
 
     subgraph Axis["Motor: one instance per motor"]
@@ -99,18 +99,18 @@ flowchart TB
     end
 
     SM["Framework/StateMachine"]
-    Proto["Framework/Protocol"]
+    Proto["Framework/Protocol<br/>packet engine · CANopen SDO · PDO"]
     MathL["Math<br/>Fixed · PID · Ramp · Angle"]
     Tdc["Transducer<br/>Encoder · Pulse · Monitor"]
     Per["Peripheral<br/>PWM · ADC"]
 
     App --> MC
-    Bind --> MC & Serial & CANopen
+    Bind --> MC & Serial & CanProfiles
     MC --> Traction & Motor
     Traction --> Motor
     Motor --> MSM & FOC & Sensor & Phase & PhaseIn & VBus
     MSM --> SM
-    Serial --> Proto
+    Serial & CanProfiles --> Proto
     FOC --> MathL
     Sensor --> Tdc
     VBus --> Tdc
@@ -147,6 +147,7 @@ Peripheral interrupts (UART, CAN, encoder edges) call their module's `*_ISR` han
 │   ├── Framework/                                  ## reusable engines, no peripheral access
 │   │   ├── LimitArray/                             ## multi-source derate arbitration
 │   │   ├── Protocol/                               ## request/response protocol engine
+│   │   │   ├── CANopen/                            ## object dictionary, SDO, PDO
 │   │   │   └── Extension/                          ## data mode, flash loader, datagram
 │   │   ├── Ring/                                   ## ring buffer
 │   │   ├── StateMachine/                           ## hierarchical state machine
@@ -228,7 +229,6 @@ Peripheral interrupts (UART, CAN, encoder edges) call their module's `*_ISR` han
 │   │   │   ├── MotorController_User.c/h            ## user commands
 │   │   │   └── MotorController_Var.c/h             ## variables by ID
 │   │   ├── MotProtocol/                            ## wire protocols
-│   │   │   ├── CANopen/                            ## object dictionary, SDO, PDO
 │   │   │   ├── Cia402/                             ## CiA 402 drive profile
 │   │   │   ├── MotCan/                             ## motor variables over SDO
 │   │   │   ├── MotVarId/                           ## variable IDs shared with host tools

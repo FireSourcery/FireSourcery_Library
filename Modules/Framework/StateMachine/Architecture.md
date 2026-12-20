@@ -243,110 +243,15 @@ The leaf-to-own-root case does not re-enter the root. That diverges from the UML
 
 ---
 
-## One proc cycle
+## Call paths
 
-Hierarchical proc is three steps, in this order:
-
-```mermaid
-flowchart TD
-    A["1 · ProcSyncTransition<br/>apply p_SyncNextState if set, then clear it"] --> B
-    B["2 · ProcSyncOutput<br/>LOOP + NEXT along the selection order<br/>first non-NULL next state wins<br/>later siblings and parents are not called"] --> C
-    C["3 · ProcSyncInput<br/>for each bit in SyncInputMask<br/>accept + handler + traverse<br/>mask cleared after"]
-```
-
-Pending async input is applied before `LOOP`, so an input posted last cycle is visible to this cycle's output. Inputs posted during this cycle wait until the next proc. Output is taken before buffered sync inputs, so a sync-input transition is one cycle behind `LOOP`.
-
-`_StateMachine_Branch_Proc` runs all three and walks leaf-first. The motor thread does not: it calls only `_StateMachine_Branch_ProcSyncOutput`, and user inputs transition immediately on the main thread.
-
-### Selection order
-
-Two walks. Leaf-first is the branch machine. Root-first is the preemptive machine.
-
-```mermaid
-flowchart TB
-    subgraph leafFirst["Branch — leaf first"]
-        direction TB
-        L1["leaf LOOP + NEXT"] -->|NULL| L2["parent LOOP + NEXT"]
-        L2 -->|NULL| L3["root LOOP + NEXT"]
-        L1 -->|state| Stop1["stop, traverse"]
-        L2 -->|state| Stop1
-        L3 -->|state| Stop1
-    end
-
-    subgraph rootFirst["Root-first"]
-        direction TB
-        R1["root LOOP + NEXT<br/>AsTop, no null check"] -->|NULL| R2["leaf up to but not including root"]
-        R1 -->|state| Stop2["stop, traverse"]
-        R2 -->|state| Stop2
-    end
-```
-
-Leaf-first lets an inner completion (`StartUpAlign_Next` returning `OPEN_LOOP_STATE_RUN`) win over a parent that would also transition. Root-first lets a safety root preempt every child: the root is asked once, and only if it returns `NULL` does the walk continue from the leaf up to, but not through, the root.
-
-Input acceptance uses the same two orders.
-
-| Order | Output | Input |
-| --- | --- | --- |
-| Leaf first | `State_TransitionOfOutputUp` | `State_AcceptInputUp` |
-| Root, then the rest | `State_TransitionOfOutput_RootFirst` | `State_AcceptInput_RootFirst` |
-| Root only | `State_TransitionOfOutput_AsTop` | `State_AcceptInput_AsTop` |
-
-`AsTop` indexes the table with `(uint8_t)id` and asserts `DEPTH == 0` and a non-NULL table. It is the flat-machine path as well: a flat active state is treated as a root.
-
-### Flat vs tree transition
-
-```mermaid
-flowchart LR
-    subgraph flat["Flat _StateMachine_TransitionTo"]
-        FE["EXIT active"] --> FF["ENTRY next"] --> FG["p_ActiveState = next"]
-    end
-
-    subgraph tree["Tree _StateMachine_TraverseTransitionTo"]
-        TE["State_TraverseEntryExit<br/>exit up, enter down"] --> TG["p_ActiveState = leaf"]
-    end
-```
-
-Flat exit/entry is one node each. A flat transition into a leaf does not run the ancestors' entries. Hierarchical callers must use the traverse functions. `StateMachine_ForceTransition` is the flat unconditional set; it is for a known top-level target such as a fault root, not for entering a leaf under another root. It has no caller today.
+The Input path and the periodic output path, function by function; the three proc segments; the flat, leaf-first and root-first walks; flat against tree transition; the input forms by when their handler runs: [CallPaths.md](CallPaths.md).
 
 ---
 
 ## Inputs
 
-Three ways an external event becomes a transition. They differ in *when* the handler runs and *when* `p_ActiveState` changes.
-
-```mermaid
-sequenceDiagram
-    participant User as input thread
-    participant Buf as Active RAM
-    participant Proc as proc thread
-
-    Note over User,Proc: Async — handler and traverse now
-    User->>User: AcquireAsyncInput
-    User->>User: accept + handler + TraverseTransition
-    User->>User: ReleaseAsyncInput
-
-    Note over User,Proc: SyncTransition — handler now, traverse next proc
-    User->>User: accept + handler
-    User->>Buf: p_SyncNextState = result if non-NULL
-    Proc->>Buf: ProcSyncTransition
-    Proc->>Proc: TraverseTransition
-
-    Note over User,Proc: SetInput — neither now
-    User->>Buf: SyncInputs&#91;id&#93; = value, set bit
-    Proc->>Buf: ProcSyncInput walks set bits
-    Proc->>Proc: accept + handler + traverse
-    Proc->>Buf: clear mask
-```
-
-| API | Handler runs | Active pointer updates | Overwrite rule |
-| --- | --- | --- | --- |
-| `InputAsyncTransition` / `Tree_Input` | on the call | on the call | last caller to acquire the lock |
-| `InputSyncTransition` | on the call | next proc, before `LOOP` | non-`NULL` only; a refuse does not clear a pending transition |
-| `SetInput` | next proc, after `LOOP` | next proc | one slot per id; last write to that id wins; distinct ids all run |
-
-Only the async form has a caller today; `InputSyncTransition` and `SetInput` are available, not used. `SetInput` is the one that cannot delay `LOOP`: it only writes a slot and a bit. The proc thread evaluates acceptance, so a state change between set and proc is handled against the state that is active then.
-
-`Tree_Input` is leaf-first async. `Tree_InputRootFirst` asks the root before the leaf. `Tree_InputRootOnly` never asks a child — a top-level fault or mode command that must not be shadowed. Neither root-first form has a caller today.
+How an input reaches a handler, and the forms that run it on the call or on the next proc: [CallPaths.md](CallPaths.md#input). Two ways to select a substate without growing the shared input enum follow.
 
 ### Compile-time commands
 

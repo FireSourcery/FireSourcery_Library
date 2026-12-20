@@ -337,7 +337,7 @@ id yet.
   names the fallback the same way. The sensorless hand-off re-Parks the FOC's operating point at θ̂
   (`FOC_MatchTheta`) before `RUN`.
 - The observer corrects after the state machine, on any cycle a state wrote the FOC's command
-  (`Motor_CaptureStator`): no state carries it. [Sensorless.md](Sensor/Sensorless/Sensorless.md#the-correction).
+  (`Motor_CaptureStator`): no state carries it. [Sensorless.md](../Docs/Design/Sensorless/Sensorless.md#the-correction).
 
 ### `CALIBRATION`
 
