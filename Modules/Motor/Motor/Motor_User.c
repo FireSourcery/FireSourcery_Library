@@ -28,7 +28,7 @@
 */
 /******************************************************************************/
 #include "Motor_User.h"
-#include "Phase_Input/Phase_Board.h"
+#include "Components/Motor_Board.h"
 
 
 /******************************************************************************/
@@ -191,7 +191,7 @@ static inline int32_t Motor_UserForwardOf(const Motor_Context_T * p_motor, int32
 static inline int32_t Motor_UserMotoringOf(const Motor_Context_T * p_motor, int32_t userCmd) { return (Motor_Direction(p_motor) * userCmd); }
 
 /* Input from ratio always != INT16_MIN */
-// assert(math_clamp(userCmd, -Phase_IRatedPeak_Pu(), Phase_IRatedPeak_Pu()));
+// assert(math_clamp(userCmd, -Motor_Board_IRatedPeak_Pu(), Motor_Board_IRatedPeak_Pu()));
 static inline void _Motor_SetTorqueCmd(Motor_Context_T * p_motor, int16_t userCmd) { p_motor->UserCmd = Motor_UserForwardOf(p_motor, userCmd); }
 static inline void _Motor_SetTorqueMotoringCmd(Motor_Context_T * p_motor, int16_t userCmd) { p_motor->UserCmd = Motor_UserMotoringOf(p_motor, userCmd); }
 // assert(math_clamp(userCmd, -Motor_SpeedType, 32767)); Motor_SpeedTypeMax
@@ -236,7 +236,7 @@ void Motor_SetICmd(Motor_Context_T * p_motor, int16_t i_pu) { _Motor_SetTorqueMo
 void Motor_SetICmd_Norm(Motor_Context_T * p_motor, int16_t ratio) { Motor_SetICmd(p_motor, fract16_mul(ratio, (ratio > 0) ? p_motor->Config.ILimitMotoring_Pu : p_motor->Config.ILimitGenerating_Pu)); }
 
 // /* Scale to the board limit for testing */
-// void Motor_SetITest(Motor_Context_T * p_motor, int16_t ratio) { Motor_SetICmd(p_motor, fract16_mul(ratio, Phase_IRatedPeak_Pu())); }
+// void Motor_SetITest(Motor_Context_T * p_motor, int16_t ratio) { Motor_SetICmd(p_motor, fract16_mul(ratio, Motor_Board_IRatedPeak_Pu())); }
 
 /******************************************************************************/
 /*!

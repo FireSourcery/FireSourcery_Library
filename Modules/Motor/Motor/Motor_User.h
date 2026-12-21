@@ -89,8 +89,8 @@ static inline uint16_t Motor_GetHeat_Adcu(const Motor_Context_T * p_motor) { ret
 
 // #ifdef MOTOR_UNIT_CONVERSION_LOCAL
 static inline int16_t Motor_GetSpeed_Rpm(const Motor_Context_T * p_motor)             { return  fract16_mul(Motor_User_GetSpeed_Pu(p_motor), Motor_SpeedBase_Rpm(&p_motor->Config.Electrical)); }
-static inline int16_t Motor_GetIPhase_Amps(const Motor_Context_T * p_motor)           { return  Phase_I_AmpsOfPu(Motor_GetIPhase_Pu(p_motor) ); }
-static inline int16_t Motor_GetVPhase_Volts(const Motor_Context_T * p_motor)          { return  Phase_V_VoltsOfPu(Motor_GetVPhase_Pu(p_motor)); }
+static inline int16_t Motor_GetIPhase_Amps(const Motor_Context_T * p_motor)           { return  Motor_Board_I_AmpsOfPu(Motor_GetIPhase_Pu(p_motor) ); }
+static inline int16_t Motor_GetVPhase_Volts(const Motor_Context_T * p_motor)          { return  Motor_Board_V_VoltsOfPu(Motor_GetVPhase_Pu(p_motor)); }
 // static inline int32_t Motor_GetElectricalPower_VA(const Motor_Context_T * p_motor)    { return  (Motor_GetElectricalPower_Pu(p_motor)); }
 // static inline thermal_t Motor_GetHeat_DegC(const Motor_Context_T * p_motor)           { return  (&p_motor->Thermistor, p_motor->AnalogResults.Heat_Adcu); }
 // #endif
@@ -163,13 +163,13 @@ static inline Motor_QuadrantId_T Motor_FOC_GetQuadrant(const Motor_Context_T * p
 
 // static inline Motor_UnitBasis_T Motor_CalibUnitBasis(Motor_T * p_motor)
 // {
-//     return (Motor_UnitBasis_T) { .V = Phase_VMaxVolts(), .I = Phase_IMaxAmps(), .F = Motor_SpeedBase_AngleFreq(&Motor_Config(p_motor)->Electrical) };
+//     return (Motor_UnitBasis_T) { .V = Motor_Board_VMaxVolts(), .I = Motor_Board_IMaxAmps(), .F = Motor_SpeedBase_AngleFreq(&Motor_Config(p_motor)->Electrical) };
 // }
 
 static inline Motor_UnitBasis_T Motor_RatedUnitBasis(Motor_T * p_motor)
 {
     uint16_t vNominal = VBus_VSupplyNominal_V(&p_motor->P_VBUS->Config);
-    return (Motor_UnitBasis_T) { .V = vNominal, .I = Phase_IRatedPeak_Amps(), .F = Motor_Speed_AngleFreqOfVBus(&Motor_Config(p_motor)->Electrical, vNominal) };
+    return (Motor_UnitBasis_T) { .V = vNominal, .I = Motor_Board_IRatedPeak_Amps(), .F = Motor_Speed_AngleFreqOfVBus(&Motor_Config(p_motor)->Electrical, vNominal) };
 }
 
 

@@ -32,13 +32,13 @@
 #include "Phase/Phase_VOut.h"
 #include "Phase_Input/Phase_Input.h"
 #include "Phase_Input/Phase_ADC.h"
-#include "Phase_Input/Phase_Board.h"
+#include "Components/Motor_Board.h"
 #include "VBus/VBus.h"
 #include "VBus/VBus_Monitor.h"
 #include "VBus/VBus_FOC.h"
 
-#include "Sensor/RotorSensor_Table.h"
-#include "Sensor/RotorSensor.h"
+#include "RotorSensor/RotorSensor_Table.h"
+#include "RotorSensor/RotorSensor.h"
 
 #include "FOC/FOC.h"
 
@@ -65,8 +65,8 @@
 #include <assert.h>
 
 /* Static Def */
-#include "Motor_Clock.h"
-#include "Motor_Electrical.h"
+#include "Components/Motor_Clock.h"
+#include "Components/Motor_Electrical.h"
 
 
 /******************************************************************************/
@@ -601,7 +601,7 @@ static inline int32_t Motor_GetVSpeed_Pu(Motor_T * p_motor) { return fract16_mul
     alternatively:
         the live bus alone (the prior form): with the bus disconnected the test sits on its edge while the bus rises
         min(live, VNominal): V0 also above nominal on a charged pack, where a float is safe
-        min(live, Phase_VRated_Pu): the board rating as the cap [ShortCircuitFwBound]
+        min(live, Motor_Board_VRated_Pu): the board rating as the cap [ShortCircuitFwBound]
         a fixed reference alone: floats into a lower live bus, uncontrolled charging
         Motor_SpeedRated_Pu (the rated form): floats past the onset whenever VBus < 0.866 VNominal
     The configured ψ, not the actual: VSpeedAdjustment is not applied. It scales the back-EMF only down (<= 1, the resume match), which would raise the limit.
@@ -780,5 +780,5 @@ extern void Motor_SetSpeedLimitDerate(Motor_Context_T * p_motor, ufract16_t rati
 */
 // #include "Motor_Var.h"
 // #include "ADC/Motor_ADC.h"
-// #include "Sensor/Motor_Sensor.h"
+// #include "RotorSensor/Motor_Sensor.h"
 // #include "Motor_Config.h"

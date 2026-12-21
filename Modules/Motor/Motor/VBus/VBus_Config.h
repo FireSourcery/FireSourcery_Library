@@ -29,7 +29,7 @@
     @brief  [Brief description of the file]
 */
 /******************************************************************************/
-#include "../Phase_Input/Phase_Board.h"
+#include "../Components/Motor_Board.h"
 #include "Transducer/Monitor/Voltage/VMonitor.h"
 
 #include "Math/Fixed/fract16.h"
@@ -101,8 +101,8 @@ VBus_Config_T;
 }
 
 
-static inline VBus_Config_T VBus_Config_LiIon(uint16_t vNominal_V) { return VBUS_CONFIG_LIION(math_min(vNominal_V, Phase_VRated_Volts()), Phase_IRatedPeak_Pu()); }
-static inline VMonitor_Config_T VBus_MonitorConfig_LiIon(uint16_t vNominal_V) { return VBUS_MONITOR_CONFIG_LIION(math_min(vNominal_V, Phase_VRated_Volts()), Phase_VMaxVolts()); }
+static inline VBus_Config_T VBus_Config_LiIon(uint16_t vNominal_V) { return VBUS_CONFIG_LIION(math_min(vNominal_V, Motor_Board_VRated_Volts()), Motor_Board_IRatedPeak_Pu()); }
+static inline VMonitor_Config_T VBus_MonitorConfig_LiIon(uint16_t vNominal_V) { return VBUS_MONITOR_CONFIG_LIION(math_min(vNominal_V, Motor_Board_VRated_Volts()), Motor_Board_VMaxVolts()); }
 
 
 
@@ -121,14 +121,14 @@ static inline ufract16_t VBus_VLowDerate_Pu(const VMonitor_Config_T * p_monitorC
 
 /* VBus_Reinit derives the monitor Nominal from it */
 static inline uint16_t VBus_VSupplyNominal_V(const VBus_Config_T * p_vbus) { return p_vbus->VSupplyNominal_V; }
-static inline void VBus_SetVSupplyNominal_V(VBus_Config_T * p_vbus, uint16_t vSupplyNominal_V) { p_vbus->VSupplyNominal_V = math_min(vSupplyNominal_V, Phase_VRated_Volts()); }
+static inline void VBus_SetVSupplyNominal_V(VBus_Config_T * p_vbus, uint16_t vSupplyNominal_V) { p_vbus->VSupplyNominal_V = math_min(vSupplyNominal_V, Motor_Board_VRated_Volts()); }
 
-static inline void VBus_Monitor_SetVNominal_V(VMonitor_Config_T * p_vbus, uint16_t vSupplyNominal_V) { p_vbus->Nominal = Phase_V_PuOfVolts(math_min(vSupplyNominal_V, Phase_VRated_Volts())); }
+static inline void VBus_Monitor_SetVNominal_V(VMonitor_Config_T * p_vbus, uint16_t vSupplyNominal_V) { p_vbus->Nominal = Motor_Board_V_PuOfVolts(math_min(vSupplyNominal_V, Motor_Board_VRated_Volts())); }
 
 
 static inline uint16_t VBus_VFullPower_V(const VBus_Config_T * p_vbus) { return p_vbus->VSupplyNominal_V; }
-static inline uint16_t VBus_GetVLowDerate_V(const VMonitor_Config_T * p_monitorConfig) { return Phase_V_VoltsOfPu(p_monitorConfig->Warning.LimitLow); }
-static inline uint16_t VBus_GetVHighDerate_V(const VMonitor_Config_T * p_monitorConfig) { return Phase_V_VoltsOfPu(p_monitorConfig->Warning.LimitHigh); }
+static inline uint16_t VBus_GetVLowDerate_V(const VMonitor_Config_T * p_monitorConfig) { return Motor_Board_V_VoltsOfPu(p_monitorConfig->Warning.LimitLow); }
+static inline uint16_t VBus_GetVHighDerate_V(const VMonitor_Config_T * p_monitorConfig) { return Motor_Board_V_VoltsOfPu(p_monitorConfig->Warning.LimitHigh); }
 
 
 /******************************************************************************/
@@ -137,11 +137,11 @@ static inline uint16_t VBus_GetVHighDerate_V(const VMonitor_Config_T * p_monitor
 */
 /******************************************************************************/
 /* Preliminary limit for current based on rated peak current */
-static inline uint16_t _VBus_Config_ILimit() { return fract16_mul(Phase_IRatedPeak_Pu(), FRACT16_SQRT3_DIV_2); }
+static inline uint16_t _VBus_Config_ILimit() { return fract16_mul(Motor_Board_IRatedPeak_Pu(), FRACT16_SQRT3_DIV_2); }
 
 static inline void VBus_Config_Validate(VBus_Config_T * p_config)
 {
-    p_config->VSupplyNominal_V   = math_min(p_config->VSupplyNominal_V, Phase_VRated_Volts());
+    p_config->VSupplyNominal_V   = math_min(p_config->VSupplyNominal_V, Motor_Board_VRated_Volts());
     p_config->IDischargeLimit_Pu = math_min(p_config->IDischargeLimit_Pu, _VBus_Config_ILimit());
     p_config->IChargeLimit_Pu    = math_min(p_config->IChargeLimit_Pu,    _VBus_Config_ILimit());
     p_config->IDerateUnderVFloor = math_min(p_config->IDerateUnderVFloor, INT16_MAX);
@@ -152,7 +152,7 @@ static inline void VBus_Config_Validate(VBus_Config_T * p_config)
 static inline bool VBus_Config_IsValid(const VBus_Config_T * p_config)
 {
     return ((p_config->VSupplyNominal_V != 0U)
-        && (p_config->VSupplyNominal_V   <= Phase_VRated_Volts())
+        && (p_config->VSupplyNominal_V   <= Motor_Board_VRated_Volts())
         && (p_config->IDischargeLimit_Pu <= _VBus_Config_ILimit())
         && (p_config->IChargeLimit_Pu    <= _VBus_Config_ILimit())
         && (p_config->IDerateUnderVFloor <= INT16_MAX)
@@ -226,8 +226,8 @@ static inline uint32_t VBus_BoardId_Get(VDivider_ConfigId_T var_id)
 {
     switch (var_id)
     {
-        case VDIVIDER_BOARD_R1: return PHASE_ADC_BOARD.V_PHASE_R1;
-        case VDIVIDER_BOARD_R2: return PHASE_ADC_BOARD.V_PHASE_R2;
+        case VDIVIDER_BOARD_R1: return PHASE_BOARD.V_PHASE_R1;
+        case VDIVIDER_BOARD_R2: return PHASE_BOARD.V_PHASE_R2;
         default: return 0U;
     }
 }

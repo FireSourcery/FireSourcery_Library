@@ -311,7 +311,7 @@ What sits under a module relates to it in one of four ways:
 
 | Relation | Depends | Is | Instance |
 |---|---|---|---|
-| Subtype | the child on the parent | the child IS-A parent: a variant, a specialization | `Motor/Motor/Sensor/Hall/` of `RotorSensor` |
+| Subtype | the child on the parent | the child IS-A parent: a variant, a specialization | `Motor/Motor/RotorSensor/Hall/` of `RotorSensor` |
 | Component | the parent on the child | the child is part of the parent | `Motor/Motor/VBus/` of `Motor` |
 | Part | either way: inner or outer | a related group of the module's own functions, in a `Module_Part` file | `Motor_Electrical.h`, `Motor_Var.h` |
 | Extension | neither: the module works without it | an optional feature | `Framework/StateMachine/Extension/` |
@@ -336,7 +336,7 @@ options, `Extension/` marks an extension and the file name marks a part.
 | `Base/` | not used | the base of a module that has subtypes, each subtype a folder beside it |
 | `Extension/` | opt-in features | opt-in features |
 | `SomeModule_Part.h` | a part | a part |
-| In the tree today | `Motor/Motor/Sensor/`: `RotorSensor.h` at the root, one folder per sensor | `Motor/Motor/`: `Phase/`, `VBus/`, `Sensor/`. `Transducer/Monitor/`: `Base/`, `Heat/`, `Voltage/` |
+| In the tree today | `Motor/Motor/RotorSensor/`: `RotorSensor.h` at the root, one folder per sensor | `Motor/Motor/`: `Phase/`, `VBus/`, `RotorSensor/`. `Transducer/Monitor/`: `Base/`, `Heat/`, `Voltage/` |
 
 `Peripheral/NvMemory/` follows neither option. Its base sits in `NvMemory/NvMemory/`, beside
 `EEPROM/`, `Flash/` and `FlashOnce/`. No `_Name/` folder exists yet.

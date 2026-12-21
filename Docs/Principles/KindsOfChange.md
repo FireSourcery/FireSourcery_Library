@@ -47,7 +47,7 @@ The boundaries:
   Decision 0012 keeps values and order, so the image
   is byte-identical on both boards.
 - An extension: `_Motor_Electrical_RateOfSi` wraps `angle16_of_arc` with the guard for wire input,
-  `Motor/Motor/Motor_Electrical.h`.
+  `Motor/Motor/Components/Motor_Electrical.h`.
 - No repair or optimization is recorded yet.
 
 ## Source

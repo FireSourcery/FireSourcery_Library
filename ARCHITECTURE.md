@@ -179,6 +179,12 @@ Peripheral interrupts (UART, CAN, encoder edges) call their module's `*_ISR` han
 │   │   ├── Docs/                                   ## fixed-point notes, simulations
 │   │   ├── Motor/                                  ## one motor instance
 │   │   │   ├── Analog/                             ## phase ADC capture, offset calibration
+│   │   │   ├── Components/                         ## the motor's inner parts: Motor.h includes them, none takes Motor_T
+│   │   │   │   ├── Motor_Board.h                   ## board unit bases and ratings, MOTOR_BOARD
+│   │   │   │   ├── Motor_Clock.h                   ## time references
+│   │   │   │   ├── Motor_Electrical.h              ## speed base, electrical parameters
+│   │   │   │   ├── Motor_Limits.h                  ## current limit envelope
+│   │   │   │   └── Motor_Types.h                   ## shared types
 │   │   │   ├── Extension/                          ## motor table, debug hooks
 │   │   │   ├── FOC/                                ## FOC state over the pure math
 │   │   │   │   ├── FOC.c/h                         ## FOC_T: frame state, current loop, field weakening
@@ -189,8 +195,8 @@ Peripheral interrupts (UART, CAN, encoder edges) call their module's `*_ISR` han
 │   │   │   │   ├── stator_math.h                   ## stator equation terms, SMO steps
 │   │   │   │   └── svpwm_math.h                    ## space vector modulation
 │   │   │   ├── Phase/                              ## 3-phase PWM output
-│   │   │   ├── Phase_Input/                        ## phase current and voltage capture
-│   │   │   ├── Sensor/                             ## RotorSensor interface, sensor table
+│   │   │   ├── Phase_Input/                        ## phase current and voltage capture; the sense circuit, PHASE_BOARD
+│   │   │   ├── RotorSensor/                        ## RotorSensor interface, sensor table
 │   │   │   │   ├── Encoder/                        ## quadrature encoder
 │   │   │   │   ├── Hall/                           ## Hall sensors
 │   │   │   │   ├── Sensorless/                     ## stator as angle source: EmfObserver (Stator image, EMF estimate, AnglePll)
@@ -205,9 +211,7 @@ Peripheral interrupts (UART, CAN, encoder edges) call their module's `*_ISR` han
 │   │   │   │   └── EmfObserver.h                   ## rotor angle from the stator's EMF
 │   │   │   ├── VBus/                               ## DC bus voltage, supply limits
 │   │   │   ├── Motor.c/h                           ## Motor_T
-│   │   │   ├── Motor_Clock.h                       ## time references
 │   │   │   ├── Motor_Config.c/h                    ## configuration fields
-│   │   │   ├── Motor_Electrical.h                  ## speed base, electrical parameters
 │   │   │   ├── Motor_FOC.c/h                       ## FOC control loop
 │   │   │   ├── Motor_Include.h                     ## all Motor headers
 │   │   │   ├── Motor_StateMachine.c/h              ## motor states

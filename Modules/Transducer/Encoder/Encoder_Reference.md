@@ -1,7 +1,7 @@
 # Encoder Reference Acquisition
 
 Flow reference for `Encoder.c` / `Encoder_ISR.h` and the state machine in
-`Motor/Motor/Sensor/Encoder/Motor_Encoder.c`.
+`Motor/Motor/RotorSensor/Encoder/Motor_Encoder.c`.
 
 An incremental encoder measures change, never position. Every absolute value in the
 drive comes from an event that *asserts* a known angle into `AngleCounter.Base.Angle`.

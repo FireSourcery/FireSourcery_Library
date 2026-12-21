@@ -30,7 +30,7 @@ The sources, in the order they are tried:
 |---|---|---|---|
 | 1 | A value already held: a predicate over it | an `Is*` field beside the value | `EmfObserver_IsIndeterminate`: \|ê\| ≤ `MagFloor`, from `AnglePll_IsIndeterminate` |
 | 2 | A flag the capture already consumes | a write mark set by the writer and cleared by the reader | |
-| 3 | The state machine's structure: a state or substate, and the state timer | a mode flag, or a count kept in sensor state | `SENSORLESS_COAST`, a PASSIVE substate; `Motor_Sensorless_StartUpState` reads `ControlTimerBase` ([Motor_Sensorless.c](../../Modules/Motor/Motor/Sensor/Sensorless/Motor_Sensorless.c)) |
+| 3 | The state machine's structure: a state or substate, and the state timer | a mode flag, or a count kept in sensor state | `SENSORLESS_COAST`, a PASSIVE substate; `Motor_Sensorless_StartUpState` reads `ControlTimerBase` ([Motor_Sensorless.c](../../Modules/Motor/Motor/RotorSensor/Sensorless/Motor_Sensorless.c)) |
 | 4 | None of these: a new field | | the proposal says why it is essential, and the owner decides |
 
 - **One-shot progress lives in its owner.** A calibration step or a count to N belongs to the state machine or timer that runs the procedure, not to a flag or accumulator in ISR-hot sensor state, unless every consumer on the pulse path needs it.

@@ -110,17 +110,17 @@ classDiagram
 |---|---|---|
 | `Motor_T` | [Motor.h](../../../Motor/Motor.h) | The motor's const instance: the sensor table, with the sensorless entry, and the pointer to its context |
 | `Motor_Context_T` | [Motor.h](../../../Motor/Motor.h) | The motor's state: the active sensor, the sensor state every sensor shares, the config with its electrical model, the FOC |
-| `Sensorless_Sensor_T` | [Sensorless_Sensor.h](../../../Motor/Sensor/Sensorless/Sensorless_Sensor.h) | The adapter, const: the `RotorSensor_T` base, and pointers to the observer, the FOC, the electrical model and the tuning in NVM |
-| `RotorSensor_T` | [RotorSensor.h](../../../Motor/Sensor/RotorSensor.h) | The base entry every sensor starts with: its vtable and the shared state |
-| `SENSORLESS_SENSOR_VTABLE` | [Sensorless_Sensor.c](../../../Motor/Sensor/Sensorless/Sensorless_Sensor.c) | The adapter's `RotorSensor_VTable_T`: its eight operations |
-| `RotorSensor_State_T` | [RotorSensor.h](../../../Motor/Sensor/RotorSensor.h) | What a sensor publishes: angle and speed, the unit reference, the speed in per unit |
+| `Sensorless_Sensor_T` | [Sensorless_Sensor.h](../../../Motor/RotorSensor/Sensorless/Sensorless_Sensor.h) | The adapter, const: the `RotorSensor_T` base, and pointers to the observer, the FOC, the electrical model and the tuning in NVM |
+| `RotorSensor_T` | [RotorSensor.h](../../../Motor/RotorSensor/RotorSensor.h) | The base entry every sensor starts with: its vtable and the shared state |
+| `SENSORLESS_SENSOR_VTABLE` | [Sensorless_Sensor.c](../../../Motor/RotorSensor/Sensorless/Sensorless_Sensor.c) | The adapter's `RotorSensor_VTable_T`: its eight operations |
+| `RotorSensor_State_T` | [RotorSensor.h](../../../Motor/RotorSensor/RotorSensor.h) | What a sensor publishes: angle and speed, the unit reference, the speed in per unit |
 | `EmfObserver_T` | [EmfObserver.h](../../../Motor/Stator/EmfObserver.h) | The observer's state: the winding, the αβ and dq axes, the PLL, the held command, the config's RAM copy |
 | `EmfObserver_Axis_T` | [EmfObserver.h](../../../Motor/Stator/EmfObserver.h) | One axis: the stator model, the correction `Z`, the estimate ê |
 | `Stator_Axis_T` | [Stator.h](../../../Motor/Stator/Stator.h) | One axis of the stator equation: I at the period's end and start, V across it |
 | `Stator_Winding_T` | [Stator.h](../../../Motor/Stator/Stator.h) | R, L and G = 1/L at the rad base |
 | `AnglePll_T` | [AnglePll.h](../../../../Math/Angle/AnglePll.h) | θ̂ and ω̂ (`Base`), the loop filter, the detected magnitude, the lock and loss counts |
 | `EmfObserver_Config_T` | [EmfObserver.h](../../../Motor/Stator/EmfObserver.h) | The tuning: `K_smo`, `SmoSat`, `LpfCoef`, the PLL's filter tuning and PI |
-| `Motor_Electrical_T` | [Motor_Electrical.h](../../../Motor/Motor_Electrical.h) | The motor's model, the winding's source: Rs, and 1/ψ, 1/Ld, 1/Lq as angle frequencies |
+| `Motor_Electrical_T` | [Motor_Electrical.h](../../../Motor/Components/Motor_Electrical.h) | The motor's model, the winding's source: Rs, and 1/ψ, 1/Ld, 1/Lq as angle frequencies |
 
 - The observer is allocated by the table entry (`SENSORLESS_SENSOR_INIT`), so `Motor_Context_T` carries none of it.
 - `RotorSensor_State_T` is shared by every sensor of the motor.
@@ -174,12 +174,12 @@ flowchart TB
 |---|---|---|
 | Motor | [Motor_Thread.h](../../../Motor/Motor_Thread.h) | `Motor_PWM_Thread`: each control cycle `RotorSensor_CaptureAngle`, the state machine, then `Motor_CaptureStator` |
 | Motor | [Motor_StateMachine.c](../../../Motor/Motor_StateMachine.c) | `PASSIVE`, which goes to `RUN` once `RotorSensor_IsFeedbackAvailable`; the exit when feedback is lost |
-| Motor | [Motor_Sensorless.c](../../../Motor/Sensor/Sensorless/Motor_Sensorless.c) | The start-up chain's states |
+| Motor | [Motor_Sensorless.c](../../../Motor/RotorSensor/Sensorless/Motor_Sensorless.c) | The start-up chain's states |
 | Motor | [Motor_FOC.c](../../../Motor/Motor_FOC.c) | `Motor_FOC_AngleControl`; `Motor_FOC_WriteDuty` marks the cycle the FOC wrote |
 | Motor | [Motor_ADC.h](../../../Motor/ADC/Motor_ADC.h) | The phase captures into `PhaseInput` |
-| Sensor | [RotorSensor.h](../../../Motor/Sensor/RotorSensor.h) | The vtable type and `RotorSensor_State_T` |
-| Sensor | [Sensorless_Sensor.h](../../../Motor/Sensor/Sensorless/Sensorless_Sensor.h) | The adapter's type and its table entry, `SENSORLESS_SENSOR_INIT` |
-| Sensor | [Sensorless_Sensor.c](../../../Motor/Sensor/Sensorless/Sensorless_Sensor.c) | The vtable's methods, `CAPTURE_STATOR` among them |
+| Sensor | [RotorSensor.h](../../../Motor/RotorSensor/RotorSensor.h) | The vtable type and `RotorSensor_State_T` |
+| Sensor | [Sensorless_Sensor.h](../../../Motor/RotorSensor/Sensorless/Sensorless_Sensor.h) | The adapter's type and its table entry, `SENSORLESS_SENSOR_INIT` |
+| Sensor | [Sensorless_Sensor.c](../../../Motor/RotorSensor/Sensorless/Sensorless_Sensor.c) | The vtable's methods, `CAPTURE_STATOR` among them |
 | Model | [EmfObserver.h](../../../Motor/Stator/EmfObserver.h) | The observer: `EmfObserver_Eemf_Proc`, `EmfObserver_HoldV`, its config |
 | Model | [Stator.h](../../../Motor/Stator/Stator.h) | The stator axis and winding: `Stator_Axis_Integrate`, `Stator_Winding_INext` |
 | Math | [AnglePll.h](../../../../Math/Angle/AnglePll.h) | The tracker: `AnglePll_Predict`, `AnglePll_Correct`, the lock |

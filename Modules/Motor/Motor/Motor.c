@@ -90,7 +90,7 @@ void Motor_Reset(Motor_Context_T * p_motor)
 
     Motor_Config_ValidateFwSensorMode(&p_motor->Config); /* before the FOC view derives from it [Motor_FOC_InitParams] */
     Motor_FOC_InitParams(p_motor);
-    // Ramp_Init(&p_motor->VRamp, p_motor->Config.SpeedRampTime_Cycles, Phase_VRated_Pu());
+    // Ramp_Init(&p_motor->VRamp, p_motor->Config.SpeedRampTime_Cycles, Motor_Board_VRated_Pu());
 
     /* Preset rate ramps do not need output limits */
     /* Start at 0 speed in FOC mode for continuous angle displacements */

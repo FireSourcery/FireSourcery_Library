@@ -29,6 +29,7 @@
     @brief  ADC component for every Phase_Input module: counts to pu, the channel marks, the capture callbacks
 */
 /******************************************************************************/
+#include "Phase_Board.h"
 #include "Phase_Input.h"
 #include "../Phase/Phase_Types.h"
 #include "Peripheral/ADC/ADC_Conversion.h"
@@ -86,24 +87,9 @@ static inline fract16_t Phase_ADC_IPuOf(uint16_t zero, uint16_t adcu) { return (
 #define PHASE_ADC_I_MAX_AMPS(VRef_mV, Shunt_uOhm, Gain) (((500U*(VRef_mV)) + ((Shunt_uOhm)*(Gain)/2U)) / ((Shunt_uOhm)*(Gain)))
 // #define I_MAX_AMPS_(VRef_mV, Shunt_uOhm, Gain)  ((1000U * (VRef_mV)) / ((Shunt_uOhm) * (Gain)))
 
-/*
-    optionally store as base ref
-*/
-typedef const struct Phase_AdcBoard
-{
-    volatile uint32_t V_PHASE_R1;
-    volatile uint32_t V_PHASE_R2;
-    volatile uint16_t I_PHASE_R_BASE;
-    volatile uint16_t I_PHASE_R_MOSFETS;
-    volatile uint16_t I_PHASE_R_SHUNT;      /* uOhm */
-    volatile uint16_t I_PHASE_GAIN;         /* x10 */
-}
-Phase_AdcBoard_T;
-
-extern const Phase_AdcBoard_T PHASE_ADC_BOARD;
-
-static inline uint16_t Phase_ADC_VMax(void) { return PHASE_ADC_V_MAX_VOLTS(ADC_REFERENCE.ADC_VREF_MILLIV, PHASE_ADC_BOARD.V_PHASE_R1, PHASE_ADC_BOARD.V_PHASE_R2); }
-static inline uint16_t Phase_ADC_IMax(void) { return PHASE_ADC_I_MAX_AMPS(ADC_REFERENCE.ADC_VREF_MILLIV, PHASE_ADC_BOARD.I_PHASE_R_SHUNT, PHASE_ADC_BOARD.I_PHASE_GAIN); }
+/* The sense circuit [Phase_Board_T] */
+static inline uint16_t Phase_ADC_VMax(void) { return PHASE_ADC_V_MAX_VOLTS(ADC_REFERENCE.ADC_VREF_MILLIV, PHASE_BOARD.V_PHASE_R1, PHASE_BOARD.V_PHASE_R2); }
+static inline uint16_t Phase_ADC_IMax(void) { return PHASE_ADC_I_MAX_AMPS(ADC_REFERENCE.ADC_VREF_MILLIV, PHASE_BOARD.I_PHASE_R_SHUNT, PHASE_BOARD.I_PHASE_GAIN); }
 
 
 /******************************************************************************/

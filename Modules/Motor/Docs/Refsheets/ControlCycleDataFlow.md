@@ -94,4 +94,4 @@ The voltage path (`Motor_FOC_ProcAngleV`, built only with `MOTOR_VOLTAGE_CONTROL
 - The `FOC_I_SAMPLE_DELAY` Park offset and the decouple feedforward (`FOC_DECOUPLE_ENABLE`): neither built.
 - The 2-of-3 current capture (`PHASE_ADC_I_SENSOR_LOW_SIDE`, `_Phase_ADC_SolveI`): not supported by the boards' completion maps.
 - The six-step path (`Phase_Polar.c`).
-- Per-board bases (I_MAX_AMPS, V_MAX_VOLTS, PERIOD_TICKS) are the board's `Phase_Board_T` and `Board.h`.
+- Per-board bases (I_MAX_AMPS, V_MAX_VOLTS, PERIOD_TICKS) are the board's `Motor_Board_T` and `Board.h`.

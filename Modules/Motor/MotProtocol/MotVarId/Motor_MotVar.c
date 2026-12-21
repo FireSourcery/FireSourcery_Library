@@ -108,7 +108,7 @@ void Motor_VarType_Base_Set(Motor_T * p_motor, Motor_VarType_Base_T typeId, int 
     [VarType_SubModule]
 */
 /******************************************************************************/
-#include "Motor/Motor/Sensor/Sensorless/Sensorless_Sensor.h"
+#include "Motor/Motor/RotorSensor/Sensorless/Sensorless_Sensor.h"
 
 int Motor_VarType_SubModule_Get(Motor_T * p_motor, Motor_VarType_SubModule_T typeId, int varId)
 {
@@ -165,7 +165,7 @@ void Motor_VarType_SubModule_Set(Motor_T * p_motor, Motor_VarType_SubModule_T ty
 /*
     Include all compile time sensor options
 */
-#include "Motor/Motor/Sensor/Motor_Sensor.h"
+#include "Motor/Motor/RotorSensor/Motor_Sensor.h"
 
 int Motor_VarType_Sensor_Get(Motor_T * p_motor, Motor_VarType_Sensor_T typeId, int varId)
 {

@@ -14,7 +14,7 @@ flowchart TB
     Table["Extension/Motor_Table.h"]
     Thread["Motor_Thread.h"]
     Var["Motor_Var.h"]
-    Sensor["Sensor/Motor_Sensor.h"]
+    Sensor["RotorSensor/Motor_Sensor.h"]
     User["Motor_User.h"]
     Sub["StateMachine/<br/>Motor_Calibration.h · Motor_OpenLoop.h<br/>Motor_Intervention.h"]
     MSM["Motor_StateMachine.h"]
@@ -22,7 +22,7 @@ flowchart TB
     Config["Motor_Config.h"]
     Analog["ADC/Motor_ADC.h"]
     Motor["Motor.h"]
-    Parts["Phase · Phase_Input · VBus<br/>Sensor/RotorSensor · Math/FOC<br/>Motor_Clock · Motor_Electrical"]
+    Parts["Phase · Phase_Input · VBus<br/>RotorSensor/RotorSensor · FOC/FOC<br/>Motor_Clock · Motor_Electrical"]
 
     Include --> Table & Thread & Var & Sensor
     Table --> User & Analog

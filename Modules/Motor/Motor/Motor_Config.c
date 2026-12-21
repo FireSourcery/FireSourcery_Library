@@ -41,17 +41,17 @@
 */
 /* optionally resolve as a config field, or get global */
 /* approximate limit without coupling VBusNominal */
-static inline uint16_t _Motor_SpeedRatedLimit(const Motor_Config_T * p_config) { (void)p_config; return Phase_VRated_Pu(); }
+static inline uint16_t _Motor_SpeedRatedLimit(const Motor_Config_T * p_config) { (void)p_config; return Motor_Board_VRated_Pu(); }
 static inline uint16_t _Motor_SpeedFwLimit(const Motor_Config_T * p_config) { (void)p_config; return INT16_MAX; }
 
 /*
-    The no-FW reach at the board rating: the voltage circle at Phase_VRated_Pu [Motor_SpeedVCircleOf_Pu].
+    The no-FW reach at the board rating: the voltage circle at Motor_Board_VRated_Pu [Motor_SpeedVCircleOf_Pu].
     The config-only bound on write; [Motor_ValidateConfig] tightens it to the configured bus [Motor_SpeedLimitCeiling_Pu]. One rule, two bus references.
     alternatively:
         one reference for both: VNominal needs the VBus instance the config layer does not hold; the board rating alone admits limits past the configured bus's circle
-        Phase_VRated_Pu (the prior form): the circle only at FOC_V_CIRCLE_PER_V_BUS 1/2
+        Motor_Board_VRated_Pu (the prior form): the circle only at FOC_V_CIRCLE_PER_V_BUS 1/2
 */
-static inline uint16_t _Motor_SpeedVCircleLimit(const Motor_Config_T * p_config) { (void)p_config; return Motor_SpeedVCircleOf_Pu(Phase_VRated_Pu()); }
+static inline uint16_t _Motor_SpeedVCircleLimit(const Motor_Config_T * p_config) { (void)p_config; return Motor_SpeedVCircleOf_Pu(Motor_Board_VRated_Pu()); }
 
 /* Speed limit bound on write. Field weakening extends past the circle, as [Motor_SpeedLimitCeiling_Pu] */
 static inline uint16_t _Motor_SpeedLimitCeiling(const Motor_Config_T * p_config)
@@ -63,8 +63,8 @@ static inline uint16_t _Motor_SpeedLimitCeiling(const Motor_Config_T * p_config)
 #endif
 }
 
-static inline uint16_t _Motor_IRatedLimit() { return Phase_IRatedPeak_Pu(); }
-static inline uint16_t _Motor_VRatedLimit() { return Phase_VRated_Pu(); }
+static inline uint16_t _Motor_IRatedLimit() { return Motor_Board_IRatedPeak_Pu(); }
+static inline uint16_t _Motor_VRatedLimit() { return Motor_Board_VRated_Pu(); }
 
 /* Unregulated V-mode drives Id = VAlign / Rs at standstill: bound to the V that drives rated I. Rs 0 is unset */
 static inline ufract16_t _Motor_VAlignRsLimit(uint32_t rs) { return (rs != 0U) ? fract16_sat_positive(accum32_mul(_Motor_IRatedLimit(), rs)) : FRACT16_MAX; }
@@ -268,13 +268,13 @@ void Motor_Config_SetTorqueRampTime_Millis(Motor_Config_T * p_config, uint16_t m
     Interface in Physical Units (display/readout)
 */
 static inline uint32_t Motor_Config_GetSpeedRampSlope_RpmPerS(const Motor_Config_T * p_config) { return Motor_Speed_RpmOfPu(&p_config->Electrical, (int64_t)p_config->SpeedRampSlope_PuPerTick * MOTOR_SPEED_LOOP_FREQ / ACCUMULATOR_SCALE); }
-static inline uint32_t Motor_Config_GetTorqueRampSlope_AmpPerS(const Motor_Config_T * p_config) { return Phase_I_AmpsOfPu((int64_t)p_config->TorqueRampSlope_PuPerTick * MOTOR_I_LOOP_FREQ / ACCUMULATOR_SCALE); }
+static inline uint32_t Motor_Config_GetTorqueRampSlope_AmpPerS(const Motor_Config_T * p_config) { return Motor_Board_I_AmpsOfPu((int64_t)p_config->TorqueRampSlope_PuPerTick * MOTOR_I_LOOP_FREQ / ACCUMULATOR_SCALE); }
 
 /*
     Ticks Time coversion first to prevent overflow
 */
 void Motor_Config_SetSpeedRampSlope_RpmPerS(Motor_Config_T * p_config, uint32_t rpm) { p_config->SpeedRampSlope_PuPerTick = Motor_Speed_PuOfRpm(&p_config->Electrical, rpm * ACCUMULATOR_SCALE / MOTOR_SPEED_LOOP_FREQ); }
-void Motor_Config_SetTorqueRampSlope_AmpPerS(Motor_Config_T * p_config, uint32_t amps) { p_config->TorqueRampSlope_PuPerTick = Phase_I_PuOfAmps(amps * ACCUMULATOR_SCALE / MOTOR_I_LOOP_FREQ); }
+void Motor_Config_SetTorqueRampSlope_AmpPerS(Motor_Config_T * p_config, uint32_t amps) { p_config->TorqueRampSlope_PuPerTick = Motor_Board_I_PuOfAmps(amps * ACCUMULATOR_SCALE / MOTOR_I_LOOP_FREQ); }
 
 /*
     Interface in Fract16
@@ -545,7 +545,7 @@ int _Motor_Var_ConfigElectricalSi_Get(const Motor_Config_T * p_motor, Motor_Var_
         case MOTOR_VAR_ELECTRICAL_PSI:  value = _Motor_Electrical_SiOf(p_motor->Electrical.PsiInv, 1000000UL);    break;
         case MOTOR_VAR_ELECTRICAL_LD:   value = _Motor_Electrical_SiOf(p_motor->Electrical.LdInv, 1000000UL);     break;
         case MOTOR_VAR_ELECTRICAL_LQ:   value = _Motor_Electrical_SiOf(p_motor->Electrical.LqInv, 1000000UL);     break;
-        case MOTOR_VAR_ELECTRICAL_RS:   value = rs_mohm_of_pu(Phase_VMaxVolts(), Phase_IMaxAmps(), p_motor->Electrical.Rs); break;
+        case MOTOR_VAR_ELECTRICAL_RS:   value = rs_mohm_of_pu(Motor_Board_VMaxVolts(), Motor_Board_IMaxAmps(), p_motor->Electrical.Rs); break;
         case MOTOR_VAR_FW_ID_LIMIT:     value = p_motor->FieldWeakening.IfwLimit;        break;
         case MOTOR_VAR_FW_ID_GAIN:      value = p_motor->FieldWeakening.IfwGain;         break;
         default: break;
@@ -560,7 +560,7 @@ void _Motor_Var_ConfigElectricalSi_Set(Motor_Config_T * p_motor, Motor_Var_Confi
         case MOTOR_VAR_ELECTRICAL_PSI:  p_motor->Electrical.PsiInv = _Motor_Electrical_RateOfSi(varValue, 1000000UL);     break;
         case MOTOR_VAR_ELECTRICAL_LD:   p_motor->Electrical.LdInv = _Motor_Electrical_RateOfSi(varValue, 1000000UL);      break;
         case MOTOR_VAR_ELECTRICAL_LQ:   p_motor->Electrical.LqInv = _Motor_Electrical_RateOfSi(varValue, 1000000UL);      break;
-        case MOTOR_VAR_ELECTRICAL_RS:   p_motor->Electrical.Rs = rs_pu_of_mohm(Phase_VMaxVolts(), Phase_IMaxAmps(), varValue);      break;
+        case MOTOR_VAR_ELECTRICAL_RS:   p_motor->Electrical.Rs = rs_pu_of_mohm(Motor_Board_VMaxVolts(), Motor_Board_IMaxAmps(), varValue);      break;
         case MOTOR_VAR_FW_ID_LIMIT:     Motor_Config_SetFwIdLimit(p_motor, varValue);       break;
         case MOTOR_VAR_FW_ID_GAIN:      p_motor->FieldWeakening.IfwGain = varValue;         break;
         default: break;

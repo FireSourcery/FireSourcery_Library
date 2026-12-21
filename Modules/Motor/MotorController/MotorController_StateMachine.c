@@ -155,7 +155,7 @@ static State_T * Init_Next(MotorController_T * p_dev)
     {
         MotorController_PollFaultFlags(p_dev); /* Clear latching fault flags set by sensor polling in Main thread */
 
-        if (Phase_Board_IsValid() == false) { p_mc->FaultFlags.InitCheck = 1U; }
+        if (Motor_Board_IsValid() == false) { p_mc->FaultFlags.InitCheck = 1U; }
         if (VBus_Config_IsValid(&p_dev->P_VBUS->Config) == false) { p_mc->FaultFlags.InitCheck = 1U; p_mc->FaultFlags.VBusLimit = 1U; }
         if (VBus_MonitorConfig_IsValid(&p_dev->P_VBUS->MonitorState.Config) == false) { p_mc->FaultFlags.InitCheck = 1U; p_mc->FaultFlags.VBusLimit = 1U; }
         /* Enforce VMonitor Enable */
@@ -646,7 +646,7 @@ static State_T * Fault_InputFault(MotorController_T * p_dev, state_value_t fault
         p_mc->FaultFlags.Value &= ~cmd.FaultClear;
         if (p_mc->FaultFlags.Value == 0U)
         {
-            if (Phase_Board_IsValid() == false) { p_mc->FaultFlags.InitCheck = 1U; } /* clear on reset only */
+            if (Motor_Board_IsValid() == false) { p_mc->FaultFlags.InitCheck = 1U; } /* clear on reset only */
             MotorController_PollFaultFlags(p_dev); /* Re-verify conditions resolved before allowing exit */
         }
         Blinky_Stop(&p_dev->BUZZER);

@@ -1,7 +1,7 @@
 """
 The model: KE06's PWM period, ADC timing and ISR durations, a sequence's description [Seq], and the two-level preemptive
 scheduler that runs one [Sim]. The sequences themselves are in isample_sequences.py, the figures in isample_plots.py, and
-pwm_sample_sequences.py runs them. The vocabulary: CurrentLoopSequencing.exp.md (Kelly_KMC/Docs/Design), Derivation.
+pwm_sample_sequences.py runs them. The vocabulary: Modules/Motor/Docs/Design/CurrentLoopSequences.md, Terms.
 
 Model
     FTM2 center-aligned, T = 50 us. Counter top (TOF, PWM ISR) at t = 0, 50, ...; bottom at 25 + 50n.
@@ -16,7 +16,7 @@ Model
     is sample -> load. Delay to actuation = age (~96 us at hold tau 10 us) + sample -> load + 50 us (half the 2-period hold).
 
 Durations are estimates at k = 1: instruction counts of the linked KE06 image at ~32 ns each (50 MHz, CPI ~1.6). Measured on the
-board 2026-11-03 at about 1.2 times the estimate for the code, 1.4 for the ADC ISR (CurrentLoopSequencing.exp.md, Time per call).
+board 2026-11-03 at about 1.2 times the estimate for the code, 1.4 for the ADC ISR (the board repo's bench record of that date).
 k is a factor on every duration, because which load point each sequence makes depends on it.
 """
 import copy

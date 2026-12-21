@@ -21,6 +21,7 @@ before that shape and take its front matter and fields when next touched.
 
 | Document | About |
 |---|---|
+| [CurrentLoopSequences.md](CurrentLoopSequences.md) | The current loop's sequence built is **before**, a trigger that converts the phase-current set ahead of the control cycle's top: its take never waits or misses, and its 62 µs from sample to load holds from 0.82 to 1.5 times the estimated ISR durations, where each faster form misses on faster code, loses its load point on slower code, or carries a hazard ([CurrentSampling.md](CurrentSampling.md) has it as built). |
 | [CurrentSampling.md](CurrentSampling.md) | Where the phase-current sample sits in the PWM period, how its conversion starts, and where the current loop takes it. |
 | [FolderLayout.md](FolderLayout.md) | Where a folder under `Modules/Motor/` goes: nested in the module it is a part of, or beside it. |
 | [ILimitsRouting.md](ILimitsRouting.md) | The I limit sources and their routing, as one diagram. It has no title or claim line yet. |
@@ -38,6 +39,6 @@ before that shape and take its front matter and fields when next touched.
 | Document | About |
 |---|---|
 | [Sensorless/Sensorless.exp.md](Sensorless/Sensorless.exp.md) | The detail behind [Sensorless.md](Sensorless/Sensorless.md): why the observer has its shape, what the float-plant runs found, the options evaluated and not built, and what is open. |
-| [Sensorless/Sensorless.md](Sensorless/Sensorless.md) | The rotor angle from the stator's EMF: the extended-EMF sliding-mode observer (`EmfObserver_T`, `Stator/EmfObserver.h`) behind the `RotorSensor_T` interface (`Sensorless_Sensor_T`, `Sensor/Sensorless/Sensorless_Sensor.h`), and its start-up chain (`Sensor/Sensorless/Motor_Sensorless.c`). |
+| [Sensorless/Sensorless.md](Sensorless/Sensorless.md) | The rotor angle from the stator's EMF: the extended-EMF sliding-mode observer (`EmfObserver_T`, `Stator/EmfObserver.h`) behind the `RotorSensor_T` interface (`Sensorless_Sensor_T`, `RotorSensor/Sensorless/Sensorless_Sensor.h`), and its start-up chain (`RotorSensor/Sensorless/Motor_Sensorless.c`). |
 | [Sensorless/SensorlessMath.md](Sensorless/SensorlessMath.md) | The math under `EmfObserver_T` and `AnglePll_T`, drawn as shapes. |
 | [Sensorless/SensorlessStructure.md](Sensorless/SensorlessStructure.md) | The types and files behind the sensorless rotor sensor: what holds what, and where each is declared. |

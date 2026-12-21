@@ -180,7 +180,7 @@ flowchart BT
 
 The motor roots are siblings, not a trunk with everything nested under `INIT`. A transition from `PASSIVE` to `OPEN_LOOP_STATE_START_UP_ALIGN` still runs `OPEN_LOOP.ENTRY` on the way down, because the common ancestor is above both roots (`NULL`). That is why a handler may return a leaf in another branch and the entry order stays root-then-leaf.
 
-Substates are `const` objects in whichever file owns them. [Motor_OpenLoop.c](../../Motor/Motor/StateMachine/Motor_OpenLoop.c), [Motor_Encoder.c](../../Motor/Motor/Sensor/Encoder/Motor_Encoder.c), and [MotorController_Analog.c](../../Motor/MotorController/MotorController_Analog.c) each mount onto a published root. The machine definition does not list them.
+Substates are `const` objects in whichever file owns them. [Motor_OpenLoop.c](../../Motor/Motor/StateMachine/Motor_OpenLoop.c), [Motor_Encoder.c](../../Motor/Motor/RotorSensor/Encoder/Motor_Encoder.c), and [MotorController_Analog.c](../../Motor/MotorController/MotorController_Analog.c) each mount onto a published root. The machine definition does not list them.
 
 ### Active path
 
@@ -237,7 +237,7 @@ Documented cases in [State_TraverseEntryExit](_State_Node.c):
 | RootX | RootX | parent | enter RootX only |
 | LeafX | LeafX | parent | enter LeafX only |
 
-The leaf-to-own-root case does not re-enter the root. That diverges from the UML reading where the destination always runs entry. Callers that need the root entry again return the root as a self-transition target, or return a sibling leaf so the root is the CA and is left alone on purpose. [Motor_Hall.c](../../Motor/Motor/Sensor/Hall/Motor_Hall.c) resets feedback in the substate entry because the parent entry will not run again on the way back.
+The leaf-to-own-root case does not re-enter the root. That diverges from the UML reading where the destination always runs entry. Callers that need the root entry again return the root as a self-transition target, or return a sibling leaf so the root is the CA and is left alone on purpose. [Motor_Hall.c](../../Motor/Motor/RotorSensor/Hall/Motor_Hall.c) resets feedback in the substate entry because the parent entry will not run again on the way back.
 
 `ExitUp` is a no-op unless `STATE_MACHINE_EXIT_FUNCTION_ENABLE` is set. Transition work in this tree is written in `ENTRY`.
 

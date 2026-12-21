@@ -32,7 +32,7 @@
 #include "../../Stator/EmfObserver.h"
 #include "../RotorSensor.h"
 #include "../../FOC/FOC.h"
-#include "../../Motor_Electrical.h"
+#include "../../Components/Motor_Electrical.h"
 
 /*
     Differs from Hall/Encoder/SinCos: the correction is push-driven, it needs the phase sample and the voltage held across

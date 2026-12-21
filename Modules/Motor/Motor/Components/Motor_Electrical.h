@@ -29,20 +29,20 @@
     @brief  Motor electrical model. Speed base shapes, electrical parameters, field weakening tuning.
 */
 /******************************************************************************/
-#include "Model/Motor_Types.h"
+#include "Motor_Types.h"
 #include "Motor/Motor/Math/motor_electrical_math.h"
 #include "Math/Angle/angle_speed_math.h"
 #include "Math/math_general.h"
 
-#include "Motor/Motor/Motor_Clock.h"
-#include "Motor/Motor/Phase_Input/Phase_Board.h"
+#include "Motor/Motor/Components/Motor_Clock.h"
+#include "Motor/Motor/Components/Motor_Board.h"
 
 
 /******************************************************************************/
 /*
     Unit bases. The control algorithm holds none: per-unit values derive here, the composite assembles each algorithm's view
         Owns        speed base          Motor_SpeedBase_AngleFreq, from PsiInv
-        Mediates    V_base, I_base      [Phase_Board_T]
+        Mediates    V_base, I_base      [Motor_Board_T]
                     Fs, turn base       MOTOR_CONTROL_FREQ [Motor_Clock]
 */
 /******************************************************************************/
@@ -85,8 +85,8 @@ static inline bool Motor_Electrical_IsValid(const Motor_Electrical_T * p_electri
 */
 /******************************************************************************/
 /* ψ_turn = Fs·2^30 / (PsiInv·V_base), v_emf = Δθ·ψ_turn */
-static inline uint32_t Motor_Psi_PuTurn(const Motor_Electrical_T * p_electrical) { return psi_pu_of_angle_freq(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), p_electrical->PsiInv); }
-static inline void Motor_SetPsi_PuTurn(Motor_Electrical_T * p_electrical, uint32_t psi_turn) { p_electrical->PsiInv = angle_freq_of_psi_pu(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), psi_turn); }
+static inline uint32_t Motor_Psi_PuTurn(const Motor_Electrical_T * p_electrical) { return psi_pu_of_angle_freq(MOTOR_ANGLE_FREQ_MAX, Motor_Board_VMaxVolts(), p_electrical->PsiInv); }
+static inline void Motor_SetPsi_PuTurn(Motor_Electrical_T * p_electrical, uint32_t psi_turn) { p_electrical->PsiInv = angle_freq_of_psi_pu(MOTOR_ANGLE_FREQ_MAX, Motor_Board_VMaxVolts(), psi_turn); }
 
 static inline uint16_t Motor_Kv(const Motor_Electrical_T * p_electrical) { return kv_of_angle_freq(p_electrical->PsiInv, p_electrical->PolePairs); }
 /*
@@ -96,11 +96,11 @@ static inline uint16_t Motor_Kv(const Motor_Electrical_T * p_electrical) { retur
 static inline void Motor_SetKv(Motor_Electrical_T * p_electrical, uint16_t kv) { p_electrical->PsiInv = angle_freq_of_kv(kv, p_electrical->PolePairs); }
 
 /* L_turn = Fs · 2^30 · I_base / (LInv · V_base), v_L = Δθ·L·i_pu  */
-static inline uint32_t Motor_Ld_PuTurn(const Motor_Electrical_T * p_electrical) { return l_pu_of_angle_freq(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), Phase_IMaxAmps(), p_electrical->LdInv); }
-static inline uint32_t Motor_Lq_PuTurn(const Motor_Electrical_T * p_electrical) { return l_pu_of_angle_freq(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), Phase_IMaxAmps(), p_electrical->LqInv); }
+static inline uint32_t Motor_Ld_PuTurn(const Motor_Electrical_T * p_electrical) { return l_pu_of_angle_freq(MOTOR_ANGLE_FREQ_MAX, Motor_Board_VMaxVolts(), Motor_Board_IMaxAmps(), p_electrical->LdInv); }
+static inline uint32_t Motor_Lq_PuTurn(const Motor_Electrical_T * p_electrical) { return l_pu_of_angle_freq(MOTOR_ANGLE_FREQ_MAX, Motor_Board_VMaxVolts(), Motor_Board_IMaxAmps(), p_electrical->LqInv); }
 
-static inline void Motor_SetLd_PuTurn(Motor_Electrical_T * p_electrical, uint32_t ld_turn) { p_electrical->LdInv = angle_freq_of_l_pu(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), Phase_IMaxAmps(), ld_turn); }
-static inline void Motor_SetLq_PuTurn(Motor_Electrical_T * p_electrical, uint32_t lq_turn) { p_electrical->LqInv = angle_freq_of_l_pu(MOTOR_ANGLE_FREQ_MAX, Phase_VMaxVolts(), Phase_IMaxAmps(), lq_turn); }
+static inline void Motor_SetLd_PuTurn(Motor_Electrical_T * p_electrical, uint32_t ld_turn) { p_electrical->LdInv = angle_freq_of_l_pu(MOTOR_ANGLE_FREQ_MAX, Motor_Board_VMaxVolts(), Motor_Board_IMaxAmps(), ld_turn); }
+static inline void Motor_SetLq_PuTurn(Motor_Electrical_T * p_electrical, uint32_t lq_turn) { p_electrical->LqInv = angle_freq_of_l_pu(MOTOR_ANGLE_FREQ_MAX, Motor_Board_VMaxVolts(), Motor_Board_IMaxAmps(), lq_turn); }
 
 /* ψ_a = (L_aa − L_ab)·i_a = [L_ls + (L_A − L_B) + (L_A − L_B)/2]·i_a = Ld·i_a */
 
@@ -112,8 +112,8 @@ static inline angle_freq_t _Motor_Electrical_RateOfSi(int32_t si, uint32_t scale
 
 // #define MOTOR_ANGLE_FREQ_RAD     ANGLE_FREQ_OF_RADS(MOTOR_CONTROL_FREQ)  /* 1 rad per Ts. ω_base = Fs [rad/s] */
 /* L_rad = L / (R_base · Ts) = Fs · 2^30 · I_base / (π · LInv · V_base) */
-// static inline uint32_t Motor_Ld_PuRad(const Motor_Electrical_T * p_electrical)  { return l_pu_of_angle_freq(MOTOR_ANGLE_FREQ_RAD, Phase_VMaxVolts(), Phase_IMaxAmps(), p_electrical->LdInv); }
-// static inline uint32_t Motor_Psi_PuRad(const Motor_Electrical_T * p_electrical) { return psi_pu_of_angle_freq(MOTOR_ANGLE_FREQ_RAD, Phase_VMaxVolts(), p_electrical->PsiInv); }
+// static inline uint32_t Motor_Ld_PuRad(const Motor_Electrical_T * p_electrical)  { return l_pu_of_angle_freq(MOTOR_ANGLE_FREQ_RAD, Motor_Board_VMaxVolts(), Motor_Board_IMaxAmps(), p_electrical->LdInv); }
+// static inline uint32_t Motor_Psi_PuRad(const Motor_Electrical_T * p_electrical) { return psi_pu_of_angle_freq(MOTOR_ANGLE_FREQ_RAD, Motor_Board_VMaxVolts(), p_electrical->PsiInv); }
 
 
 /*
@@ -133,9 +133,9 @@ static inline angle_freq_t _Motor_Electrical_RateOfSi(int32_t si, uint32_t scale
 // Motor_Stator_T;
 
 /*
-    SI -> PU on the board base [Phase_Board_T].
+    SI -> PU on the board base [Motor_Board_T].
 */
-// static inline uint32_t Motor_Electrical_RsPu(const Motor_Stator_T * p_si) { return rs_pu_of_ohm(Phase_VMaxVolts(), Phase_IMaxAmps(), p_si->Rs, 1000000UL); }
+// static inline uint32_t Motor_Electrical_RsPu(const Motor_Stator_T * p_si) { return rs_pu_of_ohm(Motor_Board_VMaxVolts(), Motor_Board_IMaxAmps(), p_si->Rs, 1000000UL); }
 
 // static inline Motor_Stator_T Motor_Electrical_PuOfSi(const Motor_Stator_T * p_si)
 // {
@@ -145,7 +145,7 @@ static inline angle_freq_t _Motor_Electrical_RateOfSi(int32_t si, uint32_t scale
 //         .PsiInv             = p_si->PsiInv, /* or SI use Hz or rad/s */
 //         .LdInv              = p_si->LdInv,
 //         .LqInv              = p_si->LqInv,
-//         .Rs                 = rs_pu_of_ohm(Phase_VMaxVolts(), Phase_IMaxAmps(), p_si->Rs, 1000000UL),
+//         .Rs                 = rs_pu_of_ohm(Motor_Board_VMaxVolts(), Motor_Board_IMaxAmps(), p_si->Rs, 1000000UL),
 //     };
 // }
 
@@ -201,7 +201,7 @@ static inline uint16_t Motor_SpeedOfVPhase_Pu(ufract16_t vPhase) { return math_m
 /*
     Speed Pu base scaled to V_pu, bounds PID input.  optionally User interface use angle dt.
     One base, three encodings: AngleFreq [angle16/s], AngleDt = AngleFreq / Fs [angle16/Ts], Rpm [mechanical]
-    Phase_VMaxVolts is configurable VBus Max.
+    Motor_Board_VMaxVolts is configurable VBus Max.
 */
 /*
     ψ_pu fixed to 0.5
@@ -210,7 +210,7 @@ static inline uint16_t Motor_SpeedOfVPhase_Pu(ufract16_t vPhase) { return math_m
 /* Speed at a bus voltage, phase peak back-EMF = V_bus / 2. V_MAX gives the base, VNominal the rated speed */
 static inline angle_freq_t Motor_Speed_AngleFreqOfVBus(const Motor_Electrical_T * p_electrical, uint16_t vBus_V) { return (uint64_t)p_electrical->PsiInv * vBus_V * MOTOR_SPEED_BASE_V_PU / FRACT16_SCALE; }
 
-static inline angle_freq_t Motor_SpeedBase_AngleFreq(const Motor_Electrical_T * p_electrical) { return Motor_Speed_AngleFreqOfVBus(p_electrical, Phase_VMaxVolts()); }
+static inline angle_freq_t Motor_SpeedBase_AngleFreq(const Motor_Electrical_T * p_electrical) { return Motor_Speed_AngleFreqOfVBus(p_electrical, Motor_Board_VMaxVolts()); }
 static inline angle_dt_t Motor_SpeedBase_AngleDt(const Motor_Electrical_T * p_electrical) { return angle_dt_of_angle_freq(MOTOR_CONTROL_FREQ, Motor_SpeedBase_AngleFreq(p_electrical)); }
 static inline uint32_t Motor_SpeedBase_Rpm(const Motor_Electrical_T * p_electrical) { return mech_rpm_of_el_angle_freq(p_electrical->PolePairs, Motor_SpeedBase_AngleFreq(p_electrical)); }
 
@@ -234,11 +234,11 @@ typedef struct
 }
 Motor_FieldWeakeningTuning_T;
 
-static inline ufract16_t Motor_FieldWeakening_IsMax(const Motor_FieldWeakeningTuning_T * p_tuning) { return Phase_IRatedPeak_Pu(); }
-static inline ufract16_t Motor_FieldWeakening_IdLimit(const Motor_FieldWeakeningTuning_T * p_tuning) { return math_min(p_tuning->IfwLimit, Phase_IRatedFw_Pu()); }
-static inline ufract16_t Motor_FieldWeakening_IqLimit(const Motor_FieldWeakeningTuning_T * p_tuning) { return fract16_vector_component(Motor_FieldWeakening_IdLimit(p_tuning), Phase_IRatedPeak_Pu()); }
+static inline ufract16_t Motor_FieldWeakening_IsMax(const Motor_FieldWeakeningTuning_T * p_tuning) { return Motor_Board_IRatedPeak_Pu(); }
+static inline ufract16_t Motor_FieldWeakening_IdLimit(const Motor_FieldWeakeningTuning_T * p_tuning) { return math_min(p_tuning->IfwLimit, Motor_Board_IRatedFw_Pu()); }
+static inline ufract16_t Motor_FieldWeakening_IqLimit(const Motor_FieldWeakeningTuning_T * p_tuning) { return fract16_vector_component(Motor_FieldWeakening_IdLimit(p_tuning), Motor_Board_IRatedPeak_Pu()); }
 static inline bool Motor_FieldWeakening_IsEnabled(const Motor_FieldWeakeningTuning_T * p_tuning) { return (Motor_FieldWeakening_IdLimit(p_tuning) > 0U); }
 
 
-static inline Motor_UnitBasis_T Motor_UnitBasis_Board(void) { return (Motor_UnitBasis_T) { .V = Phase_VMaxVolts(), .I = Phase_IMaxAmps(), .F = MOTOR_ANGLE_FREQ_MAX }; }
+static inline Motor_UnitBasis_T Motor_UnitBasis_Board(void) { return (Motor_UnitBasis_T) { .V = Motor_Board_VMaxVolts(), .I = Motor_Board_IMaxAmps(), .F = MOTOR_ANGLE_FREQ_MAX }; }
 

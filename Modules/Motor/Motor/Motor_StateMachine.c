@@ -29,7 +29,7 @@
 /******************************************************************************/
 /******************************************************************************/
 #include "Motor_StateMachine.h"
-#include "Sensor/Motor_Sensor.h" /* Motor_Sensor_StartUpState */
+#include "RotorSensor/Motor_Sensor.h" /* Motor_Sensor_StartUpState */
 #include "Motor/Motor/VBus/VBus_Monitor.h"
 #include "StateMachine/Motor_Intervention.h"
 #include "Motor_Config.h"
@@ -140,7 +140,7 @@ static State_T * Init_Next(Motor_T * p_motor)
     if (SysTime_GetMillis() > MOTOR_STATE_MACHINE_INIT_WAIT) /* wait for Speed and Heat sensors */
     {
         Motor_ValidateConfig(p_motor); /* limit VAlign and field weakening. todo handle by var id */
-        // if (Phase_Board_IsValid() == false) { p_motor->P_MOTOR->FaultFlags.InitCheck = 1U; } /* alternatively go to fault, outer module parse */
+        // if (Motor_Board_IsValid() == false) { p_motor->P_MOTOR->FaultFlags.InitCheck = 1U; } /* alternatively go to fault, outer module parse */
         if (Motor_IsConfigValid(p_motor) == false) { p_motor->P_MOTOR->FaultFlags.InitCheck = 1U; }
 
         p_motor->P_MOTOR->FaultFlags.PositionSensor = !RotorSensor_VerifyCalibration(p_motor->P_MOTOR->p_ActiveSensor);

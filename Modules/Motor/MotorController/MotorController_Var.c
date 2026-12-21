@@ -33,7 +33,7 @@
 #include "../Motor/Motor_Var.h"
 #include "Motor/MotProtocol/MotVarId/Motor_MotVar.h"
 #include "../Motor/VBus/VBus.h"
-#include "../Motor/Sensor/Motor_Sensor.h"
+#include "../Motor/RotorSensor/Motor_Sensor.h"
 
 #include "System/SysTime/SysTime.h"
 #include HAL_PERIPHERAL_PATH(HAL_Reboot.h)

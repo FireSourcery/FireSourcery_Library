@@ -85,7 +85,7 @@ The second block is simplified: `State_AcceptInputUp` goes through `ApplyUp`, th
   `_State_Node.h`.
 - The `START_CMD` targets in `Peripheral/NvMemory/Flash/Flash.c`, typed by `HAL_NvMemory_StartCmd_T`
   (`Peripheral/NvMemory/NvMemory/NvMemory.h`), under the `Flash_*_Blocking` functions of `Flash.h`.
-- Merges: `_Motor_Electrical_SiOf`, `_Motor_Electrical_RateOfSi` in `Motor/Motor/Motor_Electrical.h`,
+- Merges: `_Motor_Electrical_SiOf`, `_Motor_Electrical_RateOfSi` in `Motor/Motor/Components/Motor_Electrical.h`,
   called for ψ, Ld and Lq in `Motor_Config.c`; the split kept in `Motor/Motor/Math/motor_electrical_math.h`.
 
 ## Rejected

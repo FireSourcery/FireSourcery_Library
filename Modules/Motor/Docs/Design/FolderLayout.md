@@ -20,9 +20,9 @@ Where a folder under `Modules/Motor/` goes: nested in the module it is a part of
 
 | A folder that | Goes | Examples today |
 |---|---|---|
-| does not know its parent: a pure part | nested | `Phase/`, `FOC/`, `Stator/`, `Math/`, `Model/`, `VBus/`, `MotNvm/`, `Shifter/` |
-| holds the parent's own files | nested | `StateMachine/`, `ADC/`, `Extension/` |
-| has a portion that depends on the module it serves | beside that module, in a group | `Sensor/Hall/`, `Traction/`; already so: `Cia402/`, `MotCan/` |
+| does not know its parent: a pure part | nested | `Phase/`, `FOC/`, `Stator/`, `Math/`, `VBus/`, `MotNvm/`, `Shifter/` |
+| holds the parent's own files | nested | `Components/` (the inner parts: `Motor.h` includes them and none takes `Motor_T`), `StateMachine/`, `ADC/`, `Extension/` |
+| has a portion that depends on the module it serves | beside that module, in a group | `RotorSensor/Hall/`, `Traction/`; already so: `Cia402/`, `MotCan/` |
 
 ### Where an interface and its registry go
 
@@ -44,7 +44,7 @@ Modules/Motor/
 ├── Motor/                  ## one motor: the core
 │   ├── Motor_Sensor.c/.h   ## the registry: the one file that names every sensor's binding
 │   ├── RotorSensor_Table.c/.h   ## the id space and the table Motor_T embeds
-│   └── FOC/ Stator/ Math/ Model/ Phase/ Phase_Input/ VBus/ StateMachine/ ADC/ Extension/
+│   └── FOC/ Stator/ Math/ Components/ Phase/ Phase_Input/ VBus/ StateMachine/ ADC/ Extension/
 ├── RotorSensor/            ## the sensor family, each folder whole
 │   ├── RotorSensor.c/.h    ## the interface: includes Math only
 │   ├── Hall/               ## Hall, Hall_Sensor, Motor_Hall
@@ -99,7 +99,7 @@ It includes `FOC/FOC.h`, `Stator/EmfObserver.h` and `Motor_Electrical.h` from th
 |---|---|---|
 | 1. `MotionControl/` group, and `MotorController_Var` into `MotVarId/` | move | no |
 | 2. The registry into the core: `Motor_Sensor.c/.h`, `RotorSensor_Table.c/.h` | move, 4 files | no |
-| 3. `Sensor/` lifts to `Modules/Motor/RotorSensor/`, `RotorSensor.c/.h` with it | move, 24 source files | no |
+| 3. `Motor/Motor/RotorSensor/` lifts to `Modules/Motor/RotorSensor/`, `RotorSensor.c/.h` with it | move, 24 source files | no |
 | 4. Separate, at any time: the sensor table becomes base pointers | code | yes |
 
 Steps 1 to 3 change include lines and the board project's source list only, so each verifies as identical machine code in that build.
@@ -160,7 +160,7 @@ With the table by value, `Motor.h` includes every `*_Sensor.h`. With pointers it
 It already runs on `p_ActiveSensor`. The table is read at init, by calibration, by variable access, and by the Hall and encoder ISRs in `Motor_HallEncoder.h`. Each of those reads gains one load. The cost in flash and ISR time is not measured; check it on the smallest target in the board project.
 
 #### The downcast relies on a contract `RotorSensor.h` already states.
-[RotorSensor.h](../../Motor/Sensor/RotorSensor.h) says of `RotorSensor_T`: base class, no backpointer, first member in its container. The vtable rows depend on that today. Each binding already reaches its sensor through one accessor (`GetHall`, `GetEncoder`, `GetSensorless`), so the cast lands there. `Motor_HallEncoder.h` (9 sites) and [Motor_MotVar.c](../../MotProtocol/MotVarId/Motor_MotVar.c) (8 sites) name the slot directly and would take the accessor.
+[RotorSensor.h](../../Motor/RotorSensor/RotorSensor.h) says of `RotorSensor_T`: base class, no backpointer, first member in its container. The vtable rows depend on that today. Each binding already reaches its sensor through one accessor (`GetHall`, `GetEncoder`, `GetSensorless`), so the cast lands there. `Motor_HallEncoder.h` (9 sites) and [Motor_MotVar.c](../../MotProtocol/MotVarId/Motor_MotVar.c) (8 sites) name the slot directly and would take the accessor.
 
 #### The board's rows replace the library's `#if`.
 A sensor the board does not list is not referenced, and the linker drops it. This is the convention already in force: definitions compile in every build and only the table row is guarded ([ConditionalCompilation.md](../../../../Docs/Conventions/ConditionalCompilation.md), [GuardedCall.md](../../../../Docs/Patterns/GuardedCall.md)).
@@ -172,17 +172,17 @@ The owner's note is that `Motor_T` can still carry a single `SENSOR` for a build
 
 | Edge today | With the registry in the core | With the pointer table as well |
 |---|---|---|
-| [Motor.h](../../Motor/Motor.h) includes [RotorSensor_Table.h](../../Motor/Sensor/RotorSensor_Table.h), which includes every `*_Sensor.h` | the same, across the folder line | `Motor.h` includes `RotorSensor.h` only |
+| [Motor.h](../../Motor/Motor.h) includes [RotorSensor_Table.h](../../Motor/RotorSensor/RotorSensor_Table.h), which includes every `*_Sensor.h` | the same, across the folder line | `Motor.h` includes `RotorSensor.h` only |
 | `Motor.c` calls `RotorSensor_Of` | the same | an index |
 | `RotorSensor_Id_T` is defined in the table header | in the core, with the table | in the core: `Config.SensorMode` stores it |
 | `Motor_Var.c` reads `ROTOR_SENSOR_ENABLED` | the same | read from the rows |
-| `Motor_Include.h` includes `Sensor/Motor_Sensor.h` | inside the core | the same |
+| `Motor_Include.h` includes `RotorSensor/Motor_Sensor.h` | inside the core | the same |
 | `Motor_StateMachine.c` calls `Motor_Sensor_StartUpState` and `Motor_Sensor_FallbackState` | inside the core | the same |
 
 Not edges: `Motor_Config.c` compares against `ROTOR_SENSOR_ID_SENSORLESS`, which is the id space the core keeps. `Motor_Thread.h` guards `Motor_CaptureStator`, a call through the vtable.
 
 #### Start-up and fallback stay in the core, with the registry.
-[Motor_Sensor.c](../../Motor/Sensor/Motor_Sensor.c) maps `Config.SensorMode` to `Motor_Sensorless_StartUpState` and `Motor_Sensorless_FallbackState` with a `switch`, under the sensor's enable macro. In the core that is the registry doing its job, so the earlier question of how the dispatch leaves the core is gone. The `switch` on the id stays, against EnumIds.md. A per-sensor motor-side descriptor, resolved with `p_ActiveSensor`, would remove it as a separate change.
+[Motor_Sensor.c](../../Motor/RotorSensor/Motor_Sensor.c) maps `Config.SensorMode` to `Motor_Sensorless_StartUpState` and `Motor_Sensorless_FallbackState` with a `switch`, under the sensor's enable macro. In the core that is the registry doing its job, so the earlier question of how the dispatch leaves the core is gone. The `switch` on the id stays, against EnumIds.md. A per-sensor motor-side descriptor, resolved with `p_ActiveSensor`, would remove it as a separate change.
 
 ## Controller apps
 
@@ -257,15 +257,15 @@ The first column is this document's reading of those trees, not a rule either pr
 ```text
 Modules/Motor/
 ├── Motor/
-│   ├── Motor_Sensor.c/.h       ## from Sensor/
-│   ├── RotorSensor_Table.c/.h  ## from Sensor/
-│   └── Sensor/                 ## RotorSensor.h, Hall/ Encoder/ SinCos/ Sensorless/
+│   ├── Motor_Sensor.c/.h       ## from RotorSensor/
+│   ├── RotorSensor_Table.c/.h  ## from RotorSensor/
+│   └── RotorSensor/            ## RotorSensor.h, Hall/ Encoder/ SinCos/ Sensorless/
 ├── MotorController/
 ├── MotionControl/
 └── MotProtocol/
 ```
 
-- **What it is:** B's step 2 alone. The table and the dispatch move one layer out of `Sensor/` into the core, which already embeds one and calls the other. Sensors stay nested.
+- **What it is:** B's step 2 alone. The table and the dispatch move one layer out of `RotorSensor/` into the core, which already embeds one and calls the other. Sensors stay nested.
 - **Why B goes on:** nothing in the tree shows that the sensor folders bind onto the core, and `RotorSensor.h`, which takes no `Motor_T`, stays inside it.
 - **What would stop B here:** the two-way includes between `Motor/` and `RotorSensor/` reading worse than one nested folder.
 
@@ -312,5 +312,5 @@ Modules/
 - **`MotorController/` still includes `MotProtocol/`** through `MotorController_Include.h` and the serial binding `MotorController_MotProtocol.c/.h`.
 - **Two `Transducer/Encoder` includes in `Motor.h`:** recheck whether the core needs them once the table is pointers.
 - **Not measured:** flash and ISR time of the pointer table.
-- **`Motor/Motor/Board/`:** the owner's idea, 2026-12-20: `Phase_Board.h` becomes `Motor_Board.h` and moves there with `Motor_Clock.h`, the references one board gives every motor. Open: whether the `Phase_*` conversions in the file keep their prefix, and whether `PHASE_ADC_BOARD` joins.
+- **The ADC count scaling in `Phase_ADC.h`** (`Phase_ADC_VPuOf`, `Phase_ADC_IPuOf`) is the board's base in counts, and `VBus.h` uses it for the bus. It stayed under `Phase_` when the board references moved to `Components/Motor_Board.h` (2026-12-20).
 - **When built:** the Directory Map and the motor stack diagram in ARCHITECTURE.md, and the `Config.SensorMode` row in EnumIds.md.

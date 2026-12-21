@@ -190,7 +190,7 @@ static Protocol_ReqCode_T ReadMem_Blocking(MotorController_T * p_dev, Packet_Xfe
     {
         case MOT_PROTOCOL_MEM_CONFIG_RAM:  memcpy(p_buffer, (void *)p_rxPayload->Address, size); status = NV_MEMORY_STATUS_SUCCESS; break;
         case MOT_PROTOCOL_MEM_CONFIG_ONCE: status = MotNvm_ReadManufacture_Blocking(&p_dev->MOT_NVM, p_rxPayload->Address, size, p_buffer); break;
-        case MOT_PROTOCOL_MEM_CONFIG_BOARD_REF_0: status = NV_MEMORY_STATUS_SUCCESS; memcpy(p_buffer, &PHASE_BOARD, sizeof(Phase_Board_T));             break;
+        case MOT_PROTOCOL_MEM_CONFIG_BOARD_REF_0: status = NV_MEMORY_STATUS_SUCCESS; memcpy(p_buffer, &MOTOR_BOARD, sizeof(Motor_Board_T));             break;
         default: status = NV_MEMORY_STATUS_ERROR_NOT_IMPLEMENTED; break;
     }
 
@@ -202,7 +202,7 @@ static Protocol_ReqCode_T ReadMem_Blocking(MotorController_T * p_dev, Packet_Xfe
 }
 
 /* Board records are written whole, in a single request */
-static_assert(sizeof(Phase_Board_T) <= MOT_PACKET_MEM_WRITE_SIZE_MAX);
+static_assert(sizeof(Motor_Board_T) <= MOT_PACKET_MEM_WRITE_SIZE_MAX);
 
 /* Host handles the reboot */
 static Protocol_ReqCode_T WriteMem_Blocking(MotorController_T * p_dev, Packet_Xfer_T * p_xfer, const MotPacket_MemWriteReq_T * p_rxPayload, MotPacket_MemWriteResp_T * p_txPayload)
@@ -214,7 +214,7 @@ static Protocol_ReqCode_T WriteMem_Blocking(MotorController_T * p_dev, Packet_Xf
     {
         /* Size bounds a write-once program and a 64-byte read buffer: never past the payload */
         case MOT_PROTOCOL_MEM_CONFIG_ONCE:        status = (p_rxPayload->Size <= MOT_PACKET_MEM_WRITE_SIZE_MAX) ? MotNvm_WriteManufacture_Blocking(&p_dev->MOT_NVM, p_rxPayload->Address, p_rxPayload->ByteData, p_rxPayload->Size) : NV_MEMORY_STATUS_ERROR_BOUNDARY; break;
-        case MOT_PROTOCOL_MEM_CONFIG_BOARD_REF_0: status = (p_rxPayload->Size == sizeof(Phase_Board_T)) ? MotNvm_WritePhaseBoard(&p_dev->MOT_NVM, (const Phase_Board_T *)p_rxPayload->ByteData) : NV_MEMORY_STATUS_ERROR_BOUNDARY; break;
+        case MOT_PROTOCOL_MEM_CONFIG_BOARD_REF_0: status = (p_rxPayload->Size == sizeof(Motor_Board_T)) ? MotNvm_WriteMotorBoard(&p_dev->MOT_NVM, (const Motor_Board_T *)p_rxPayload->ByteData) : NV_MEMORY_STATUS_ERROR_BOUNDARY; break;
         default: status = NV_MEMORY_STATUS_ERROR_NOT_IMPLEMENTED; break;
     }
 

@@ -32,7 +32,7 @@ takes has no correct contract to keep closed. The kinds of change, and what each
 ## Instances
 
 - `_Motor_Electrical_RateOfSi` wraps `angle16_of_arc` with the guard for wire input; the conversion
-  still divides unguarded: `Motor/Motor/Motor_Electrical.h`.
+  still divides unguarded: `Motor/Motor/Components/Motor_Electrical.h`.
 - `Motor_Config_IsValid` faults and `Motor_Config_Validate` repairs: two behaviors, two names,
   `Motor/Motor/Motor_Config.h`. The same pair in `Motor/Motor/VBus/VBus_Config.h`.
 

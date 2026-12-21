@@ -98,7 +98,7 @@ Each state bounds the motor states it allows.
 - Waits `MC_STATE_MACHINE_INIT_WAIT`: 1550 ms, so the 1 s ADC sampling runs once. A static assert keeps it longer
   than the motor's 1500 ms.
 - Then `MotorController_PollFaultFlags` refreshes the monitor flags, and the checks run:
-  - `InitCheck`: an invalid board (`Phase_Board_IsValid`), VBus config, VBus monitor config, or a disabled VBus
+  - `InitCheck`: an invalid board (`Motor_Board_IsValid`), VBus config, VBus monitor config, or a disabled VBus
     monitor. The last three also set `VBusLimit`.
   - `Motors`: any motor not `DEACTIVATED`, from a motor fault or a boot into a spinning motor.
 - No flag goes to `STANDBY`, else `FAULT`. `INIT` takes no input, `FAULT` included.

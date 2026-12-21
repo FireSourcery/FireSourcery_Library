@@ -219,16 +219,16 @@ int Motor_Var_Board_Get(Motor_Var_Board_T varId)
     int value = 0;
     switch (varId)
     {
-        case MOTOR_VAR_BOARD_V_RATED:                 value = Phase_VRated_Pu();                 break;
-        case MOTOR_VAR_BOARD_I_RATED:                 value = Phase_IRatedPeak_Pu();             break;
-        case MOTOR_VAR_BOARD_V_MAX:                   value = Phase_VMaxVolts();                      break;
-        case MOTOR_VAR_BOARD_I_MAX:                   value = Phase_IMaxAmps();                       break;
-        case MOTOR_VAR_BOARD_V_PHASE_R1:              value = PHASE_ADC_BOARD.V_PHASE_R1;            break;
-        case MOTOR_VAR_BOARD_V_PHASE_R2:              value = PHASE_ADC_BOARD.V_PHASE_R2;            break;
-        case MOTOR_VAR_BOARD_I_PHASE_R_BASE:          value = PHASE_ADC_BOARD.I_PHASE_R_BASE;        break;
-        case MOTOR_VAR_BOARD_I_PHASE_R_MOSFETS:       value = PHASE_ADC_BOARD.I_PHASE_R_MOSFETS;     break;
-        case MOTOR_VAR_BOARD_I_PHASE_R_SHUNT:         value = PHASE_ADC_BOARD.I_PHASE_R_SHUNT;       break;
-        case MOTOR_VAR_BOARD_I_PHASE_GAIN:            value = PHASE_ADC_BOARD.I_PHASE_GAIN;          break;
+        case MOTOR_VAR_BOARD_V_RATED:                 value = Motor_Board_VRated_Pu();                 break;
+        case MOTOR_VAR_BOARD_I_RATED:                 value = Motor_Board_IRatedPeak_Pu();             break;
+        case MOTOR_VAR_BOARD_V_MAX:                   value = Motor_Board_VMaxVolts();                      break;
+        case MOTOR_VAR_BOARD_I_MAX:                   value = Motor_Board_IMaxAmps();                       break;
+        case MOTOR_VAR_BOARD_V_PHASE_R1:              value = PHASE_BOARD.V_PHASE_R1;            break;
+        case MOTOR_VAR_BOARD_V_PHASE_R2:              value = PHASE_BOARD.V_PHASE_R2;            break;
+        case MOTOR_VAR_BOARD_I_PHASE_R_BASE:          value = PHASE_BOARD.I_PHASE_R_BASE;        break;
+        case MOTOR_VAR_BOARD_I_PHASE_R_MOSFETS:       value = PHASE_BOARD.I_PHASE_R_MOSFETS;     break;
+        case MOTOR_VAR_BOARD_I_PHASE_R_SHUNT:         value = PHASE_BOARD.I_PHASE_R_SHUNT;       break;
+        case MOTOR_VAR_BOARD_I_PHASE_GAIN:            value = PHASE_BOARD.I_PHASE_GAIN;          break;
         /* Precompile Options */
         case MOTOR_VAR_BOARD_ROTOR_SENSOR_OPTION:     value = ROTOR_SENSOR_ENABLED.ALL;                        break;
         case MOTOR_VAR_BOARD_CONTROL_FREQ:            value = MOTOR_CONTROL_FREQ;                              break;

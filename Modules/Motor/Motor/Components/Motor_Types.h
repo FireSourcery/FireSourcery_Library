@@ -61,7 +61,7 @@ typedef struct Motor_UnitBasis
 Motor_UnitBasis_T;
 
 /*
-    Conversions at the user boundary. Units into pu scale 1.0 to INT16_MAX, as [Phase_V_PuOfVolts].
+    Conversions at the user boundary. Units into pu scale 1.0 to INT16_MAX, as [Motor_Board_V_PuOfVolts].
 */
 static inline accum32_t Motor_UnitBasis_PuOfVolts(Motor_UnitBasis_T * p_basis, int16_t volts) { return volts * INT16_MAX / p_basis->V; }
 static inline int16_t Motor_UnitBasis_VoltsOfPu(Motor_UnitBasis_T * p_basis, accum32_t pu) { return pu * p_basis->V / 32768; }

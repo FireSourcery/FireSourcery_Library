@@ -43,7 +43,7 @@ passed, not what a question answers.
   `Transducer/Monitor/Base/RangeMonitor.h`.
 - `Monitor_T.Direction` carries `MONITOR_DISABLED` as one more direction, and `Monitor_IsEnabled`
   derives the question: `Transducer/Monitor/Base/Monitor.h`.
-- `Motor_FieldWeakening_IsEnabled` is `IdLimit > 0`: `Motor/Motor/Motor_Electrical.h`.
+- `Motor_FieldWeakening_IsEnabled` is `IdLimit > 0`: `Motor/Motor/Components/Motor_Electrical.h`.
   `FOC_DisableFieldWeakening` zeroes the state copy: `Motor/Motor/FOC/FOC.h`.
 - `TIMER_MODE_DISABLED` is a timer mode, and `_TimerT_Disable` and `_TimerT_Stop` are functions of
   their own, not a flag on one: `Framework/Timer/_TimerT.h`.

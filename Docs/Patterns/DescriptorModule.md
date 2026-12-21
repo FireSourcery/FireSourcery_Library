@@ -86,7 +86,7 @@ flowchart LR
 
 ## In code
 
-- `Hall_T` — `Motor/Motor/Sensor/Hall/Hall.h`: three `Pin_T`, `P_STATE`, `P_NVM_CONFIG`.
+- `Hall_T` — `Motor/Motor/RotorSensor/Hall/Hall.h`: three `Pin_T`, `P_STATE`, `P_NVM_CONFIG`.
 - `Motor_T` — `Motor/Motor/Motor.h`: its state is `Motor_Context_T` at `P_MOTOR`; nests `TimerT_T`,
   `Phase_VOut_T` and `StateMachine_T` by value.
 - `UART_T` — `Peripheral/UART/UART.h`: `P_HAL_UART` and two `RingT_T`; its state is in the rings.

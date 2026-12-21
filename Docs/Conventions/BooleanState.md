@@ -26,7 +26,7 @@ A limit, gain or rating of 0 is the off where the logic clamps or scales by it: 
 unchanged logic produces the off behavior.
 
 - **Each tier bounds the next by `min`, so a 0 at any tier is the off.** `Motor_FieldWeakening_IdLimit`
-  = min(`IfwLimit`, `Phase_IRatedFw_Pu()`): the board rating's 0 disables for the board, the
+  = min(`IfwLimit`, `Motor_Board_IRatedFw_Pu()`): the board rating's 0 disables for the board, the
   user's 0 for the motor. The feature macro compiles the logic in or out; the values stay in Config.
 
 `IfwLimit` = 0, read by unchanged logic:

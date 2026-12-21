@@ -110,11 +110,11 @@ A stored pu value follows its base. Changing V_base or I_base (board), or F_base
 
 ## Storage and the FOC view
 
-FOC and the sensorless observer hold no unit bases and no model config. Motor_Electrical owns the speed base, derived from its PsiInv, and mediates the board base, V_base and I_base [Phase_Board_T], and Fs, the turn base. It returns per-unit values in its own terms (`Motor_Ld_PuTurn`, `Motor_Lq_PuTurn`, `Motor_Psi_PuTurn`) and names no algorithm type. `Motor_FOC_InitParams`, which holds both sides, assembles each algorithm's view, and each algorithm derives its own coefficients: the observer's winding, L = Lq_turn / π at the rad base and G = 1 / L, in `EmfObserver_InitWinding`.
+FOC and the sensorless observer hold no unit bases and no model config. Motor_Electrical owns the speed base, derived from its PsiInv, and mediates the board base, V_base and I_base [Motor_Board_T], and Fs, the turn base. It returns per-unit values in its own terms (`Motor_Ld_PuTurn`, `Motor_Lq_PuTurn`, `Motor_Psi_PuTurn`) and names no algorithm type. `Motor_FOC_InitParams`, which holds both sides, assembles each algorithm's view, and each algorithm derives its own coefficients: the observer's winding, L = Lq_turn / π at the rad base and G = 1 / L, in `EmfObserver_InitWinding`.
 
 ```mermaid
 flowchart LR
-    Board["Phase_Board_T: V_base, I_base, FW rating"] --> ME["Motor_Electrical: per-unit values"]
+    Board["Motor_Board_T: V_base, I_base, FW rating"] --> ME["Motor_Electrical: per-unit values"]
     Fs["MOTOR_CONTROL_FREQ: Fs"] --> ME
     Model["Motor_Config_T.Electrical"] --> ME
     Tuning["Motor_Config_T.FieldWeakening"] --> Resolve
@@ -164,8 +164,8 @@ V_base, I_base, and ω_base are the anchors. A per-unit value exceeds 1.0 when t
 
 | Base | Definition | Turn base, ω_base = π · Fs | Relation |
 |---|---|---|---|
-| V_base [V] | `Phase_VMaxVolts` | | |
-| I_base [A] | `Phase_IMaxAmps` | | |
+| V_base [V] | `Motor_Board_VMaxVolts` | | |
+| I_base [A] | `Motor_Board_IMaxAmps` | | |
 | ω_base [rad/s, electrical] | F_base · π / 2^15 | π · Fs | |
 | R_base [Ω] | V_base / I_base | | v = R · i |
 | ψ_base [Wb] | V_base / ω_base | V_base / (π · Fs) | v = ω · ψ |

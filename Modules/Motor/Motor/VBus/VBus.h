@@ -30,7 +30,7 @@
 */
 /******************************************************************************/
 #include "VBus_Config.h"
-#include "../Phase_Input/Phase_Board.h" /* Phase_VMaxVolts */
+#include "../Components/Motor_Board.h" /* Motor_Board_VMaxVolts */
 #include "Transducer/Monitor/Voltage/VMonitor.h"
 
 #include "Math/Fixed/fract16.h"
@@ -56,8 +56,8 @@
         the layer that binds the physical channel (MotorController).
 */
 /*
-    PHASE_BOARD.V_MAX -> ADC Saturation
-    PHASE_BOARD.V_RATED -> controller voltage max
+    MOTOR_BOARD.V_MAX -> ADC Saturation
+    MOTOR_BOARD.V_RATED -> controller voltage max
     Config.Nominal -> user set nominal voltage
     VBus -> live voltage
 */
@@ -121,8 +121,8 @@ static inline void VBus_ADC_CaptureVPu(VBus_T * p_vbus, adc_result_t adcu) { _VB
 static inline ufract16_t VBus_Pu(const VBus_T * p_vbus) { return p_vbus->VBus_Pu; }
 static inline uint32_t VBus_Inv_Pu(const VBus_T * p_vbus) { return p_vbus->VBusInv_Pu; }
 
-/* Phase_VMaxVolts common base */
-static inline uint16_t VBus_Volts(const VBus_T * p_vbus) { return fract16_mul(p_vbus->VBus_Pu, Phase_VMaxVolts()); }
+/* Motor_Board_VMaxVolts common base */
+static inline uint16_t VBus_Volts(const VBus_T * p_vbus) { return fract16_mul(p_vbus->VBus_Pu, Motor_Board_VMaxVolts()); }
 
 /* Runtime phase peak references — VBus/2 (sine) and VBus/√3 (SVPWM) */
 static inline ufract16_t VBus_GetVPhaseRef(const VBus_T * p_vbus) { return p_vbus->VBus_Pu / 2U; }
@@ -261,8 +261,8 @@ static inline uint32_t VBus_GetChargeLevel(const VBus_T * p_vbus)
 */
 static inline void VBus_InitLive(VBus_T * p_vbus)
 {
-    _VBus_Capture(p_vbus, Phase_V_PuOfVolts(p_vbus->Config.VSupplyNominal_V));
-    // p_vbus->PerVNominal_Fract32 = (uint32_t)FRACT16_MAX * 65536U / Phase_V_PuOfVolts(p_vbus->Config.VSupplyNominal_V);
+    _VBus_Capture(p_vbus, Motor_Board_V_PuOfVolts(p_vbus->Config.VSupplyNominal_V));
+    // p_vbus->PerVNominal_Fract32 = (uint32_t)FRACT16_MAX * 65536U / Motor_Board_V_PuOfVolts(p_vbus->Config.VSupplyNominal_V);
 }
 
 /* Precompute rising/falling slopes from config thresholds + floor values. Shift=15 is safe for fract16 range (max 32767<<15 = 1.07B < INT32_MAX). */
@@ -281,7 +281,7 @@ static inline void VBus_InitDerateSlopes(VBus_T * p_vbus)
 */
 static inline void VBus_Reinit(VBus_T * p_vbus)
 {
-    p_vbus->MonitorState.Config.Nominal = Phase_V_PuOfVolts(p_vbus->Config.VSupplyNominal_V);
+    p_vbus->MonitorState.Config.Nominal = Motor_Board_V_PuOfVolts(p_vbus->Config.VSupplyNominal_V);
     VBus_InitDerateSlopes(p_vbus);
     RangeMonitor_InitFrom(&p_vbus->MonitorState, NULL);
 }

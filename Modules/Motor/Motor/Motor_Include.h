@@ -37,6 +37,6 @@
 #include "Motor_Var.h"
 #include "Motor_Config.h"
 #include "Motor.h"
-#include "Sensor/Motor_Sensor.h" /* TABLE INIT */
+#include "RotorSensor/Motor_Sensor.h" /* TABLE INIT */
 #include "ADC/Motor_ADC.h" /* For Callbacks */
 
