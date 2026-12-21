@@ -211,7 +211,7 @@ flowchart TB
     Units --> Wind["Sensorless_Sensor_InitUnits<br/>Motor_Electrical_IsValid(P_ELECTRICAL)"]
     Wind -->|valid| WInit["EmfObserver_InitWinding(Rs, Motor_Lq_PuTurn)<br/>Stator_Winding_Init → R, L, G"]
     Wind -->|invalid| Keep["the prior winding"]
-    Reset --> FOCp["Motor_FOC_InitParams<br/>the FOC's view of the same model"]
+    InitState --> FOCp["Motor_FOC_InitParams<br/>the FOC's view of the same model"]
     Var["an electrical var"] --> FOCp
     Var -. applies on .-> Reinit
     InitState["INIT, Init_Next"] --> Ver["VERIFY_CALIBRATION<br/>K_smo, LpfCoef, Winding.G nonzero"]

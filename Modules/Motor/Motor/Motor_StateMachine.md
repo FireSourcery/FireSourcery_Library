@@ -86,9 +86,10 @@ and encoder procedures, and encoder start-up, enter `FAULT` from their sub-state
 | `FAULT` | float within the freewheel limit, else V0, for every flag, `RequestV0` included | a float passing the limit goes to V0 | float or V0 |
 
 - `INIT` waits `MOTOR_STATE_MACHINE_INIT_WAIT` (1500 ms, so the 1 s speed and heat polls run twice). Then
-  `Motor_ValidateConfig` limits the align voltage and field weakening, `Motor_IsConfigValid` failing sets
-  `InitCheck`, `RotorSensor_VerifyCalibration` failing sets `PositionSensor`, and `Motor_PollFaultFlags` refreshes
-  the rest. Any flag goes to `FAULT`, else `DEACTIVATED`. `INIT` takes no input.
+  `Motor_ValidateConfig` limits the align voltage and `Motor_FOC_ValidateConfig` field weakening and the speed limits,
+  `Motor_IsConfigValid` or `Motor_FOC_IsConfigValid` failing sets `InitCheck`, `Motor_FOC_InitParams` and `Motor_FOC_Reset`
+  derive the FOC view of the validated config and reset its current PIDs, `RotorSensor_VerifyCalibration` failing sets `PositionSensor`, and `Motor_PollFaultFlags`
+  refreshes the rest. Any flag goes to `FAULT`, else `DEACTIVATED`. `INIT` takes no input.
 - `DEACTIVATED` is the quiescent gateway: phases off, direction `NULL`, nothing runs until an explicit transition.
   It is reached from `INIT`, from `FAULT` once cleared, and from `PASSIVE` by `Motor_Disable`. It is the only door
   to `CALIBRATION`.
@@ -239,8 +240,8 @@ own safe state. `DEACTIVATED` resets it to `NULL`.
 | `OPEN_LOOP` | applied at zero speed; `NULL` leaves for `PASSIVE` |
 | `INIT`, `RUN`, `INTERVENTION`, `FAULT` | ignored |
 
-- `Motor_SetDirection` writes `Motor_Context_T.Direction`, limits the FOC voltage to that half-plane, which blocks
-  plugging, and re-zeroes the sensor's initial state. Readers go through `Motor_Direction`.
+- `Motor_FOC_SetDirection` limits the FOC voltage to the half-plane, which blocks plugging, then `Motor_SetDirection`
+  writes `Motor_Context_T.Direction` and re-zeroes the sensor's initial state. Readers go through `Motor_Direction`.
 - User `FORWARD` / `REVERSE` map to `CW` / `CCW` through `Config.DirectionForward` (`Motor_ApplyUserDirection`).
   `MOTOR_DIRECTION_FORWARD` and `MOTOR_DIRECTION_REVERSE` are aliases of `CCW` and `CW`.
 

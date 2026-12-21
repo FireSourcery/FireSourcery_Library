@@ -34,6 +34,7 @@
 #include "FOC/FOC.h"
 #include "FOC/FOC_Ext.h"
 #include "Phase/Phase_Svpwm.h"
+#include "VBus/VBus_FOC.h"
 
 
 /******************************************************************************/
@@ -159,6 +160,31 @@ static inline void Motor_FOC_ResolveISupplyLimitsOnSpeed(Motor_T * p_motor)
 #endif
 }
 
+/******************************************************************************/
+/*!
+    Speed at the voltage circle, and the speed loop at the current loop's bound
+*/
+/******************************************************************************/
+/*
+    The no-FW reach: the speed at the current loop's circle [_FOC_VCircle], 2 · FOC_V_CIRCLE_PER_V_BUS · VBus, at no load.
+    The speed ceiling without field weakening [Motor_FOC_SpeedLimitCeiling_Pu]. Current through R and L meets the circle lower.
+*/
+static inline uint16_t Motor_FOC_SpeedVCircleOf_Pu(ufract16_t vBus) { return Motor_SpeedOfVPhase_Pu(_FOC_VCircle(vBus)); }
+/* At the live bus */
+static inline uint16_t Motor_FOC_SpeedVLimit_Pu(Motor_T * p_motor) { return Motor_FOC_SpeedVCircleOf_Pu(VBus_Pu(p_motor->P_VBUS)); }
+static inline bool Motor_FOC_IsSpeedVLimited(Motor_T * p_motor) { return (math_abs(Motor_GetSpeedFeedback(p_motor->P_MOTOR)) >= Motor_FOC_SpeedVLimit_Pu(p_motor)); }
+
+/*
+    Speed loop hold at the Iq loop's voltage bound, Decision 0014: on the side the Iq PI is pinned, the request stops at the Iq it delivers.
+    Call ahead of [Motor_ProcSpeedControlOf], after the persistent band is resolved: the capture lapses on the next resolve.
+    Only where the speed PI feeds the current loop. Run in a voltage mode does not run PidIq, so its Output is stale.
+*/
+static inline void Motor_FOC_CaptureSpeedHold(Motor_Context_T * p_motor)
+{
+    PID_CaptureOutputHold(&p_motor->PidSpeed, PID_SaturationSign(&p_motor->Foc.PidIq), FOC_Iq(&p_motor->Foc));
+}
+
+
 // _User
 // typedef struct Motor_FOC_OperatingPoint
 // {
@@ -173,6 +199,18 @@ static inline void Motor_FOC_ResolveISupplyLimitsOnSpeed(Motor_T * p_motor)
     Extern
 */
 /******************************************************************************/
+extern void Motor_FOC_InitParams(Motor_Context_T * p_context);
+extern void Motor_FOC_Reset(Motor_Context_T * p_context);
+extern bool Motor_FOC_IsConfigValid(Motor_T * p_motor);
+extern void Motor_FOC_ValidateConfig(Motor_T * p_motor);
+extern void Motor_FOC_SetDirection(Motor_T * p_motor, Motor_Direction_T direction);
+
+extern void Motor_FOC_ResetIPid(Motor_Context_T * p_context);
+extern void _Motor_FOC_ResetTuning(Motor_T * p_motor);
+/* Maintain consistency between runtime and Nvm */
+extern void _Motor_FOC_Tuning_SetIKp(Motor_Context_T * p_state, uint32_t value);
+extern void _Motor_FOC_Tuning_SetIKi(Motor_Context_T * p_state, uint32_t value);
+
 extern void Motor_FOC_WriteDuty(Motor_T * p_motor);
 
 extern void Motor_FOC_ProcAngleFeedforwardV(Motor_Context_T * p_motor, angle16_t angle, fract16_t vd, fract16_t vq);
