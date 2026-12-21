@@ -1,11 +1,13 @@
 {
     "name": "comment-reference",
     "displayName": "Comment References",
-    "description": "Highlights [Identifier] references inside C/C++ comments.",
+    "description": "Highlights [Identifier] references inside C/C++ comments, and makes [text](path.md) in them a link.",
     "publisher": "firesourcery",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "engines": { "vscode": "^1.60.0" },
     "categories": ["Programming Languages"],
+    "main": "./extension.js",
+    "activationEvents": ["onLanguage:c", "onLanguage:cpp"],
     "contributes": {
         "grammars": [
             {

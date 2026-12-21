@@ -23,14 +23,14 @@ static inline fract16_t svpwm_norm_vbus(ufract16_t vBus_pu, fract16_t vphase_pu)
 static inline fract16_t svpwm_vphase_pu(ufract16_t vBus_pu, fract16_t vNorm) { return fract16_mul(vNorm, vBus_pu); }
 
 
-struct svpwm_abc { ufract16_t a, b, c; };
+struct svpwm_duty { ufract16_t a, b, c; };
 
 /*!
     @brief      Midclamp, the null time shared equally between O111 and O000.
     @param[in]  vA, vB, vC - normalized to VBus as 1.0F, [-1/sqrt3:1/sqrt3]
     @return     [0:32767]
 */
-static inline struct svpwm_abc svpwm_midclamp(fract16_t vA, fract16_t vB, fract16_t vC)
+static inline struct svpwm_duty svpwm_midclamp(fract16_t vA, fract16_t vB, fract16_t vC)
 {
     int32_t vMax = math_max(math_max(vA, vB), vC);
     int32_t vMin = math_min(math_min(vA, vB), vC);
@@ -41,7 +41,7 @@ static inline struct svpwm_abc svpwm_midclamp(fract16_t vA, fract16_t vB, fract1
     int32_t dutyB = vB - vZero;
     int32_t dutyC = vC - vZero;
 
-    return (struct svpwm_abc) { .a = fract16_sat_positive(dutyA), .b = fract16_sat_positive(dutyB), .c = fract16_sat_positive(dutyC) };
+    return (struct svpwm_duty) { .a = fract16_sat_positive(dutyA), .b = fract16_sat_positive(dutyB), .c = fract16_sat_positive(dutyC) };
 }
 
 /*!
@@ -51,20 +51,16 @@ static inline struct svpwm_abc svpwm_midclamp(fract16_t vA, fract16_t vB, fract1
     @return     [0:32767]
     @see        [ModulationLimit.md § Zero-sequence placement](../../Docs/Design/ModulationLimit.md#zero-sequence-placement)
 */
-static inline struct svpwm_abc svpwm_clamp(fract16_t vA, fract16_t vB, fract16_t vC, ufract16_t k)
+static inline struct svpwm_duty svpwm_clamp(fract16_t vA, fract16_t vB, fract16_t vC, ufract16_t k)
 {
     int32_t vMax = math_max(math_max(vA, vB), vC);
     int32_t vMin = math_min(math_min(vA, vB), vC);
     int32_t vZero = fract16_mul(k, vMax - FRACT16_SCALE) + fract16_mul(FRACT16_SCALE - k, vMin);
 
-    return (struct svpwm_abc) { .a = fract16_sat_positive(vA - vZero), .b = fract16_sat_positive(vB - vZero), .c = fract16_sat_positive(vC - vZero) };
+    return (struct svpwm_duty) { .a = fract16_sat_positive(vA - vZero), .b = fract16_sat_positive(vB - vZero), .c = fract16_sat_positive(vC - vZero) };
 }
 
-/******************************************************************************/
-/*!
-    Midclamp ceiling
-*/
-/******************************************************************************/
+
 /*!
     @brief      svpwm_clamp() with k solved per vector for the highest duty at dutyCeiling, k = (dutyCeiling − spread) / (1 − spread), held to [0, 1/2].
     @param[in]  vA, vB, vC - normalized to VBus as 1.0F, [-1/sqrt3:1/sqrt3]
@@ -73,13 +69,13 @@ static inline struct svpwm_abc svpwm_clamp(fract16_t vA, fract16_t vB, fract16_t
     @remark     vZero is linear in k, so clamping vZero holds k, without the division.
     @see        [ModulationLimit.md § Zero-sequence placement](../../Docs/Design/ModulationLimit.md#zero-sequence-placement)
 */
-static inline struct svpwm_abc svpwm_midclamp_ceiling(fract16_t vA, fract16_t vB, fract16_t vC, ufract16_t dutyCeiling)
+static inline struct svpwm_duty svpwm_midclamp_ceiling(fract16_t vA, fract16_t vB, fract16_t vC, ufract16_t dutyCeiling)
 {
     int32_t vMax = math_max(math_max(vA, vB), vC);
     int32_t vMin = math_min(math_min(vA, vB), vC);
     int32_t vZero = math_clamp(vMax - dutyCeiling, (vMax + vMin) / 2 - FRACT16_1_DIV_2, vMin);
 
-    return (struct svpwm_abc) { .a = fract16_sat_positive(vA - vZero), .b = fract16_sat_positive(vB - vZero), .c = fract16_sat_positive(vC - vZero) };
+    return (struct svpwm_duty) { .a = fract16_sat_positive(vA - vZero), .b = fract16_sat_positive(vB - vZero), .c = fract16_sat_positive(vC - vZero) };
 }
 
 /******************************************************************************/

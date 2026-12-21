@@ -2,7 +2,31 @@
     "scopeName": "comment.reference.injection",
     "injectionSelector": "L:comment",
     "patterns": [
-        {
+        { "include": "#markdown-link" },
+        { "include": "#see-link" },
+        { "include": "#reference" }
+    ],
+    "repository": {
+        "markdown-link": {
+            "match": "(\\[)([^\\]\\n]+)(\\])(\\()([^)\\s#]+\\.[A-Za-z0-9]+(?:#[^)\\s]*)?)(\\))",
+            "name": "meta.link.inline.comment",
+            "captures": {
+                "1": { "name": "punctuation.definition.link.title.begin.comment" },
+                "2": { "name": "string.other.link.title.comment" },
+                "3": { "name": "punctuation.definition.link.title.end.comment" },
+                "4": { "name": "punctuation.definition.metadata.comment" },
+                "5": { "name": "markup.underline.link.comment" },
+                "6": { "name": "punctuation.definition.metadata.comment" }
+            }
+        },
+        "see-link": {
+            "match": "(?<=[@\\\\]see)\\s+([^\\s\\[\\]()#]+\\.[A-Za-z0-9]+(?:#[^\\s,;)]*)?)",
+            "name": "meta.link.see.comment",
+            "captures": {
+                "1": { "name": "markup.underline.link.comment" }
+            }
+        },
+        "reference": {
             "match": "(\\[)([^\\]]+)(\\])",
             "name": "meta.reference.comment",
             "captures": {
@@ -10,6 +34,15 @@
                 "2": { "name": "entity.name.reference.comment" },
                 "3": { "name": "punctuation.definition.reference.end.comment" }
             }
+        },
+        "reference-identifiers": {
+            "match": "(\\[)((?=\\w*[A-Z_])[A-Za-z_]\\w+(?:(?:\\.|->)\\w+)*)(\\])",
+            "name": "meta.reference.comment",
+            "captures": {
+                "1": { "name": "punctuation.definition.reference.begin.comment" },
+                "2": { "name": "entity.name.reference.comment" },
+                "3": { "name": "punctuation.definition.reference.end.comment" }
+            }
         }
-    ]
+    }
 }

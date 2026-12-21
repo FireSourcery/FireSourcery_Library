@@ -83,7 +83,7 @@ before this shape converts when next touched.
 | [AddingState.md](AddingState.md) | A struct gains a field only when no data it already has can carry the fact: a condition is derived from a value already held, a flag the capture already consumes, or the state machine's structure |
 | [ApiScoping.md](ApiScoping.md) | A parameter is the narrowest struct containing every field the function reads or writes; scope-named where scopes share a namespace |
 | [BooleanState.md](BooleanState.md) | An on/off is the 0 of a value that already bounds the logic, else a value of a mode enum the poll `switch`es on; never a `bool` beside either |
-| [Comments.md](Comments.md) | A comment holds only the why the code cannot state; one that restates a declaration is duplicated code |
+| [Comments.md](Comments.md) | A comment is a Doxygen doc block on a declaration, written as one-line properties: what a caller needs to use it, and why in a sentence or two; anything longer lives in a doc the block links. |
 | [ConditionalCompilation.md](ConditionalCompilation.md) | Variants are named functions compiled in every build; one `#if` selection point only dispatches |
 | [ConfigStateRef.md](ConfigStateRef.md) | `Config_T` is declarative persisted data with one writable copy, in the form the device runs on; anything derived is written only by an Init/Reinit |
 | [ConfigValidity.md](ConfigValidity.md) | Validity is a config invariant checked once at the config layer; conversions and derives carry no guards |

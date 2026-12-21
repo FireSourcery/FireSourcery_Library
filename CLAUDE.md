@@ -5,7 +5,7 @@
 
 ## Core Principles
 - **Expression through code**: Use code as the language to express what its doing. Favor code that expresses itself over extensive comments.
-- **Declarative functions**. Favor less local variables, particularly in cases that do not impact optimization. Function body should look like the equation in its docstring, not reconstruct it.
+- **Declarative functions**. Favor less local variables, particularly in cases that do not impact optimization. Function body should look like the equation in its `@brief`, or in the doc section its `@see` names, not reconstruct it.
 - **Simplicity First**: Make every change as simple as possible. Impact minimal code. Favor regularity. Simplicity is measured on the resulting design (fewer concepts and adapters), not on the diff. Minimal Impact keeps unrelated code untouched; it does not veto the general form.
 - **No Laziness**: Find root causes. No temporary fixes. Senior developer standards.
 
@@ -18,7 +18,7 @@
 - Challenge your own work before presenting it
 
 ### Documentation
-- Keep comments concise. Comments are reserved for points that the code cannot express, not what the code is doing.
+- **A comment is a Doxygen doc block on a declaration,** written as one-line properties: what a caller needs, a caveat as `@note`, a why of a sentence or two as `@remark`. Nothing inside a function body. Anything longer lives in a doc keyed by concept, linked by `@see [Doc § Section](path.md#anchor)`. License: an SPDX tag and a linked copyright line. [Docs/Conventions/Comments.md](Docs/Conventions/Comments.md)
 - Rather than describing what the code is doing using comments, use visualizations i.e mermaid diagrams in a separate markdown file.
 - When referring to a concept that is already modeled by a type or struct in code, refer to that type.
 - Symbol notation for an entity that exists in code:
@@ -26,10 +26,10 @@
   - C comments — brackets, `[TypeName_T]`, which the `.vscode/comment-reference` grammar highlights.
   - Bold — emphasis only, never code.
   - Older docs still use `[Name]` in markdown; convert them only when asked.
-- **Rows and columns expose symmetry.** Where clauses share a form (the cases of one parameter, a value and its complement, one quantity per phase), set them as rows, one case per row, the shared parts aligned in columns. Apply it unsparingly: two parallel clauses are enough. C comments align with spaces; markdown uses a table. [Docs/Conventions/Comments.md](Docs/Conventions/Comments.md#layout)
+- **Rows and columns expose symmetry.** Where clauses share a form (the cases of one parameter, a value and its complement, one quantity per phase), set them as rows, one case per row, the shared parts aligned in columns. Apply it unsparingly: two parallel clauses are enough. C comments align with spaces; markdown uses a table. [Docs/Conventions/Comments.md](Docs/Conventions/Comments.md#6-parallel-clauses-are-rows)
 - Extensive descriptions go in a separate markdown file, such as architecture notes.
 - Architecture notes live in `Docs/`: Principles, Conventions, Patterns, Design. Index: [Docs/README.md](Docs/README.md). External publications are in `Docs/Literature/` and `Modules/Motor/Docs/Literature/`. Decisions and Findings are kept outside the repo until design docs replace them: cite one by name (Decision 0014), never by path.
-- **Docs are filed by kind.** A refsheet, a sheet a reader looks things up on (a convention, values, a map), goes in `Modules/Motor/Docs/Refsheets/`. A feature, how it works and the reasoning behind it, goes in `Docs/Design/` (index in its `README.md`) or `Modules/Motor/Docs/Design/` inside the motor stack, in a subfolder when it has several notes (`Design/Sensorless/`), one topic per file; so does a note that spans modules. Theory, facts that remain true regardless of implementation (the physics and math the code rests on), goes in `Modules/Motor/Docs/Theory/`. Each of these folders has a `README.md` with its rule, entry shape and file list; add a row there when a note is added. A note on what one source file or folder does is an `.md` beside it, and a folder's overview is its `README.md`. The owner picks which existing notes move, so move none unasked; a `<Topic>.exp.md` stays with its `<Topic>.md`. The placement table: [Modules/Motor/Docs/README.md](Modules/Motor/Docs/README.md)
+- **Docs are filed by kind (mostly).** Where each kind goes: the Placement table in [Modules/Motor/Docs/README.md](Modules/Motor/Docs/README.md#placement); file by it. Each kind folder's `README.md` holds its rule, entry shape and file list: add a row there when a note is added. Move no existing note unasked.
 - A doc leads with a reference sheet of what is the case: facts, rules, options and their defaults, limits, and what is not measured. Derivations, each experiment, and verification logs go in files of their own.
 - **Keep dated material apart from reference material.** History (logs, results, decisions, finished plans) is kept apart from documents that describe how things are now.
 - Simulations go in `Modules/Motor/Docs/Simulation/<topic>/` with their plots; conventions in its [README.md](Modules/Motor/Docs/Simulation/README.md).

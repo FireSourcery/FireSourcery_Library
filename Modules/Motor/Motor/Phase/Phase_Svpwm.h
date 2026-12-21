@@ -56,7 +56,7 @@
 static inline Phase_Data_T Phase_SvpwmVOut(uint32_t vBusInv_pu, fract16_t vA, fract16_t vB, fract16_t vC)
 {
 #if defined(PHASE_SVPWM_MIDCLAMP_CEILING)
-    struct svpwm_abc duty = svpwm_midclamp_ceiling(svpwm_norm_vbus_inv(vBusInv_pu, vA), svpwm_norm_vbus_inv(vBusInv_pu, vB), svpwm_norm_vbus_inv(vBusInv_pu, vC), PHASE_SVPWM_DUTY_CEILING);
+    struct svpwm_duty duty = svpwm_midclamp_ceiling(svpwm_norm_vbus_inv(vBusInv_pu, vA), svpwm_norm_vbus_inv(vBusInv_pu, vB), svpwm_norm_vbus_inv(vBusInv_pu, vC), PHASE_SVPWM_DUTY_CEILING);
 #elif defined(PHASE_SVPWM_CLAMP)
     struct svpwm_abc duty = svpwm_clamp(svpwm_norm_vbus_inv(vBusInv_pu, vA), svpwm_norm_vbus_inv(vBusInv_pu, vB), svpwm_norm_vbus_inv(vBusInv_pu, vC), PHASE_SVPWM_CLAMP_K);
 #else
@@ -68,7 +68,7 @@ static inline Phase_Data_T Phase_SvpwmVOut(uint32_t vBusInv_pu, fract16_t vA, fr
 static inline void Phase_WriteSvpwm(Phase_VOut_T * p_phase, uint32_t vBusInv_pu, fract16_t vA, fract16_t vB, fract16_t vC)
 {
 #if defined(PHASE_SVPWM_MIDCLAMP_CEILING)
-    struct svpwm_abc duty = svpwm_midclamp_ceiling(svpwm_norm_vbus_inv(vBusInv_pu, vA), svpwm_norm_vbus_inv(vBusInv_pu, vB), svpwm_norm_vbus_inv(vBusInv_pu, vC), PHASE_SVPWM_DUTY_CEILING);
+    struct svpwm_duty duty = svpwm_midclamp_ceiling(svpwm_norm_vbus_inv(vBusInv_pu, vA), svpwm_norm_vbus_inv(vBusInv_pu, vB), svpwm_norm_vbus_inv(vBusInv_pu, vC), PHASE_SVPWM_DUTY_CEILING);
 #elif defined(PHASE_SVPWM_CLAMP)
     struct svpwm_abc duty = svpwm_clamp(svpwm_norm_vbus_inv(vBusInv_pu, vA), svpwm_norm_vbus_inv(vBusInv_pu, vB), svpwm_norm_vbus_inv(vBusInv_pu, vC), PHASE_SVPWM_CLAMP_K);
 #else

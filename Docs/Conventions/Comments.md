@@ -4,41 +4,124 @@ type: convention
 
 # Comments
 
-Code expresses everything code can express. A comment that restates a declaration, a constant, a bit
-layout or a range is duplicated code: two sources of truth that drift. Comments hold the why the
-language cannot state. `CLAUDE.md` holds the short form under Core Principles and Documentation.
+A comment is a Doxygen doc block on a declaration, written as one-line properties: what a caller needs to use it, and why in a sentence or two; anything longer lives in a doc the block links.
 
-- **Before writing a comment, ask what in it is not already in the code.** If nothing, delete it;
-  otherwise keep only that.
-- **Move a fact into the code**: a name, an inline field comment, a derived macro, a
-  `static_assert`.
-  - `static_assert(CIA402_OD_PROFILE_LAST == 0x9FFFU)` replaces "eight pages fill the device
-    profile area".
+| # | Rule | Replaces | Backed by |
+|---|---|---|---|
+| 1 | Say it in code first: a name, a `static_assert`, an `#error` | a comment that restates a declaration, a constant, a bit layout or a range | Expression through code, `CLAUDE.md` Core Principles; a principle to write |
+| 2 | A comment is a doc block on a declaration; nothing inside a function body | rationale, orientation and warnings anywhere in the file | coordination: what Doxygen reads |
+| 3 | A doc block is a property list: one key per line, in a fixed order, values aligned | prose doc comments | coordination: Doxygen's commands |
+| 4 | A caveat for the caller is `@note`; a why is `@remark`; each one or two sentences | paragraphs of rationale in the header | |
+| 5 | Anything longer lives in a doc, keyed by concept; the block links it with `@see` | case tables, derivations and theory in headers, and one concept explained again in every function that uses it | [InformationExpert.md](../Principles/InformationExpert.md) |
+| 6 | Parallel clauses are rows | a table written as a sentence | |
+| 7 | The license is an SPDX tag and a copyright line that links the license | the full GPL notice in each file | the GPL's "How to Apply These Terms"; SPDX |
+| 8 | Commented-out code leaves the file, for the local backlog | code parked as `//` lines in a live file | [LeadingDot.md](LeadingDot.md) rule 4, for a whole retired file |
+
+---
+
+## 1. Say It in Code First
+
+A comment that restates a declaration, a constant, a bit layout or a range is duplicated code: two sources of truth that
+drift. Before writing one, ask what in it is not already in the code; if nothing, delete it.
+
+- **Move a fact into the code**: a name, a derived macro, a `static_assert`.
+  - `static_assert(CIA402_OD_PROFILE_LAST == 0x9FFFU)` replaces "eight pages fill the device profile area".
   - A bitfield declaration replaces a bit diagram: `{Offset:12, Area:4}` already says which bits.
   - A `switch` over named enum values carries a range map better than a table in a comment.
-  - A field-list block above a struct whose fields carry `/* Index : 0x605A */` inline is the copy
-    that goes stale.
-- **Express is not compute.** A mask literal is the declarative statement of a bit extent:
-  `(0x07FFU)` reads at a glance, `((1U << CIA402_OD_OBJECT_BITS) - 1U)` has to be evaluated. Derive
-  a constant only when it states a relationship that must hold
-  (`PROFILE_LAST = BASE + COUNT * AXIS_OFFSET`); write the primitive fact as a literal and tie it to
-  its relationship with `static_assert`.
-- **The domain formula over the bit trick.** `(index.Index - CIA402_OD_PROFILE_BASE) /
-  CIA402_OD_AXIS_OFFSET` states the addressing rule; `index.Page - CIA402_OD_PROFILE_PAGE` makes the
-  reader know that a page is an axis step. GCC folds the first into the second, so check the codegen
-  rather than hand-optimizing.
-- **Keep**: rationale no declaration states ("Axis is a biased page; bits [13:11] alone wrap
-  4,5,6,7,0,1,2,3"), a one-line orientation at a file or section head, and a cross-reference to
-  where the full explanation lives.
+  - A field-list block above a struct whose fields carry `/*!< Index : 0x605A */` is the copy that goes stale.
+- **Express is not compute.** A mask literal is the declarative statement of a bit extent: `(0x07FFU)` reads at a
+  glance, `((1U << CIA402_OD_OBJECT_BITS) - 1U)` has to be evaluated. Derive a constant only when it states a
+  relationship that must hold (`PROFILE_LAST = BASE + COUNT * AXIS_OFFSET`); write the primitive fact as a literal and
+  tie it to its relationship with `static_assert`.
+- **The domain formula over the bit trick.** `(index.Index - CIA402_OD_PROFILE_BASE) / CIA402_OD_AXIS_OFFSET` states
+  the addressing rule; `index.Page - CIA402_OD_PROFILE_PAGE` makes the reader know that a page is an axis step. GCC
+  folds the first into the second, so check the codegen rather than hand-optimizing.
+- **Odd-looking code the build enforces needs no comment.** `Motor.h` includes the private `_StateMachine.h` to hold
+  `StateMachine_Active_T` by value; removing the include fails to compile.
 
-## Layout
+## 2. A Comment Is a Doc Block on a Declaration
 
-Parallel clauses are a table written as a sentence. Where clauses share a form (the cases of one
-parameter, a value and its complement, one quantity per phase), set them as rows, one case per row,
-the shared parts aligned in columns. The symmetry then reads down a column, and a break in it stands
-out. Apply it unsparingly: two parallel clauses are enough. Prose stays for what has no parallel.
+A comment sits in a `/*!` block above a declaration, or a `/*!<` after a member, where the editor's hover and a doc
+generator read it. Nothing goes inside a function body: a warning there becomes the function's `@note` or `@remark`.
 
-From `svpwm_clamp` in `Motor/Motor/Math/svpwm_math.h`. Before:
+- **A caller's contract is on its declaration.** The app reads `Motor_FaultFlags_T`'s fields by bit position, so the
+  type's `@note` says to add a flag after the last. C cannot `static_assert` a bit-field position, and whoever reorders
+  the struct has the declaration open.
+- **A block changes with its signature.** It sits in the same diff hunk; a parallel md file does not.
+
+## 3. A Doc Block Is a Property List
+
+### Keys, in Order
+
+| Key | Holds | Length |
+|---|---|---|
+| `@file` | The file name; the file block only | 1 line |
+| `@brief` | What it is; its equation, if one line holds it | 1 line |
+| `@param[in]`, `@param[out]` | Name - unit, range | 1 line each |
+| `@return` | Unit, range | 1 line |
+| `@pre` | What the caller must hold | 1 line |
+| `@note` | A caveat for the caller | 1 or 2 sentences |
+| `@remark` | Why it is so | 1 or 2 sentences |
+| `@see` | The doc section that explains it, or a related symbol | 1 line |
+
+- **A key with nothing to say is left out.**
+- **No `@details`.** An equation with cases, or a table of values, goes to the doc (rule 5).
+- **A function named in a property is written `name()`,** which Doxygen links. A bare `name` or `[name]` stays plain
+  text in the generated page.
+- **Values align in one column,** as frontmatter properties do. The file block keeps its `/****/` rules above and
+  below.
+
+### A Block from `svpwm_math.h`
+
+```c
+/*!
+    @brief      svpwm_clamp() with k solved per vector for the highest duty at dutyCeiling, k = (dutyCeiling − spread) / (1 − spread), held to [0, 1/2].
+    @param[in]  vA, vB, vC - normalized to VBus as 1.0F, [-1/sqrt3:1/sqrt3]
+    @param[in]  dutyCeiling - [0:32767]
+    @return     [0:32767]
+    @remark     vZero is linear in k, so clamping vZero holds k, without the division.
+    @see        [ModulationLimit.md § Zero-sequence placement](../../Docs/Design/ModulationLimit.md#zero-sequence-placement)
+*/
+```
+
+The equation in `@brief` is the one the body computes, so the body reads as that equation (`CLAUDE.md`, Declarative
+functions).
+
+## 4. A Caveat Is `@note`, a Why Is `@remark`
+
+Both are one or two sentences: enough to stop a wrong edit or explain an odd line. The full reasoning is in the doc the
+block's `@see` links.
+
+| Key | Answers | From `svpwm_math.h` |
+|---|---|---|
+| `@note` | What must a caller watch for? | The fract16 return wraps at \|vPhase\| ≥ VBus … VBus fault detection should trip first. |
+| `@remark` | Why is it so? | vZero is linear in k, so clamping vZero holds k, without the division. |
+
+## 5. Anything Longer Lives in a Doc, Keyed by Concept
+
+A concept is explained once, in its doc section, and every block that uses it links that section. Before this rule,
+the clamp's k was explained in `svpwm_clamp`'s comment, and its cases again in `svpwm_midclamp_ceiling`'s; now both
+link [ModulationLimit.md § Zero-sequence placement](../../Modules/Motor/Docs/Design/ModulationLimit.md#zero-sequence-placement).
+
+- **The link is a Markdown link,** `[Doc § Section](relative/path.md#anchor)`, relative to the source file, with
+  GitHub's heading anchor. Doxygen, GitHub and the local
+  [comment-reference](../../.vscode/comment-reference/README.md) extension all open it at the heading. The words alone,
+  `@see Doc.md § Section`, stay plain text in the generated page.
+- **A doc keyed by concept can be a note beside the source.** [Blinky.md](../../Modules/Transducer/Blinky/Blinky.md)
+  holds how a blink and the pattern share the timer, which four functions' blocks link.
+- **Which doc, and how docs are laid out, is not this rule's question.** A doc is written in the shape the topic needs
+  now: a general doc on a subject before a specific one, or a set of notes under a feature. The layout is unified later
+  (owner, 2026-12-21). Where each kind goes today: the Placement table in
+  [Modules/Motor/Docs/README.md](../../Modules/Motor/Docs/README.md#placement).
+
+## 6. Parallel Clauses Are Rows
+
+Parallel clauses are a table written as a sentence. Where clauses share a form (the cases of one parameter, a value and
+its complement, one quantity per phase), set them as rows, one case per row, the shared parts aligned in columns. The
+symmetry then reads down a column, and a break in it stands out. Apply it unsparingly: two parallel clauses are enough.
+Prose stays for what has no parallel.
+
+The general clamp, before:
 
 ```text
 General clamp. The zero sequence vZero = k·(vMax − 1) + (1 − k)·vMin places k of the null time at O111, all phases high,
@@ -58,9 +141,70 @@ k = 1/2,    midclamp [svpwm_midclamp], to rounding.
 k = 1,      the top clamp, vZero = vMax − 1.
 ```
 
-The complements k and 1 − k, O111 and O000, high and low each share a column.
+The complements k and 1 − k, O111 and O000, high and low each share a column. Under rule 5 these rows now sit in
+ModulationLimit.md.
 
-- **C comments**: align with spaces, not tabs, and indent the rows under the line that introduces
-  them.
-- **Markdown** collapses runs of spaces in prose: use a table, or a fenced block when the rows are
-  equations.
+- **In a C comment**, align with spaces, not tabs, and indent the rows under the line that introduces them.
+- **In Markdown**, which collapses runs of spaces in prose, use a table, or a fenced block when the rows are equations.
+
+## 7. The License Is an SPDX Tag and a Linked Copyright Line
+
+```c
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Copyright (C) 2025 FireSourcery. License: https://github.com/FireSourcery/FireSourcery_Library/blob/main/LICENSE */
+#pragma once
+```
+
+- **The link is the pointer the GPL asks for.** Its "How to Apply These Terms" asks each file for at least the
+  copyright line and a pointer to where the full notice is found
+  ([GPLv3](https://www.gnu.org/licenses/gpl-3.0.html)).
+- **The tag is for license scanners.** It is the standard short form ([spdx.org/licenses](https://spdx.org/licenses/),
+  as Linux's [license-rules](https://docs.kernel.org/process/license-rules.html) and
+  [REUSE](https://reuse.software) use it), and stays on a line of its own.
+- **Plain `/* */`, not `/*!`,** so a doc generator does not print the license on every file page.
+- Each file keeps its own copyright year.
+
+## 8. Commented-Out Code Leaves the File
+
+Code parked as `//` lines moves to the local backlog folder that `CLAUDE.local.md` names, into a file named for its
+source, which says where each piece sat. A whole retired file follows [LeadingDot.md](LeadingDot.md) rule 4 instead: a
+dot folder beside its topic, or deleted.
+
+---
+
+## Instance
+
+- [svpwm_math.h](../../Modules/Motor/Motor/Math/svpwm_math.h): the license lines, the file block, and every function
+  and macro block, linking [ModulationLimit.md](../../Modules/Motor/Docs/Design/ModulationLimit.md). Its parked code is
+  in the backlog's `svpwm_math_parked.h`.
+- [Blinky.h](../../Modules/Transducer/Blinky/Blinky.h), with [Blinky.md](../../Modules/Transducer/Blinky/Blinky.md)
+  beside it.
+
+## From
+
+The owner's ruling, 2026-12-19 to 2026-12-21, after a trial on `svpwm_math.h` and `Blinky.h` and a Doxygen 1.18.0 build
+of both; the options not taken are in Decision 0016. The block's form is Doxygen's ([doxygen.nl](https://www.doxygen.nl/manual/docblocks.html)). API in source
+comments with the design in separate files is Linux's split between kernel-doc and `Documentation/`
+([kernel-doc](https://docs.kernel.org/doc-guide/kernel-doc.html)); Linux also allows small warnings inside a body,
+which this rule moves to the block.
+
+## Check
+
+- `grep -rnE '@details|^\s*//' --include=*.h --include=*.c Modules` finds a details section or a `//` line.
+- A comment inside a function body, and a `@note` or `@remark` over two sentences, are found in review.
+
+## Not Yet
+
+Every file but `svpwm_math.h` and `Blinky.h` is in the old form: prose `/*!` blocks, comments inside bodies, and the
+full GPL notice. None is converted yet.
+
+## Open
+
+- **Section heads.** A `/****/` banner, or a plain comment that describes a group of declarations, attaches to no one
+  declaration. Either it becomes a Doxygen named group (`@name` with `@{ @}`), or it is dropped and the outline moves to
+  the file split or the note beside the source. `svpwm_math.h` still has one of each.
+- **Types and other symbols.** `CLAUDE.md`'s notation for C comments is `[TypeName_T]`, which the comment-reference
+  grammar highlights and Doxygen leaves as plain text; whether a type takes a form Doxygen links is not settled.
+- **The build.** How the site is built and published, and the `Doxyfile` it needs: a brief, DoxygenBuild, in the local
+  proposals folder.
+- **The conversion.** A sweep of the other files, or each file as it is touched.
