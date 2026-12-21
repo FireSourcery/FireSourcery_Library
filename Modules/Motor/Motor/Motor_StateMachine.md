@@ -126,14 +126,13 @@ and encoder procedures, and encoder start-up, enter `FAULT` from their sub-state
 write nothing, so the V0 or float set on entry, or left by a returning sub-state, holds; `FAULT`'s `LOOP` writes
 only V0, when a float passes the freewheel limit. The PWM thread writes no duty.
 
-**Freewheel limit.** `Motor_IsSpeedFreewheelLimitRange`: |speed| below `Motor_GetSpeedFreewheelLimit_Pu`, the
-rectification onset 2 · V_ref/√3 in the speed base, under `MOTOR_FREEWHEEL_V_MARGIN` (0.95). V_ref is the live bus,
-capped at the overvoltage fault threshold (`VBus_VFaultHigh_Pu`), so a float charging a disconnected bus can't carry the
-limit past the level the system faults at. Above it a floating bridge rectifies the back-EMF into the bus, so `PASSIVE`
-and `FAULT` hold V0 instead, and a release decelerates through `SPEED_ZERO`. Within it V0 gains the bus nothing and
-shorts the windings through the low sides with no current control, so `FAULT` floats there for every flag. Both hold
-states re-check each cycle (`Motor_ProcFreewheelLimit`) and move a float to V0 if the speed passes the limit; the move
-is one way, so the output can't chatter at the limit. The limit trusts the configured Kv (`Motor_SetKv`, M = 2).
+**Freewheel limit.** `Motor_IsSpeedFreewheelLimitRange`: |speed| below `Motor_GetSpeedFreewheelLimit_Pu`, twice the
+bus's SVPWM phase reference (`2 · VBus_GetVPhaseRefSvpwm`, VBus/√3 in pu) read in the speed base; the rated-speed
+form (`Motor_SpeedRated_Pu`) is kept commented out. Above it a floating bridge rectifies the back-EMF into the bus,
+so `PASSIVE` and `FAULT` hold V0 instead, and a release decelerates through `SPEED_ZERO`. Within it V0 gains the bus
+nothing and shorts the windings through the low sides with no current control, so `FAULT` floats there for every
+flag. `FAULT` re-checks each cycle and moves a float to V0 if the speed passes the limit; `PASSIVE` checks on entry
+only (its `LOOP` form is commented out).
 
 ## Inputs
 
