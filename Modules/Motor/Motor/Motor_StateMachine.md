@@ -317,6 +317,7 @@ id yet.
 
 | Sub-states | File | Entered by | Does | Ends |
 |---|---|---|---|---|
+| `OPEN_LOOP_STATE_PHASE_ALIGN` | `Motor_OpenLoop.c` | `Motor_OpenLoop_SetPhaseAlign`, `Motor_OpenLoop_SetJog` | `Config.VAlign_Pu` on one phase vector, written by the command (`Phase_Align_V`), the outputs on; no `LOOP` | `OPEN_LOOP` inputs; each command enters it again |
 | `OPEN_LOOP_STATE_ANGLE_ALIGN` | `Motor_OpenLoop.c` | `Motor_OpenLoop_SetAngleAlign`, `Motor_OpenLoop_SetAngleAlign_Phase` | T0, then the align command at the set angle (`Motor_FOC_ProcAlignCmd`) | `OPEN_LOOP` inputs |
 | `OPEN_LOOP_STATE_START_UP_ALIGN` → `OPEN_LOOP_STATE_RUN` | `Motor_OpenLoop.c` | `Motor_OpenLoop_StartRunChain`, direction set | V0, start-up align for `Config.AlignTime_Cycles`, then the open-loop angle ramp | `OPEN_LOOP` inputs |
 | `SENSORLESS_ALIGN` → `SENSORLESS_START_UP` | `Motor_Sensorless.c` | `PWM` on `PASSIVE` without lock at zero speed, through `SENSORLESS_COAST` (a `PASSIVE` sub-state, no entry, no `LOOP`) until `PASSIVE` has lasted `MOTOR_SENSORLESS_COAST_CYCLES`; or `Motor_Sensorless_StartRunChain`, no coast; direction set, sensorless the active sensor | V0, start-up align for `AlignTime_Cycles` with the observer converging; then the open-loop ramp, the observer's PLL seeded at the ramp's angle | `RUN` on the observer's lock |
@@ -324,9 +325,10 @@ id yet.
 | `START_UP` → `START_UP_ALIGN` → `START_UP_VALIDATE_ALIGN` → `START_UP_VALIDATE_CLOSED_LOOP` | `Motor_Encoder.c` | `Motor_Encoder_StartUpChain`, a command on `PASSIVE`, at zero speed | align until the shaft settles and capture the encoder zero; open-loop run for twice the align time; closed loop for twice the align time | `RUN`; `FAULT` with `PositionSensor` if the encoder did not move, or on a speed / voltage polarity mismatch |
 | `ALIGN` → `VALIDATE_ALIGN` → `VALIDATE_CLOSED_LOOP` | `Motor_Encoder.c` | `Motor_Encoder_StartAlignZero`, `Motor_Encoder_StartValidateAlign`, `Motor_Encoder_StartValidateClosedLoop` | the same steps, each startable alone | the bare `OPEN_LOOP`; `FAULT` as above |
 
-- Commands on `OPEN_LOOP` with no sub-state: `Motor_OpenLoop_SetPhaseOutput` clears the feedback state and sets the
-  phase output without leaving `OPEN_LOOP`; `Motor_OpenLoop_SetJog` does nothing yet. `Motor_OpenLoop_SetPhaseAlign`
-  is declared, not defined.
+- `Motor_OpenLoop_SetPhaseOutput` is the one command on `OPEN_LOOP` with no sub-state: it clears the feedback state
+  and sets the phase output, and stays in the active sub-state, whose `LOOP` may write the duty again.
+- `Motor_OpenLoop_SetJog` steps the held vector by 60°: `Phase_NextOf` (CCW) for a direction of zero or more,
+  `Phase_PrevOf` (CW) below; from no align, or from a sub-state whose duties are all on, it starts at phase A.
 - `Motor_OpenLoop_StartRunChain` exists only with `MOTOR_OPEN_LOOP_RUN_ENABLE` or in a debug build. Its
   `OPEN_LOOP_STATE_RUN` stays open loop. The encoder sub-states, here and under `CALIBRATION`, exist only with
   `MOTOR_SENSOR_ENCODER_ENABLE`.

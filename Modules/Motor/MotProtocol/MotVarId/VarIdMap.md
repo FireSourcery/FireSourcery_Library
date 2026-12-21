@@ -61,7 +61,7 @@ Dart column: **in-step** same members in the same order; **lags** the C enum gre
 | 1 USER_CONTROL | `_Motor_Var_UserControl_Get` | `_Motor_Var_UserControl_Set`; the three limits have no setter | ProtocolControl and IsMotorCmdAccess | motor | `Motor_Var_UserControl_T` 6 | in-step |
 | 2 USER_SETPOINT | 0 | `_Motor_Var_UserSetpoint_Set`; ANGLE no setter | ProtocolControl and IsMotorCmdAccess | motor | `Motor_Var_UserSetpoint_T` 6 | in-step |
 | 3 STATE_CMD | 0 | `_Motor_Var_StateCmd_Call` | IsMotorCmdAccess | motor | `Motor_Var_StateCmd_T` 6 | in-step |
-| 4 OPEN_LOOP_CMD | 0 | `_Motor_Var_OpenLoopCmd_Call`; PHASE_ALIGN no call | IsMotorCmdAccess | motor | `Motor_Var_OpenLoopCmd_T` 6 | in-step |
+| 4 OPEN_LOOP_CMD | 0 | `_Motor_Var_OpenLoopCmd_Call`; PHASE_ALIGN takes the value's low 3 bits as a `Phase_Id_T` | IsMotorCmdAccess | motor | `Motor_Var_OpenLoopCmd_T` 6 | in-step |
 | 5 CALIBRATION_CMD | 0 | `_Motor_Var_CalibrationCmd_Call`; PID_TUNING no call | IsLock | motor | `Motor_Var_CalibrationCmd_T` 5 | in-step |
 | 6 CMD_RESV | 0 | none; OK | none | — | — | n/a |
 | 7 CONFIG_CALIBRATION | `_Motor_Var_ConfigCalibration_Get` | `_Motor_Var_ConfigCalibration_Set` | IsConfig | motor | `Motor_Var_ConfigCalibration_T` 10 | in-step |

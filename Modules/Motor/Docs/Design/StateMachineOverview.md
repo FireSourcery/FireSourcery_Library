@@ -82,7 +82,7 @@ MSM_MACHINE · one per motor · PWM thread, 20 kHz
 │   └── SPEED_ZERO       decelerates, then PASSIVE at zero speed
 │       └── SAFE_STOP    SPEED_ZERO's loop, PWM refused, FAULT after 10 s
 ├── OPEN_LOOP            entered at zero speed; V0 until a sub-state drives
-│   ├── ANGLE_ALIGN · START_UP_ALIGN → OPEN_LOOP_STATE_RUN
+│   ├── PHASE_ALIGN · ANGLE_ALIGN · START_UP_ALIGN → OPEN_LOOP_STATE_RUN
 │   ├── SENSORLESS_ALIGN → SENSORLESS_START_UP → RUN · SENSORLESS_FALLBACK → RUN
 │   └── encoder START_UP → … → RUN · ALIGN → VALIDATE_ALIGN → VALIDATE_CLOSED_LOOP
 ├── CALIBRATION          V0 on entry; each procedure returns to the bare root

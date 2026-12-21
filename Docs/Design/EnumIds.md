@@ -61,6 +61,7 @@ The owner named the packet id. The other rows apply the same test, a value the p
 |---|---|---|
 | `packet_id_t` off the wire | `_Protocol_SearchReqTable`, once per request | `Protocol_ReqState_T.p_ReqActive` |
 | `Config.SensorMode` | `RotorSensor_Of(&SENSOR_TABLE, SensorMode)`, once at `Motor` init | `p_ActiveSensor` |
+| a command `MotVarId_T`, such as `Motor_Var_OpenLoopCmd_T` | `_Motor_Var_OpenLoopCmd_Call`, once per write, in `Motor_Var.c` | not held: a call to the typed function, `Motor_OpenLoop_SetJog`; the state module declares no id |
 | `State_T.ID` | never: it is only sent out | — |
 
 #### The exception keeps the id, not a `switch` on it at each use.

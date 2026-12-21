@@ -123,8 +123,10 @@ typedef enum Motor_Var_StateCmd
 }
 Motor_Var_StateCmd_T;
 
-/*
-    possibly merge with per module StateId
+/*!
+    @brief  [Var_OpenLoopCmd] Write-only commands on the OPEN_LOOP branch, each resolved to its Motor_OpenLoop_ function by _Motor_Var_OpenLoopCmd_Call().
+    @remark The wire fixes these values, so the id lives here; Motor_OpenLoop.h holds only the functions.
+    @see    [EnumIds.md § Fixed Values](../../../Docs/Design/EnumIds.md#fixed-values)
 */
 typedef enum Motor_Var_OpenLoopCmd
 {
