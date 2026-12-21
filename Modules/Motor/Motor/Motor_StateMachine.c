@@ -107,7 +107,7 @@ static void Motor_PollFaultFlags(Motor_T * p_motor)
 // }
 
 static inline void _Motor_SetFeedbackMode_Cast(Motor_T * p_motor, state_value_t mode) { Motor_SetFeedbackMode(p_motor, Motor_FeedbackMode_Cast(mode)); }
-static inline void _Motor_SetDirection_Cast(Motor_T * p_motor, state_value_t mode) { Motor_SetDirection(p_motor, Motor_Direction_Cast(mode)); }
+static inline void _Motor_SetDirection_Cast(Motor_T * p_motor, state_value_t mode) { Motor_FOC_SetDirection(p_motor, Motor_Direction_Cast(mode)); }
 
 
 /******************************************************************************/
@@ -139,9 +139,12 @@ static State_T * Init_Next(Motor_T * p_motor)
 
     if (SysTime_GetMillis() > MOTOR_STATE_MACHINE_INIT_WAIT) /* wait for Speed and Heat sensors */
     {
-        Motor_ValidateConfig(p_motor); /* limit VAlign and field weakening. todo handle by var id */
+        Motor_ValidateConfig(p_motor); /* limit VAlign. todo handle by var id */
+        Motor_FOC_ValidateConfig(p_motor); /* limit field weakening and the speed limits */
         // if (Motor_Board_IsValid() == false) { p_motor->P_MOTOR->FaultFlags.InitCheck = 1U; } /* alternatively go to fault, outer module parse */
-        if (Motor_IsConfigValid(p_motor) == false) { p_motor->P_MOTOR->FaultFlags.InitCheck = 1U; }
+        if ((Motor_IsConfigValid(p_motor) == false) || (Motor_FOC_IsConfigValid(p_motor) == false)) { p_motor->P_MOTOR->FaultFlags.InitCheck = 1U; }
+        Motor_FOC_InitParams(p_motor->P_MOTOR); /* the FOC view of the validated config, before any state runs the current loop */
+        Motor_FOC_Reset(p_motor->P_MOTOR);
 
         p_motor->P_MOTOR->FaultFlags.PositionSensor = !RotorSensor_VerifyCalibration(p_motor->P_MOTOR->p_ActiveSensor);
         Motor_PollFaultFlags(p_motor); /* Clear the fault flags once */
@@ -184,7 +187,7 @@ static void Deactivated_Entry(Motor_T * p_motor)
     Phase_Deactivate(&p_motor->PHASE);
     Phase_WriteDuty(&p_motor->PHASE, PWM_DUTY_MAX / 2U, PWM_DUTY_MAX / 2U, PWM_DUTY_MAX / 2U);/* clear the duties for resume cycle. */
     Motor_FOC_ClearFeedbackState(p_motor->P_MOTOR); // Motor_CommutationModeFn_Call(p_motor->P_MOTOR, Motor_FOC_ClearFeedbackState, NULL); /* Unobserved values remain 0 for user read */
-    Motor_SetDirection(p_motor, MOTOR_DIRECTION_NULL);
+    Motor_FOC_SetDirection(p_motor, MOTOR_DIRECTION_NULL);
     Motor_ResetControlTimer(p_motor->P_MOTOR); /* ok to reset timer */
 }
 
@@ -200,7 +203,7 @@ static State_T * Deactivated_InputDirection(Motor_T * p_motor, state_value_t dir
         case MOTOR_DIRECTION_NULL:
         case MOTOR_DIRECTION_CW:
         case MOTOR_DIRECTION_CCW:
-            Motor_SetDirection(p_motor, direction); break;
+            Motor_FOC_SetDirection(p_motor, direction); break;
         default: break; /* Invalid direction */
     }
     return NULL;
@@ -320,7 +323,7 @@ static State_T * Passive_InputDirection(Motor_T * p_motor, state_value_t directi
             case MOTOR_DIRECTION_NULL: /* Intentional fall-through */
             case MOTOR_DIRECTION_CW:
             case MOTOR_DIRECTION_CCW:
-                Motor_SetDirection(p_motor, direction); break;
+                Motor_FOC_SetDirection(p_motor, direction); break;
             default: break; /* Invalid direction */
         }
     }
@@ -454,7 +457,7 @@ static void Run_OnSpeed(Motor_T * p_motor)
     Motor_ResolveSpeedLimits(p_context);
     if (p_context->FeedbackMode.Speed == 1U)
     {
-        if (Motor_FeedbackMode_IsVoltage(p_context->FeedbackMode) == false) { Motor_CaptureSpeedHold(p_context); }
+        if (Motor_FeedbackMode_IsVoltage(p_context->FeedbackMode) == false) { Motor_FOC_CaptureSpeedHold(p_context); }
         Motor_ProcSpeedControlOf(p_context, p_context->UserCmd);
     }
 }
@@ -651,7 +654,7 @@ static State_T * OpenLoop_InputDirection(Motor_T * p_motor, state_value_t direct
             /* Intentional fall-through */
             case MOTOR_DIRECTION_CW:
             case MOTOR_DIRECTION_CCW:
-                Motor_SetDirection(p_motor, direction); break;
+                Motor_FOC_SetDirection(p_motor, direction); break;
             default: break; /* Invalid direction */
         }
     }
@@ -739,7 +742,7 @@ static State_T * Calibration_InputDirection(Motor_T * p_motor, state_value_t dir
             case MOTOR_DIRECTION_NULL:  /* Intentional fall-through */
             case MOTOR_DIRECTION_CW:
             case MOTOR_DIRECTION_CCW:
-                Motor_SetDirection(p_motor, direction); break;
+                Motor_FOC_SetDirection(p_motor, direction); break;
             default: break; /* Invalid direction */
         }
     }

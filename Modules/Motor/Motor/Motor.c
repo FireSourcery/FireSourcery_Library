@@ -89,7 +89,6 @@ void Motor_Reset(Motor_Context_T * p_motor)
     Ramp_Init_Slope(&p_motor->TorqueRamp, p_motor->Config.TorqueRampSlope_PuPerTick);
 
     Motor_Config_ValidateFwSensorMode(&p_motor->Config); /* before the FOC view derives from it [Motor_FOC_InitParams] */
-    Motor_FOC_InitParams(p_motor);
     // Ramp_Init(&p_motor->VRamp, p_motor->Config.SpeedRampTime_Cycles, Motor_Board_VRated_Pu());
 
     /* Preset rate ramps do not need output limits */
@@ -99,12 +98,9 @@ void Motor_Reset(Motor_Context_T * p_motor)
     // Ramp_SetLimits(&p_motor->OpenLoopSpeedRamp, -_Motor_SpeedRated_Pu(p_motor), _Motor_SpeedRated_Pu(p_motor));
     // Ramp_SetLimits(&p_motor->OpenLoopIRamp, -_Motor_OpenLoopILimit(p_motor), _Motor_OpenLoopILimit(p_motor));
 
-    PID_InitFrom(&p_motor->Foc.PidIq, &p_motor->Config.PidI);
-    PID_InitFrom(&p_motor->Foc.PidId, &p_motor->Config.PidI);
     Motor_ResetControlTimer(p_motor);
 
     p_motor->Direction = MOTOR_DIRECTION_NULL;
-    FOC_SetVAntiPlugging(&p_motor->Foc, SIGN_ZERO, 0U);
 
     /* Keep for physical units and external reading */
     // Motor_ResetUnitsVabc(p_motor);
@@ -130,50 +126,20 @@ void Motor_Reinit(Motor_T * p_motor)
     Motor_Reset(p_motor->P_MOTOR);
 }
 
-/*
-    Speed limit ceiling, at validate. The same rule as [_Motor_SpeedLimitCeiling] at the configured bus in place of the board rating.
-    Without field weakening (sensorless included: IfwLimit held 0 [Motor_Config_ValidateFwSensorMode]), the voltage circle at the nominal bus [Motor_SpeedVCircleOf_Pu].
-        Static: the runtime derate [VBus_GetSpeedDerate] scales it with the live bus, so between the floor and nominal the limit follows the circle.
-        alternatively:
-            the circle at the live bus, resolved each speed tick: replaces the derate's bus term, moves the limit with every sag
-            Motor_SpeedRated_Pu (VNominal, the prior form): the circle only at FOC_V_CIRCLE_PER_V_BUS 1/2, short of it at 0.54
-    With field weakening, INT16_MAX, the speed base. Its electrical bound waits on [ShortCircuitFwBound].
-*/
-static uint16_t Motor_SpeedLimitCeiling_Pu(Motor_T * p_motor)
-{
-#if defined(MOTOR_FOC_FIELD_WEAKENING_ENABLE)
-    if (Motor_FieldWeakening_IsEnabled(&p_motor->P_MOTOR->Config.FieldWeakening) == true) { return INT16_MAX; }
-#endif
-    return Motor_SpeedVCircleOf_Pu(VBus_VNominal_Pu(p_motor->P_VBUS));
-}
-
 /* Within the freewheel limit [Motor_GetSpeedFreewheelLimit_Pu]: a float feeds the bus nothing */
 bool Motor_IsSpeedFreewheelLimitRange(Motor_T * p_motor) { return (math_abs(Motor_GetSpeedFeedback(p_motor->P_MOTOR)) < Motor_GetSpeedFreewheelLimit_Pu(p_motor)); }
 
-/* Validate config across modules: base Motor config + field-weakening speed-limit consistency */
+/* Validate the base Motor config. The commutation's own checks follow in the state machine [Motor_FOC_IsConfigValid] */
 bool Motor_IsConfigValid(Motor_T * p_motor)
 {
-    Motor_Context_T * p_context = p_motor->P_MOTOR;
-    return Motor_Config_IsValid(&p_context->Config) && _Motor_Config_IsValidSpeed(&p_context->Config, Motor_SpeedLimitCeiling_Pu(p_motor));
+    return Motor_Config_IsValid(&p_motor->P_MOTOR->Config);
     // && _Motor_Config_IsValidVoltage(&p_context->Config, VBus_Pu(p_motor->P_VBUS));
 }
 
-/*
-
-*/
+/* Bound the base Motor config. The commutation's own bounds follow in the state machine [Motor_FOC_ValidateConfig] */
 void Motor_ValidateConfig(Motor_T * p_motor)
 {
-    Motor_Context_T * p_context = p_motor->P_MOTOR;
-    Motor_Config_ValidateVAlign(&p_context->Config);
-#if defined(MOTOR_FOC_FIELD_WEAKENING_ENABLE)
-    Motor_Config_ValidateFw(&p_context->Config);
-    // optionally add runtime current limit
-#endif
-    /*
-        The speed limits, the full scale of [Motor_SetSpeedCmd_Norm], within the ceiling: the circle when IfwLimit is 0, by the user or the sensor mode [Motor_Config_ValidateFwSensorMode].
-        Every build: a build without field weakening clipped nothing, though [Motor_IsConfigValid] checks the same ceiling.
-    */
-    Motor_Config_ValidateSpeed(&p_context->Config, Motor_SpeedLimitCeiling_Pu(p_motor));
+    Motor_Config_ValidateVAlign(&p_motor->P_MOTOR->Config);
 }
 
 /******************************************************************************/
@@ -193,28 +159,6 @@ void Motor_InitUnits(Motor_Context_T * p_motor)
         .PolePairs = p_motor->Config.Electrical.PolePairs,
         .AngleFreqBase = Motor_SpeedBase_AngleFreq(&p_motor->Config.Electrical),
     });
-}
-
-/*
-    FOC params, derived. FOC and the observer hold no config: views of [Motor_Electrical_T] at the turn base, and the field weakening limit within the board FW rating.
-    Re-resolve on a change of the model, the tuning, or the board base. An invalid model keeps the prior view.
-*/
-/* alternatively handle in state machine init, motor.c remains core functions only */
-void Motor_FOC_InitParams(Motor_Context_T * p_context) /* optionally cal from state machine init to keep in Motor_FOC.h */
-{
-    const Motor_Electrical_T * p_electrical = &p_context->Config.Electrical;
-
-    if (Motor_Electrical_IsValid(p_electrical))
-    {
-        FOC_InitElectrical(&p_context->Foc, &(FOC_Electrical_T)
-        {
-            .Ld     = Motor_Ld_PuTurn(p_electrical),
-            .Lq     = Motor_Lq_PuTurn(p_electrical),
-            .Rs     = p_electrical->Rs,
-            .Psi    = Motor_Psi_PuTurn(p_electrical),
-        });
-    }
-    p_context->Foc.FieldWeakening = (FOC_FieldWeakeningTuning_T) { .IdLimit = Motor_FieldWeakening_IdLimit(&p_context->Config.FieldWeakening), .IdGain = p_context->Config.FieldWeakening.IfwGain, };
 }
 
 /******************************************************************************/
@@ -284,12 +228,11 @@ void Motor_ResolveFeedbackLimits(Motor_T * p_motor)
 
 /******************************************************************************/
 /*
-    Direction - applied voltage direction, and its VLimit half-plane.
+    Direction - the applied voltage direction. Its FOC VLimit half-plane: [Motor_FOC_SetDirection]
 */
 /******************************************************************************/
 void Motor_SetDirection(Motor_T * p_dev, Motor_Direction_T direction)
 {
-    FOC_SetVLimits(&p_dev->P_MOTOR->Foc, (sign_t)direction, VBus_GetVPhaseRefSvpwm(p_dev->P_VBUS)); // move to statemachine's set
     p_dev->P_MOTOR->Direction = direction;
     RotorSensor_ZeroInitial(p_dev->P_MOTOR->p_ActiveSensor);
     // Motor_ResolveSpeedLimits(p_dev->P_MOTOR);
@@ -397,19 +340,11 @@ void Motor_ResetSpeedPid(Motor_Context_T * p_motor)
     PID_InitFrom(&p_motor->PidSpeed, &p_motor->Config.PidSpeed);
 }
 
-void Motor_ResetIPid(Motor_Context_T * p_motor)
-{
-    PID_InitFrom(&p_motor->Foc.PidIq, &p_motor->Config.PidI);
-    PID_InitFrom(&p_motor->Foc.PidId, &p_motor->Config.PidI);
-}
-
+/* load from nvm to maintain consistency for save. The current PIDs: [_Motor_FOC_ResetTuning] */
 void _Motor_ResetTuning(Motor_T * p_motor)
 {
-    /* load from nvm to maintain consistency for save */
     p_motor->P_MOTOR->Config.PidSpeed = p_motor->P_NVM_CONFIG->PidSpeed;
-    p_motor->P_MOTOR->Config.PidI = p_motor->P_NVM_CONFIG->PidI;
     Motor_ResetSpeedPid(p_motor->P_MOTOR);
-    Motor_ResetIPid(p_motor->P_MOTOR);
 }
 
 /******************************************************************************/
@@ -431,20 +366,6 @@ void _Motor_Tuning_SetSpeedKi(Motor_Context_T * p_state, uint32_t value)
     PID_SetKi_Fixed32(&p_state->PidSpeed, value);
 }
 
-void _Motor_Tuning_SetIKp(Motor_Context_T * p_state, uint32_t value)
-{
-    _PID_SetKp_Fixed32(&p_state->Config.PidI, value);
-    PID_SetKp_Fixed32(&p_state->Foc.PidIq, value);
-    PID_SetKp_Fixed32(&p_state->Foc.PidId, value);
-}
-
-void _Motor_Tuning_SetIKi(Motor_Context_T * p_state, uint32_t value)
-{
-    _PID_SetKi_Fixed32(&p_state->Config.PidI, value);
-    PID_SetKi_Fixed32(&p_state->Foc.PidIq, value);
-    PID_SetKi_Fixed32(&p_state->Foc.PidId, value);
-}
-
 /******************************************************************************/
 /*
 */
@@ -461,16 +382,3 @@ void _Motor_Tuning_SetSpeedKi_Fixed16(Motor_Context_T * p_state, uint32_t value)
     PID_SetKi_Fixed16(&p_state->PidSpeed, value);
 }
 
-void _Motor_Tuning_SetIKp_Fixed16(Motor_Context_T * p_state, uint32_t value)
-{
-    _PID_SetKp_Fixed16(&p_state->Config.PidI, value);
-    PID_SetKp_Fixed16(&p_state->Foc.PidIq, value);
-    PID_SetKp_Fixed16(&p_state->Foc.PidId, value);
-}
-
-void _Motor_Tuning_SetIKi_Fixed16(Motor_Context_T * p_state, uint32_t value)
-{
-    _PID_SetKi_Fixed16(&p_state->Config.PidI, value);
-    PID_SetKi_Fixed16(&p_state->Foc.PidIq, value);
-    PID_SetKi_Fixed16(&p_state->Foc.PidId, value);
-}

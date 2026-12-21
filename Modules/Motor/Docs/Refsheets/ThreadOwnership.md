@@ -26,7 +26,7 @@ Width in bytes. "Single store": one aligned store of the whole value on the targ
 | `FeedbackMode` | main L (`Motor_SetFeedbackMode` in the FEEDBACK_MODE handlers; `Intervention_InputFeedbackMode` stores directly) | PWM (`Run_Proc`, `Run_Entry`); main (vars) | 1 | yes | Locked |
 | `UserCmd` | main, unlocked (`Motor_SetICmd`, `Motor_SetSpeedCmd`, … from `Motor_Var`, the app); PWM (`Run_Entry` match, `Motor_FOC_ClearFeedbackState`) | PWM (`Run_Proc`, `TorqueZero_Proc`) | 4 | yes | Two writers, last store wins; a main write between an entry's match and its LOOP is the newer command |
 | `FaultFlags` | main L / 1 ms L (`TransitionFault`, `Fault_InputFault`); PWM (`SafeStop_Next`, `_Motor_TransitionFeedbackLost`, `Init_Next`) | PWM (`Fault_Entry`); main (vars) | 2 | no: bit-field read-modify-write | The locked RMW and the PWM RMW never interleave: the lock masks the PWM ISR, and the 1 ms ISR shares its priority |
-| `Direction` | main L (`Motor_SetDirection` in the DIRECTION handlers); PWM or main L (`Deactivated_Entry`) | PWM every cycle (`Motor_Direction`, the limit resolves); main (vars) | 4 (enum) | yes | Locked. Written with `Foc.VLimit` |
+| `Direction` | main L (`Motor_FOC_SetDirection` → `Motor_SetDirection` in the DIRECTION handlers); PWM or main L (`Deactivated_Entry`) | PWM every cycle (`Motor_Direction`, the limit resolves); main (vars) | 4 (enum) | yes | Locked. Written with `Foc.VLimit` |
 | `p_ActiveSensor` | `Motor_Init` | PWM | 4 | yes | Init only |
 | `SensorState.AngleSpeed` {Angle, Delta, limits} | PWM (`RotorSensor_CaptureAngle`, `_CaptureSpeed`) | PWM; main (vars) | 16 | per word | A main read of Angle and Delta together spans two cycles: display only |
 | `SensorState.Speed_Pu` | PWM, speed tick | PWM; main (vars, `Motor_Table_IsEverySpeedZero`, the PHASE_BOUND supply law) | 4 | yes | |
@@ -59,14 +59,14 @@ Width in bytes. "Single store": one aligned store of the whole value on the targ
 | `Ialpha`, `Ibeta`, `Id`, `Iq` | PWM (`FOC_ProcClarkePark`), `FOC_ClearCaptureState` | PWM; main (`FOC_Var_Get`, `Motor_GetIPhase_Pu`, the supply resolve under `_ON_MAIN`, `Motor_FOC_IsMotoring`) | 2 each | yes | A main read of a pair spans cycles: display, and the `_ON_MAIN` operating point |
 | `Vd`, `Vq` | PWM (`FOC_ProcIFeedback_Base`, `FOC_ProcVBemfClarkePark`, matches) | PWM; main (vars, the `_ON_MAIN` resolve) | 2 each | yes | As above |
 | `Valpha`, `Vbeta`, `Va`, `Vb`, `Vc` | PWM (`FOC_ProcInvClarkePark`) | PWM (`Motor_FOC_WriteDuty`, the observer); main (vars) | 2 each | yes | |
-| `PidIq.Kp`, `PidIq.KiPerTick`, `PidId.Kp`, `PidId.KiPerTick` | main, unlocked (`_Motor_Tuning_SetIKp/Ki`) | PWM every cycle (`PID_ProcPI`) | 8 each | no | **0010 row 2** |
-| `PidIq.OutputMin/Max`, `PidId.OutputMin/Max` | PWM every cycle (`PID_CaptureOutputLimits`); main L (`FOC_SetVLimits` ← `Motor_SetDirection`) | PWM | 2 + 2 | per field | Locked or same thread |
+| `PidIq.Kp`, `PidIq.KiPerTick`, `PidId.Kp`, `PidId.KiPerTick` | main, unlocked (`_Motor_FOC_Tuning_SetIKp/Ki`); PWM (`Init_Next` → `Motor_FOC_Reset`) | PWM every cycle (`PID_ProcPI`) | 8 each | no | **0010 row 2** |
+| `PidIq.OutputMin/Max`, `PidId.OutputMin/Max` | PWM every cycle (`PID_CaptureOutputLimits`); main L (`FOC_SetVLimits` ← `Motor_FOC_SetDirection`) | PWM | 2 + 2 | per field | Locked or same thread |
 | `PidIq`, `PidId` state (`IntegralAccum`, `Output`, `ErrorPrev`) | PWM | PWM; main (`FOC_Var_Get` integral) | 4, 2, 4 | per word | |
-| `VLimit` (`interval_t`) | main L (`Motor_SetDirection` → `FOC_SetVLimits`); PWM or main L (`Deactivated_Entry`); `Motor_Reset` | PWM every cycle (`FOC_ProcIFeedback_Base`, `FOC_ProcVControl`) | 8 | no: 2 words | Locked: the PWM thread cannot interleave with the two stores |
-| `VWindow` | `Motor_Reset` (0) | none wired | 2 | yes | [VLimitPolicy.md](../Design/VLimitPolicy.md) |
-| `Electrical` {Ld, Lq, Rs, Psi}, `LShift` | main, unlocked (`Motor_FOC_InitParams` ← `Motor_Var_ConfigElectrical_Set`, the ELECTRICAL_PU var type, `Motor_Reset`); PWM (the electrical calibration's COMMIT step) | PWM speed tick (`FOC_CaptureSpeed`: Ld, Lq, Psi); `LShift` in the decouple build only | 16 + 1 | no: 4 words and a byte | **Re-derived by `Motor_FOC_InitParams`**: a speed tick between the stores mixes old and new L, ψ for one tick |
+| `VLimit` (`interval_t`) | main L (`Motor_FOC_SetDirection` → `FOC_SetVLimits`); PWM or main L (`Deactivated_Entry`); PWM (`Init_Next` → `Motor_FOC_Reset`) | PWM every cycle (`FOC_ProcIFeedback_Base`, `FOC_ProcVControl`) | 8 | no: 2 words | Locked: the PWM thread cannot interleave with the two stores |
+| `VWindow` | PWM (`Init_Next` → `Motor_FOC_Reset`, 0) | none wired | 2 | yes | [VLimitPolicy.md](../Design/VLimitPolicy.md) |
+| `Electrical` {Ld, Lq, Rs, Psi}, `LShift` | main, unlocked (`Motor_FOC_InitParams` ← `Motor_Var_ConfigElectrical_Set`, the ELECTRICAL_PU var type); PWM (`Init_Next`, the electrical calibration's COMMIT step) | PWM speed tick (`FOC_CaptureSpeed`: Ld, Lq, Psi); `LShift` in the decouple build only | 16 + 1 | no: 4 words and a byte | **Re-derived by `Motor_FOC_InitParams`**: a speed tick between the stores mixes old and new L, ψ for one tick |
 | `ElectricalSpeed` {OmegaLd, OmegaLq, OmegaPsi} | PWM speed tick (`FOC_CaptureSpeed`) | PWM (`FOC_MatchIdFieldWeakening`, the decouple feedforward, `FOC_MatchIVSpeed`) | 12 | — | PWM only |
-| `FieldWeakening` {IdLimit, IdGain} | main, unlocked (`Motor_FOC_InitParams`) | PWM every cycle (`FOC_ProcIdFieldWeakening`) | 2 + 2 | not guaranteed: a struct assignment the compiler may split | **Re-derived by `Motor_FOC_InitParams`** |
+| `FieldWeakening` {IdLimit, IdGain} | main, unlocked (`Motor_FOC_InitParams`, the electrical vars); PWM (`Init_Next`) | PWM every cycle (`FOC_ProcIdFieldWeakening`) | 2 + 2 | not guaranteed: a struct assignment the compiler may split | **Re-derived by `Motor_FOC_InitParams`** |
 | `IdFw` | PWM (`FOC_ProcIdFieldWeakening`, `FOC_MatchIdFieldWeakening`, reset) | PWM | 2 | yes | No var reads it |
 
 ## MotorController_Context_T
@@ -98,7 +98,7 @@ The controller's state machine runs its LOOP on **main** (`_StateMachine_Branch_
 | PID gains, `Kp` and `KiPerTick` of `PidSpeed`, `Foc.PidIq`, `Foc.PidId` | mantissa word + shift byte, per gain | main, protocol write | PWM every cycle, speed tick | 0010 row 2 |
 | `MotorController_Context_T.FaultFlags` | bit-field RMW | main; 1 ms L | main | 0010 row 3 |
 | `PhaseInput.I` | 3 halfwords + flags | ADC ISR | PWM, the take, field by field | this sheet; the window is drawn in the board's control-cycle timeline |
-| `Foc.Electrical`, `LShift`, `Foc.FieldWeakening` | 4 words + byte; 2 halfwords | main (`Motor_FOC_InitParams`) | PWM speed tick; every cycle | this sheet |
+| `Foc.Electrical`, `LShift`, `Foc.FieldWeakening` | 4 words + byte; 2 halfwords | main (`Motor_FOC_InitParams`, the vars); PWM (`Init_Next`) | PWM speed tick; every cycle | this sheet |
 | `SensorState.UnitRef`, `Config` whole | 3 words; sizeof | main (`Motor_Reinit`, LOCK state) | PWM every cycle | this sheet |
 | `ILimit`, `SpeedLimit`, `Config.ILimit*_Pu`, `Config.IabcZeroRef_Adcu` | 2 to 3 halfwords | main 1 s, vars | PWM speed tick; ADC ISR | this sheet, benign by construction |
 

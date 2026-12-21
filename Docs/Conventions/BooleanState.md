@@ -35,7 +35,7 @@ unchanged logic produces the off behavior.
 |---|---|
 | `FOC_ProcIdFieldWeakening`, `FOC_MatchIdFieldWeakening` | `IdFw` clamps to [−0, 0]: no demagnetizing current |
 | `Motor_FieldWeakening_IqLimit`, in `Motor_Config_ValidateFw` | √(Ipeak² − 0²) = Ipeak: the motoring limit keeps the full rated vector |
-| `Motor_FieldWeakening_IsEnabled`, in `_Motor_SpeedLimitCeiling`, `Motor_IsConfigValid`, `Motor_ValidateConfig` | the speed ceiling falls to rated |
+| `Motor_FieldWeakening_IsEnabled`, in `_Motor_SpeedLimitCeiling`, `Motor_FOC_IsConfigValid`, `Motor_FOC_ValidateConfig` | the speed ceiling falls to the voltage circle |
 
 Cost: the one value holds either the tuning or the off. Disabling discards the tuned value, and
 re-enabling means entering it again. Where the tuning must survive the off state, the on/off is a
@@ -73,7 +73,7 @@ One enum keeps the transitions in one switch and leaves room for the next mode.
   `RangeMonitor_T`'s hold.
 - **A rule from another Config value.** Sensorless selected ⇒ `IfwLimit` = 0,
   `Motor_Config_ValidateFwSensorMode`. It is a repair ([ConfigValidity.md](ConfigValidity.md)),
-  applied where Config loads (`Motor_Reset`, before `Motor_FOC_InitParams` derives) and on both
+  applied where Config loads (`Motor_Reset`, before `Motor_FOC_InitParams` derives in `Init_Next`) and on both
   writes (`Motor_Config_SetSensorMode`, the `MOTOR_VAR_FW_ID_LIMIT` var). It persists on the next
   NVM save, and the app reads the 0 that runs.
 

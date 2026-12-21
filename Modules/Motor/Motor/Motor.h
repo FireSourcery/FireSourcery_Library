@@ -35,7 +35,6 @@
 #include "Components/Motor_Board.h"
 #include "VBus/VBus.h"
 #include "VBus/VBus_Monitor.h"
-#include "VBus/VBus_FOC.h"
 
 #include "RotorSensor/RotorSensor_Table.h"
 #include "RotorSensor/RotorSensor.h"
@@ -618,14 +617,6 @@ static inline void Motor_ActivatePassiveOutput(Motor_T * p_motor) { if (Motor_Is
 /* Escalate only: a float pushed past the freewheel limit takes V0, which holds until the state's input or exit. Each control cycle of a hold state [Fault_Proc, Passive_Proc] */
 static inline void Motor_ProcFreewheelLimit(Motor_T * p_motor) { if ((Motor_IsSpeedFreewheelLimitRange(p_motor) == false) && (Phase_IsFloat(&p_motor->PHASE) == true)) { Phase_ActivateV0(&p_motor->PHASE); } }
 
-/*
-    The no-FW reach: the speed at the current loop's circle [_FOC_VCircle], 2 · FOC_V_CIRCLE_PER_V_BUS · VBus, at no load.
-    The speed ceiling without field weakening [Motor_SpeedLimitCeiling_Pu]. Current through R and L meets the circle lower.
-*/
-static inline uint16_t Motor_SpeedVCircleOf_Pu(ufract16_t vBus) { return Motor_SpeedOfVPhase_Pu(_FOC_VCircle(vBus)); }
-/* At the live bus */
-static inline uint16_t Motor_SpeedVLimit_Pu(Motor_T * p_motor) { return Motor_SpeedVCircleOf_Pu(VBus_Pu(p_motor->P_VBUS)); }
-static inline bool Motor_IsSpeedVLimited(Motor_T * p_motor) { return (math_abs(Motor_GetSpeedFeedback(p_motor->P_MOTOR)) >= Motor_SpeedVLimit_Pu(p_motor)); }
 
 
 /******************************************************************************/
@@ -640,16 +631,6 @@ static inline bool Motor_IsSpeedVLimited(Motor_T * p_motor) { return (math_abs(M
     Map an alternative input, while User/Drive still controls RampTarget
     alternatively StateMachine guards Ramp_SetTarget(&p_motor->SpeedRamp, speedReq)
 */
-/*
-    Speed loop hold at the Iq loop's voltage bound, Decision 0014: on the side the Iq PI is pinned, the request stops at the Iq it delivers.
-    Call ahead of [Motor_ProcSpeedControlOf], after the persistent band is resolved: the capture lapses on the next resolve.
-    Only where the speed PI feeds the current loop. Run in a voltage mode does not run PidIq, so its Output is stale.
-*/
-static inline void Motor_CaptureSpeedHold(Motor_Context_T * p_motor)
-{
-    PID_CaptureOutputHold(&p_motor->PidSpeed, PID_SaturationSign(&p_motor->Foc.PidIq), FOC_Iq(&p_motor->Foc));
-}
-
 static inline fract16_t Motor_ProcSpeedControlOf(Motor_Context_T * p_motor, int16_t speedReq)
 {
     return PID_ProcPI(&p_motor->PidSpeed, Motor_GetSpeedFeedback(p_motor), Ramp_ProcNextOf(&p_motor->SpeedRamp, speedReq));
@@ -734,19 +715,15 @@ extern void Motor_Reinit(Motor_T * p_motor);
 extern void Motor_InitUnits(Motor_Context_T * p_motor);
 extern bool Motor_IsConfigValid(Motor_T * p_motor);
 extern void Motor_ValidateConfig(Motor_T * p_motor);
-extern void Motor_FOC_InitParams(Motor_Context_T * p_motor);
 
 extern void Motor_SetFeedbackMode(Motor_T * p_motor, Motor_FeedbackMode_T mode);
 extern void Motor_SetDirection(Motor_T * p_motor, Motor_Direction_T direction);
 
 extern void Motor_ResetSpeedPid(Motor_Context_T * p_motor);
-extern void Motor_ResetIPid(Motor_Context_T * p_motor);
 extern void _Motor_ResetTuning(Motor_T * p_motor);
 /* Maintain consistency between runtime and Nvm */
 extern void _Motor_Tuning_SetSpeedKp(Motor_Context_T * p_state, uint32_t value);
 extern void _Motor_Tuning_SetSpeedKi(Motor_Context_T * p_state, uint32_t value);
-extern void _Motor_Tuning_SetIKp(Motor_Context_T * p_state, uint32_t value);
-extern void _Motor_Tuning_SetIKi(Motor_Context_T * p_state, uint32_t value);
 
 /*
     Active Limits — push interface. Unsigned PU in, direction-resolved Ramp limits out.

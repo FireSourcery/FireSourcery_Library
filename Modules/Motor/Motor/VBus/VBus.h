@@ -228,7 +228,7 @@ static inline ufract16_t VBus_IDerateActive(const VBus_T * p_vbus)
     Max achievable speed at unity modulation ∝ VBus. Running above forces
     field weakening or saturates current; clamping keeps the drive linear.
     Floor prevents the speed ceiling from collapsing to zero when the pack sags deep.
-    Below the floor, without field weakening, the limit sits past the circle [Motor_SpeedVLimit_Pu]: the speed PI's anti-windup holds it [Decision 0014].
+    Below the floor, without field weakening, the limit sits past the circle [Motor_FOC_SpeedVLimit_Pu]: the speed PI's anti-windup holds it [Decision 0014].
         alternatively floor 0 without field weakening, so the limit follows the circle all the way down.
 */
 static inline ufract16_t VBus_GetSpeedDerate(const VBus_T * p_vbus)

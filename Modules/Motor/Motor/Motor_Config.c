@@ -28,6 +28,7 @@
 */
 /******************************************************************************/
 #include "Motor_Config.h"
+#include "Motor_FOC.h" /* the speed at the current loop's circle [Motor_FOC_SpeedVCircleOf_Pu] */
 
 
 /******************************************************************************/
@@ -45,15 +46,15 @@ static inline uint16_t _Motor_SpeedRatedLimit(const Motor_Config_T * p_config) {
 static inline uint16_t _Motor_SpeedFwLimit(const Motor_Config_T * p_config) { (void)p_config; return INT16_MAX; }
 
 /*
-    The no-FW reach at the board rating: the voltage circle at Motor_Board_VRated_Pu [Motor_SpeedVCircleOf_Pu].
-    The config-only bound on write; [Motor_ValidateConfig] tightens it to the configured bus [Motor_SpeedLimitCeiling_Pu]. One rule, two bus references.
+    The no-FW reach at the board rating: the voltage circle at Motor_Board_VRated_Pu [Motor_FOC_SpeedVCircleOf_Pu].
+    The config-only bound on write; [Motor_FOC_ValidateConfig] tightens it to the configured bus [Motor_FOC_SpeedLimitCeiling_Pu]. One rule, two bus references.
     alternatively:
         one reference for both: VNominal needs the VBus instance the config layer does not hold; the board rating alone admits limits past the configured bus's circle
         Motor_Board_VRated_Pu (the prior form): the circle only at FOC_V_CIRCLE_PER_V_BUS 1/2
 */
-static inline uint16_t _Motor_SpeedVCircleLimit(const Motor_Config_T * p_config) { (void)p_config; return Motor_SpeedVCircleOf_Pu(Motor_Board_VRated_Pu()); }
+static inline uint16_t _Motor_SpeedVCircleLimit(const Motor_Config_T * p_config) { (void)p_config; return Motor_FOC_SpeedVCircleOf_Pu(Motor_Board_VRated_Pu()); }
 
-/* Speed limit bound on write. Field weakening extends past the circle, as [Motor_SpeedLimitCeiling_Pu] */
+/* Speed limit bound on write. Field weakening extends past the circle, as [Motor_FOC_SpeedLimitCeiling_Pu] */
 static inline uint16_t _Motor_SpeedLimitCeiling(const Motor_Config_T * p_config)
 {
 #if defined(MOTOR_FOC_FIELD_WEAKENING_ENABLE)

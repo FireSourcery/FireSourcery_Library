@@ -148,7 +148,7 @@ static void SpeedZero_CaptureSpeed(Motor_T * p_motor)
     Motor_FOC_CaptureVSpeed(p_context);
     Motor_FOC_ResolveISupplyLimitsOnSpeed(p_motor);
     Motor_ResolveILimits(p_context); /* Before the speed loop clamps against them */
-    Motor_CaptureSpeedHold(p_context); /* the current loop runs here in every feedback mode */
+    Motor_FOC_CaptureSpeedHold(p_context); /* the current loop runs here in every feedback mode */
     Motor_ProcSpeedControlOf(p_context, 0); /* drive to zero speed */
 }
 
