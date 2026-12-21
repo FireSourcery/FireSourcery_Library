@@ -40,7 +40,7 @@
                             From a phase voltage normalized to VBus as 1.0F [svpwm_norm_vbus_inv]: sqrt3 * v
     @return [0:32767]
 */
-static inline struct svpwm_abc svpwm_midclamp_sector(fract16_t alpha, fract16_t beta)
+static inline struct svpwm_duty svpwm_midclamp_sector(fract16_t alpha, fract16_t beta)
 {
     /*
         Derive 3 magnitudes (duty cycles) belonging to basic unit vectors.
@@ -214,6 +214,6 @@ static inline struct svpwm_abc svpwm_midclamp_sector(fract16_t alpha, fract16_t 
             break;
     }
 
-    return (struct svpwm_abc) { .a = fract16_sat_positive(dutyA), .b = fract16_sat_positive(dutyB), .c = fract16_sat_positive(dutyC) };
+    return (struct svpwm_duty) { .a = fract16_sat_positive(dutyA), .b = fract16_sat_positive(dutyB), .c = fract16_sat_positive(dutyC) };
 }
 
