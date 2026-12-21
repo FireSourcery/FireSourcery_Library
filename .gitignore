@@ -68,8 +68,9 @@ Build/
 .claude/*
 !.claude/settings.local.example.json
 CLAUDE.local.md
-Docs/.notes/
+
 **/.obsidian/
+**/.claudian/
 
 # graphify knowledge graph output (code-only), rebuilt with `graphify update .`
 graphify-out/
