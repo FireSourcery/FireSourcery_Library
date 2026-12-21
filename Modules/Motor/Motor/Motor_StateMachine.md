@@ -317,7 +317,7 @@ id yet.
 
 | Sub-states | File | Entered by | Does | Ends |
 |---|---|---|---|---|
-| `OPEN_LOOP_STATE_PHASE_ALIGN` | `Motor_OpenLoop.c` | `Motor_OpenLoop_SetPhaseAlign`, `Motor_OpenLoop_SetJog` | `Config.VAlign_Pu` on one phase vector, written by the command (`Phase_Align_V`), the outputs on; no `LOOP` | `OPEN_LOOP` inputs; each command enters it again |
+| `OPEN_LOOP_STATE_PHASE_ALIGN` | `Motor_OpenLoop.c` | `Motor_OpenLoop_SetPhaseAlign`, `Motor_OpenLoop_SetJog`, at zero speed feedback | `Config.VAlign_Pu` on one phase vector, written once by the command (`Phase_Align_V`), the outputs on; no `LOOP` | `OPEN_LOOP` inputs; each command enters it again |
 | `OPEN_LOOP_STATE_ANGLE_ALIGN` | `Motor_OpenLoop.c` | `Motor_OpenLoop_SetAngleAlign`, `Motor_OpenLoop_SetAngleAlign_Phase` | T0, then the align command at the set angle (`Motor_FOC_ProcAlignCmd`) | `OPEN_LOOP` inputs |
 | `OPEN_LOOP_STATE_START_UP_ALIGN` → `OPEN_LOOP_STATE_RUN` | `Motor_OpenLoop.c` | `Motor_OpenLoop_StartRunChain`, direction set | V0, start-up align for `Config.AlignTime_Cycles`, then the open-loop angle ramp | `OPEN_LOOP` inputs |
 | `SENSORLESS_ALIGN` → `SENSORLESS_START_UP` | `Motor_Sensorless.c` | `PWM` on `PASSIVE` without lock at zero speed, through `SENSORLESS_COAST` (a `PASSIVE` sub-state, no entry, no `LOOP`) until `PASSIVE` has lasted `MOTOR_SENSORLESS_COAST_CYCLES`; or `Motor_Sensorless_StartRunChain`, no coast; direction set, sensorless the active sensor | V0, start-up align for `AlignTime_Cycles` with the observer converging; then the open-loop ramp, the observer's PLL seeded at the ramp's angle | `RUN` on the observer's lock |

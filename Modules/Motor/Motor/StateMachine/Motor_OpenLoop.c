@@ -52,12 +52,18 @@ static const State_T OPEN_LOOP_STATE_PHASE_ALIGN =
     .NEXT       = NULL,
 };
 
-static State_T * OpenLoop_PhaseAlign(Motor_T * p_motor, state_value_t align)
+static State_T * PhaseAlign(Motor_T * p_motor, Phase_Id_T align)
 {
-    Phase_Align_V(&p_motor->PHASE, (Phase_Id_T)align, VBus_Inv_Pu(p_motor->P_VBUS), _Motor_GetVAlign(p_motor->P_MOTOR));
-    Angle_SetAngle(&p_motor->P_MOTOR->OpenLoopAngle, Phase_AngleOf((Phase_Id_T)align));
+    Phase_Align_V(&p_motor->PHASE, align, VBus_Inv_Pu(p_motor->P_VBUS), _Motor_GetVAlign(p_motor->P_MOTOR));
+    Angle_SetAngle(&p_motor->P_MOTOR->OpenLoopAngle, Phase_AngleOf(align));
     return &OPEN_LOOP_STATE_PHASE_ALIGN;
 }
+
+/*!
+    @brief  PhaseAlign() at standstill only.
+    @remark A fixed vector on a turning rotor has no current loop to bound it.
+*/
+static State_T * OpenLoop_PhaseAlign(Motor_T * p_motor, state_value_t align) { return (Motor_GetSpeedFeedback(p_motor->P_MOTOR) == 0U) ? PhaseAlign(p_motor, (Phase_Id_T)align) : NULL; }
 
 static State_T * OpenLoop_Jog(Motor_T * p_motor, state_value_t direction)
 {

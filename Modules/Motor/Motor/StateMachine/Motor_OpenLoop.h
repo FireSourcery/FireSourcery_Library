@@ -29,12 +29,16 @@ static inline void Motor_OpenLoop_EnterBranch(Motor_T * p_motor, State_T * p_sub
 */
 extern void Motor_OpenLoop_SetPhaseOutput(Motor_T * p_motor, Phase_VOutMode_T mode);
 
-/*! @brief  Config.VAlign_Pu on the vector of align, held; OpenLoopAngle set to it. */
+/*!
+    @brief  Config.VAlign_Pu on the vector of align, held; OpenLoopAngle set to it.
+    @note   Refused while the speed feedback is not zero. The duty is resolved against VBus once, at the command, as the V-mode calibration aligns are.
+*/
 extern void Motor_OpenLoop_SetPhaseAlign(Motor_T * p_motor, Phase_Id_T align);
 
 /*!
     @brief      Motor_OpenLoop_SetPhaseAlign() on the vector 60 degrees from the align held, or on A from none.
     @param[in]  direction - negative: Phase_PrevOf(), CW; zero or positive: Phase_NextOf(), CCW
+    @note       The vector held is read back from the duties (Phase_ReadAlign()): a write over them, such as a V0 phase output, starts the next jog at A.
 */
 extern void Motor_OpenLoop_SetJog(Motor_T * p_motor, int8_t direction);
 
