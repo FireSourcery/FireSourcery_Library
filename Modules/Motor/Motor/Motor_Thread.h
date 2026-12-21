@@ -35,7 +35,6 @@
 #include "Motor_StateMachine.h"
 #include "Motor.h"
 
-#include "Framework/StateMachine/StateMachine_Thread.h"
 #include "Phase/Phase_Types.h"
 
 

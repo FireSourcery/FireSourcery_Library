@@ -211,6 +211,8 @@ They differ in the walk alone. A root-only input may return a leaf in another br
 | | Flat | Leaf-first | Root-first, root only |
 |---|---|---|---|
 | Engine | `_StateMachine.c`, `_StateMachine_*` | `_StateMachine_Tree.c`, `_StateMachine_Branch_*` | `_StateMachine_Tree.c`, `_StateMachine_RootFirst_*`, `_StateMachine_RootOnly_*` |
+| Public inputs | `StateMachine.h` | `StateMachine_Tree.h` | `StateMachine_Tree.h` |
+| Proc compositions | `StateMachine_Thread.h` | `StateMachine_Tree_Thread.h` | `StateMachine_Tree_Thread.h`, root-first only |
 | Node fields read | none of the tree's; asserts `DEPTH == 0` | `P_PARENT`; `DEPTH` in the transition | `P_TOP`, `P_PARENT`; `DEPTH` in the transition |
 | Required on a state | `LOOP` and `P_TRANSITION_TABLE` | nothing | `LOOP` and `P_TRANSITION_TABLE` on each root |
 | Input ids at or above 0x100 | table, by the low 8 bits | mapper | table on the root, mapper below it |

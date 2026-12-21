@@ -30,8 +30,7 @@
 */
 /******************************************************************************/
 #include "MotorController.h"
-#include "Framework/StateMachine/StateMachine.h"
-#include "Framework/StateMachine/_StateMachine_Tree.h"
+#include "Framework/StateMachine/StateMachine_Tree.h"
 
 #include "System/SysTime/SysTime.h"
 

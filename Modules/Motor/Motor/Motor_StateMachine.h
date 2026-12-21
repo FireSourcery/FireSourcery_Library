@@ -33,7 +33,7 @@
 #include "Motor_FOC.h"
 #include "Motor.h"
 
-#include "Framework/StateMachine/StateMachine.h"
+#include "Framework/StateMachine/StateMachine_Tree.h"
 #include "Framework/StateMachine/_StateMachine.h" /* Include the private header to allocate within Motor_Context_T */
 
 #include "System/Critical/Critical.h"
