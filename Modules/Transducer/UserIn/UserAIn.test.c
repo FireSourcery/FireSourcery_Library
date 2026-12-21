@@ -79,15 +79,26 @@ void test_ConfigSet_Mode_Rescales(void)
     Validate
 */
 /******************************************************************************/
-/* An interval under 2 repairs to DISABLED, and keeps the ADC values for correction */
-void test_Validate_ShortInterval_Disables(void)
+/* An interval under 2 reads 0 in either mode, and keeps Config as written */
+void test_ShortInterval_ReadsZero(void)
 {
     UserAIn_InitFrom(&ain, &(UserAIn_Config_T){ .AdcZero = 3000U, .AdcMax = 3001U, .Mode = USER_AIN_MODE_BIPOLAR, });
-    TEST_ASSERT_EQUAL_INT(USER_AIN_MODE_DISABLED, state.Config.Mode);
+    TEST_ASSERT_EQUAL_INT(USER_AIN_MODE_BIPOLAR, state.Config.Mode);
     TEST_ASSERT_EQUAL_UINT16(3000U, state.Config.AdcZero);
     TEST_ASSERT_EQUAL_UINT16(3001U, state.Config.AdcMax);
     TEST_ASSERT_EQUAL_INT32(0, Capture(&ain, 0U));
     TEST_ASSERT_EQUAL_INT32(0, Capture(&ain, 4095U));
+}
+
+/* Calibration written in the wrong order passes through no scale, and the second write restores the input */
+void test_ShortInterval_Recovers(void)
+{
+    UserAIn_InitFrom(&ain, &(UserAIn_Config_T){ .AdcZero = 100U, .AdcMax = 900U, .Mode = USER_AIN_MODE_UNIPOLAR, });
+    UserAIn_Config_Set(&ain, USER_AIN_ZERO_ADCU, 1000);
+    TEST_ASSERT_EQUAL_INT32(0, Capture(&ain, 4000U));
+    UserAIn_Config_Set(&ain, USER_AIN_MAX_ADCU, 4000);
+    TEST_ASSERT_EQUAL_INT(USER_AIN_MODE_UNIPOLAR, state.Config.Mode);
+    TEST_ASSERT_EQUAL_INT32(65535, Capture(&ain, 4000U));
 }
 
 void test_Validate_UnknownMode_Disables(void)
@@ -98,12 +109,14 @@ void test_Validate_UnknownMode_Disables(void)
     TEST_ASSERT_EQUAL_INT32(0, Capture(&ain, 4095U));
 }
 
-/* Calibration that leaves no interval disables the input rather than saturating it */
-void test_SetAdcZero_AboveMax_Disables(void)
+/* A BIPOLAR calibration that leaves no interval reads 0, not the −32768 a saturated scale would give */
+void test_SetAdcZero_AboveMax_ReadsZero(void)
 {
-    UserAIn_InitFrom(&ain, &UNIPOLAR);
-    UserAIn_SetAdcZero(&ain, 4095U);
-    TEST_ASSERT_EQUAL_INT(USER_AIN_MODE_DISABLED, state.Config.Mode);
+    UserAIn_InitFrom(&ain, &BIPOLAR);
+    UserAIn_SetAdcZero(&ain, 4000U);
+    TEST_ASSERT_EQUAL_INT32(0, Capture(&ain, 0U));
+    UserAIn_SetAdcZero(&ain, 2048U);
+    TEST_ASSERT_EQUAL_INT32(-32768, Capture(&ain, 0U));
 }
 
 /******************************************************************************/
@@ -230,9 +243,10 @@ int main(void)
     RUN_TEST(test_Bipolar_Map);
     RUN_TEST(test_Disabled_ReadsZero);
     RUN_TEST(test_ConfigSet_Mode_Rescales);
-    RUN_TEST(test_Validate_ShortInterval_Disables);
+    RUN_TEST(test_ShortInterval_ReadsZero);
+    RUN_TEST(test_ShortInterval_Recovers);
     RUN_TEST(test_Validate_UnknownMode_Disables);
-    RUN_TEST(test_SetAdcZero_AboveMax_Disables);
+    RUN_TEST(test_SetAdcZero_AboveMax_ReadsZero);
     RUN_TEST(test_Hysteresis_Zero_OnOffAdcZero);
     RUN_TEST(test_Hysteresis_Unipolar_Band);
     RUN_TEST(test_Hysteresis_RestNoise_NoEdge);

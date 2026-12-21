@@ -148,15 +148,19 @@ static inline bool UserAIn_IsFallingEdge(UserAIn_T * p_dev) { return _UserAIn_Is
 static inline bool UserAIn_IsEdge(UserAIn_T * p_dev) { return _UserAIn_IsEdgePinEnabled(p_dev->P_EDGE_PIN) ? UserDIn_IsEdge(p_dev->P_EDGE_PIN) : _UserAIn_IsEdge(p_dev->P_STATE); }
 
 /*!
-    @brief  An unknown Mode, or AdcMax − AdcZero < 2, repairs to DISABLED; the ADC values stay for correction.
-    @remark Linear_Fixed_Init() needs an interval of 2 for percent16. DISABLED is the one repair that reads 0 in every mode:
-            a BIPOLAR input on an interval above the ADC range would saturate at −32768.
+    @brief  An unknown Mode repairs to DISABLED.
+    @note   An interval AdcMax − AdcZero < 2 is not repaired here: UserAIn_ReinitScale() reads it as 0, and Config stays as written.
     @see    [UserAIn.md § Modes](UserAIn.md#modes)
 */
 static inline void UserAIn_Config_Validate(UserAIn_Config_T * p_config)
 {
-    if ((p_config->Mode > USER_AIN_MODE_BIPOLAR) || (p_config->AdcMax < p_config->AdcZero + 2U)) { p_config->Mode = USER_AIN_MODE_DISABLED; }
+    if (p_config->Mode > USER_AIN_MODE_BIPOLAR) { p_config->Mode = USER_AIN_MODE_DISABLED; }
 }
+
+/*!
+    @brief  AdcMax − AdcZero ≥ 2: Linear_Fixed_Init() needs an interval of 2 for percent16.
+*/
+static inline bool _UserAIn_Config_HasScale(const UserAIn_Config_T * p_config) { return (p_config->AdcMax >= p_config->AdcZero + 2U); }
 
 /*!
     @brief      A BIPOLAR value's deflection along a direction, in the UNIPOLAR scale: clamp(direction · value · 2, 0, 65535).

@@ -25,6 +25,8 @@ hysteresis band, and mapped by its mode. [UserAIn.h](UserAIn.h) is the API; this
 - **The edge pin gates the chain.** While its switch is open, capture pauses and `UserAIn_GetValue()` reads 0; `Value`
   keeps the last capture.
 - **Edges are `Value` leaving and reaching 0,** unless the edge pin is enabled, which then gives them.
+- **The filter truncates.** A rising reading settles up to 2^`FILTER_SHIFT` − 1 counts below the input; a falling one
+  reaches it. An `OffThreshold_Adcu` of at least that much covers the shortfall at rest.
 
 #### The filter runs on the reading, before the map saturates it.
 A rest reading calibrated as `AdcZero` is noise around it. Saturating first turns every sample below `AdcZero` into 0
@@ -48,9 +50,11 @@ A lever's rest is its center, so calibration at rest, `UserAIn_SetAdcZero()`, se
 and no `AdcCenter` field is needed. The span is symmetric about the rest point: a lever whose travel is shorter on one
 side reaches full scale on that side only.
 
-#### An invalid config repairs to `DISABLED`.
-`UserAIn_Config_Validate()` sets `DISABLED` for an unknown `Mode` or for `AdcMax` − `AdcZero` < 2, which has no
-percent16 scale. `DISABLED` is the one repair that reads 0 in every mode; the ADC values stay as written, for correction.
+#### An interval under 2 reads 0, and keeps the mode.
+`AdcMax` − `AdcZero` < 2 has no percent16 scale, so `UserAIn_ReinitScale()` zeroes the map and every reading is 0.
+Config stays as written: calibration that writes `AdcZero` and `AdcMax` in either order passes through this state and
+comes out of it at the second write. Reading 0 is safe in every mode, where an interval repaired above the ADC range
+would saturate a `BIPOLAR` input at −32768. An unknown `Mode` repairs to `DISABLED`.
 
 ## Zero hysteresis
 

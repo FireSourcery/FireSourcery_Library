@@ -109,14 +109,23 @@ bool UserAIn_PollFallingEdge(UserAIn_T * p_dev, uint16_t value_adcu)
     Config
 */
 /******************************************************************************/
-/* Config in bounds by [UserAIn_Config_Validate] at each input. DISABLED reads no scale */
+/*!
+    @brief  The Units of the Mode. Without a scale, [_UserAIn_Config_HasScale], the Units are 0 and every reading maps to 0.
+    @remark Reading 0 is the one repair safe in every mode, and leaves Config as written, so correcting AdcZero or AdcMax in
+            either order restores the input. A repaired interval would saturate a BIPOLAR input at −32768.
+    @see    [UserAIn.md § Modes](UserAIn.md#modes)
+*/
 void UserAIn_ReinitScale(UserAIn_T * p_dev)
 {
-    switch (p_dev->P_STATE->Config.Mode)
+    p_dev->P_STATE->Units = (Linear_T){0};
+    if (_UserAIn_Config_HasScale(&p_dev->P_STATE->Config) == true)
     {
-        case USER_AIN_MODE_UNIPOLAR:    Linear_Percent16_Init(&p_dev->P_STATE->Units, p_dev->P_STATE->Config.AdcZero, p_dev->P_STATE->Config.AdcMax);  break;
-        case USER_AIN_MODE_BIPOLAR:     Linear_Fract16_Init(&p_dev->P_STATE->Units, p_dev->P_STATE->Config.AdcZero, p_dev->P_STATE->Config.AdcMax);    break;
-        default: break;
+        switch (p_dev->P_STATE->Config.Mode)
+        {
+            case USER_AIN_MODE_UNIPOLAR:    Linear_Percent16_Init(&p_dev->P_STATE->Units, p_dev->P_STATE->Config.AdcZero, p_dev->P_STATE->Config.AdcMax);  break;
+            case USER_AIN_MODE_BIPOLAR:     Linear_Fract16_Init(&p_dev->P_STATE->Units, p_dev->P_STATE->Config.AdcZero, p_dev->P_STATE->Config.AdcMax);    break;
+            default: break;
+        }
     }
 }
 
