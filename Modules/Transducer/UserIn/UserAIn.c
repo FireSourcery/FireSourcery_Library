@@ -28,23 +28,42 @@
 */
 /******************************************************************************/
 #include "UserAIn.h"
+#include "Math/Filter/mov_avg_math.h"
+#include "Math/Hysteresis/hysteresis_math.h"
 
 
 /******************************************************************************/
 /*
-
+    Reading to Value: filter, zero hysteresis, map
 */
 /******************************************************************************/
-static inline uint16_t FilterValue(uint8_t filterShift, uint16_t filteredPrev, uint16_t value)
+/*!
+    @brief  (reading − AdcZero) / (AdcMax − AdcZero), saturated to the mode's scale.
+    @see    [UserAIn.md § The chain](UserAIn.md#the-chain)
+*/
+static int32_t MapValue(const UserAIn_State_T * p_state, uint16_t reading_adcu)
 {
-    return ((uint32_t)value + ((uint32_t)filteredPrev << filterShift)) >> (filterShift + 1U);
+    switch (p_state->Config.Mode)
+    {
+        case USER_AIN_MODE_UNIPOLAR:    return Linear_Percent16_Sat(&p_state->Units, reading_adcu);
+        case USER_AIN_MODE_BIPOLAR:     return Linear_Fract16_Sat(&p_state->Units, reading_adcu);
+        default:                        return 0;
+    }
 }
 
-static inline void CaptureValue(UserAIn_State_T * p_state, uint16_t filter, uint16_t value_adcu)
+/*!
+    @brief  Zero hysteresis on |reading − AdcZero|: on at or above OnThreshold_Adcu, off at or below OffThreshold_Adcu, held between, on the side Value holds.
+*/
+static inline bool IsReadingOn(const UserAIn_State_T * p_state, uint16_t reading_adcu)
 {
-    p_state->RawValue_Adcu = value_adcu;
+    return hysteresis_sign(p_state->Config.OnThreshold_Adcu, p_state->Config.OffThreshold_Adcu, math_sign(p_state->Value), (int32_t)reading_adcu - p_state->Config.AdcZero) != SIGN_ZERO;
+}
+
+static inline void CaptureValue(UserAIn_State_T * p_state, uint8_t filterShift, uint16_t value_adcu)
+{
+    p_state->Reading_Adcu = mov_avgn(1U << filterShift, p_state->Reading_Adcu, value_adcu);
     p_state->ValuePrev = p_state->Value;
-    p_state->Value = FilterValue(filter, p_state->Value, Linear_Percent16_Sat(&p_state->Units, value_adcu));
+    p_state->Value = IsReadingOn(p_state, p_state->Reading_Adcu) ? MapValue(p_state, p_state->Reading_Adcu) : 0;
 }
 
 void UserAIn_CaptureValue(UserAIn_T * p_dev, uint16_t value_adcu)
@@ -90,30 +109,35 @@ bool UserAIn_PollFallingEdge(UserAIn_T * p_dev, uint16_t value_adcu)
     Config
 */
 /******************************************************************************/
-/* Config in bounds by [UserAIn_Config_Validate] at each input */
+/* Config in bounds by [UserAIn_Config_Validate] at each input. DISABLED reads no scale */
 void UserAIn_ReinitScale(UserAIn_T * p_dev)
 {
-    Linear_Percent16_Init(&p_dev->P_STATE->Units, p_dev->P_STATE->Config.AdcZero, p_dev->P_STATE->Config.AdcMax);
+    switch (p_dev->P_STATE->Config.Mode)
+    {
+        case USER_AIN_MODE_UNIPOLAR:    Linear_Percent16_Init(&p_dev->P_STATE->Units, p_dev->P_STATE->Config.AdcZero, p_dev->P_STATE->Config.AdcMax);  break;
+        case USER_AIN_MODE_BIPOLAR:     Linear_Fract16_Init(&p_dev->P_STATE->Units, p_dev->P_STATE->Config.AdcZero, p_dev->P_STATE->Config.AdcMax);    break;
+        default: break;
+    }
 }
 
-/* Calibration commit */
+/* Calibration commit. The rest point is AdcZero in every mode */
 void UserAIn_SetAdcZero(UserAIn_T * p_dev, uint16_t zero_adcu)
 {
     p_dev->P_STATE->Config.AdcZero = zero_adcu;
     UserAIn_Config_Validate(&p_dev->P_STATE->Config);
-    UserAIn_ReinitScale(p_dev);
+    UserAIn_ApplyConfig(p_dev);
 }
 
 /*
     Resolve Config onto runtime state.
-    UseEdgePin is the AIn's enable for its gate pin — the gate pin carries no config of its own.
+    UseEdgePin is the AIn's enable for its gate pin — the gate pin carries no config of its own. DISABLED turns it off.
 */
 void UserAIn_ApplyConfig(UserAIn_T * p_dev)
 {
     UserAIn_ReinitScale(p_dev);
     if (p_dev->P_EDGE_PIN != NULL)
     {
-        if (p_dev->P_STATE->Config.UseEdgePin) { UserDIn_Modal_Enable(p_dev->P_EDGE_PIN); }
+        if (p_dev->P_STATE->Config.UseEdgePin && (p_dev->P_STATE->Config.Mode != USER_AIN_MODE_DISABLED)) { UserDIn_Modal_Enable(p_dev->P_EDGE_PIN); }
         else { UserDIn_Modal_Disable(p_dev->P_EDGE_PIN); }
     }
 }
@@ -121,6 +145,8 @@ void UserAIn_ApplyConfig(UserAIn_T * p_dev)
 
 void UserAIn_InitFrom(UserAIn_T * p_dev, const UserAIn_Config_T * p_config)
 {
+    assert(p_dev->FILTER_SHIFT < 16U);
+
     if (p_config != NULL) { p_dev->P_STATE->Config = *p_config; }
     UserAIn_Config_Validate(&p_dev->P_STATE->Config);
     if (p_dev->P_EDGE_PIN != NULL) { UserDIn_Init(p_dev->P_EDGE_PIN); }
@@ -129,9 +155,9 @@ void UserAIn_InitFrom(UserAIn_T * p_dev, const UserAIn_Config_T * p_config)
     UserAIn_ApplyConfig(p_dev);
 
     /* Initialize state */
-    p_dev->P_STATE->RawValue_Adcu = p_dev->P_STATE->Config.AdcZero;
-    p_dev->P_STATE->Value = Linear_Percent16_Sat(&p_dev->P_STATE->Units, p_dev->P_STATE->Config.AdcZero);
-    p_dev->P_STATE->ValuePrev = p_dev->P_STATE->Value;
+    p_dev->P_STATE->Reading_Adcu = p_dev->P_STATE->Config.AdcZero;
+    p_dev->P_STATE->Value = 0;
+    p_dev->P_STATE->ValuePrev = 0;
 }
 
 void UserAIn_Init(UserAIn_T * p_dev) { UserAIn_InitFrom(p_dev, p_dev->P_NVM_CONFIG); }

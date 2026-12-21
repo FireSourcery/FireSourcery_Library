@@ -28,6 +28,7 @@
     @author FireSourcery
     @brief  Analog input with optional digital enable pin and edge detection
             Potentiometer polling and edge detection
+    @see    [UserAIn.md](UserAIn.md)
 */
 /******************************************************************************/
 #include "UserDIn.h"
@@ -37,18 +38,29 @@
 #include <stdbool.h>
 
 /*!
-    @brief Configuration for UserAIn module
+    @brief  What a reading maps to.
+    @see    [UserAIn.md § Modes](UserAIn.md#modes)
+*/
+typedef enum UserAIn_Mode
+{
+    USER_AIN_MODE_DISABLED,     /*!< Value 0; the edge pin is off */
+    USER_AIN_MODE_UNIPOLAR,     /*!< [AdcZero:AdcMax] to [0:65535], 0 below AdcZero */
+    USER_AIN_MODE_BIPOLAR,      /*!< [AdcZero:AdcMax] to [0:32767], mirrored below AdcZero to [-32768:0] */
+}
+UserAIn_Mode_T;
+
+/*!
+    @brief  Configuration for UserAIn module
 */
 typedef struct UserAIn_Config
 {
     /* Determine Linear_T Units at runtime */
-    uint16_t AdcZero;                   /* Minimum ADC value for 0% */
-    uint16_t AdcMax;                    /* Maximum ADC value for 100% */
+    uint16_t AdcZero;                   /* ADC value for 0, the rest point */
+    uint16_t AdcMax;                    /* ADC value for full scale */
     bool UseEdgePin;            /* User option. */
-    // bool IsEnabled;                  /* Software enable/disable */
-    // uint16_t Threshold;
-    // uint16_t FilterShift;
-    // uint16_t Hysteresis;
+    UserAIn_Mode_T Mode;
+    uint16_t OnThreshold_Adcu;          /*!< |reading − AdcZero| at or above turns the input on. Both 0: on at any reading off AdcZero */
+    uint16_t OffThreshold_Adcu;         /*!< |reading − AdcZero| at or below turns it off */
 }
 UserAIn_Config_T;
 
@@ -59,10 +71,10 @@ UserAIn_Config_T;
 /******************************************************************************/
 typedef struct UserAIn_State
 {
-    uint16_t Value;                     /* Current filtered value. Percent16 by default */
-    uint16_t ValuePrev;                 /* Previous value for edge detection */
-    uint16_t RawValue_Adcu;             /* Raw ADC reading */
-    Linear_T Units;                     /* ADC to percentage conversion */
+    int32_t Value;                      /*!< In the mode's scale: UNIPOLAR [0:65535], BIPOLAR [-32768:32767] */
+    int32_t ValuePrev;                  /* Previous value for edge detection */
+    uint16_t Reading_Adcu;              /*!< The ADC reading, filtered: the filter's state */
+    Linear_T Units;                     /* ADC to Value conversion */
     UserAIn_Config_T Config;            /* Hold for runtime updates */
 }
 UserAIn_State_T;
@@ -77,7 +89,7 @@ typedef const struct UserAIn
     UserDIn_T * P_EDGE_PIN;                 /* Optional digital pin acts as enable gate for analog capture, and edge source for edge detection. */
     UserAIn_State_T * P_STATE;
     const UserAIn_Config_T * P_NVM_CONFIG;  /* Configuration for ADC to percentage conversion */
-    uint8_t FILTER_SHIFT;                   /* Filtering Ratio */
+    uint8_t FILTER_SHIFT;                   /*!< Reading filter, [0:15]: y += (x − y) / 2^FILTER_SHIFT; 0 is no filter */
     // const volatile uint16_t * P_ADC_VALUE; /* optionally Pointer to ADC register/value */
 }
 UserAIn_T;
@@ -106,22 +118,24 @@ static inline bool _UserAIn_IsEdgePinOn(const UserDIn_T * p_pin) { return (p_pin
 /******************************************************************************/
 /*
 */
-static inline bool _UserAIn_IsOn(const UserAIn_State_T * p_state) { return (p_state->Value > 0U); }
-static inline uint16_t _UserAIn_GetValue(const UserAIn_State_T * p_state) { return p_state->Value; }
+static inline bool _UserAIn_IsOn(const UserAIn_State_T * p_state) { return (p_state->Value != 0); }
+static inline int32_t _UserAIn_GetValue(const UserAIn_State_T * p_state) { return p_state->Value; }
 
 /* Edge as threshold */
 static inline bool UserAIn_IsOn(UserAIn_T * p_dev) { return _UserAIn_IsEdgePinPassthrough(p_dev->P_EDGE_PIN) ? _UserAIn_IsOn(p_dev->P_STATE) : false; }
 
-/*! @return Percent16 by default */
-/* Check IsOn on get, rather than overwrite 0 when off, Value remains prev captured value */
-static inline uint16_t UserAIn_GetValue(UserAIn_T * p_dev) { return _UserAIn_IsEdgePinPassthrough(p_dev->P_EDGE_PIN) ? _UserAIn_GetValue(p_dev->P_STATE) : 0; }
+/*!
+    @return UNIPOLAR [0:65535], BIPOLAR [-32768:32767], DISABLED 0
+    @note   0 while the edge pin is off; Value keeps the last capture.
+*/
+static inline int32_t UserAIn_GetValue(UserAIn_T * p_dev) { return _UserAIn_IsEdgePinPassthrough(p_dev->P_EDGE_PIN) ? _UserAIn_GetValue(p_dev->P_STATE) : 0; }
 
 /*
     Analog value only substate without EdgePin
     Valid for full state capture, or handle EdgePin in getter functions
 */
-static inline bool _UserAIn_IsRisingEdge(const UserAIn_State_T * p_state) { return (p_state->ValuePrev <= 0U) && (p_state->Value > 0U); }
-static inline bool _UserAIn_IsFallingEdge(const UserAIn_State_T * p_state) { return (p_state->ValuePrev > 0U) && (p_state->Value <= 0U); }
+static inline bool _UserAIn_IsRisingEdge(const UserAIn_State_T * p_state) { return (p_state->ValuePrev == 0) && (p_state->Value != 0); }
+static inline bool _UserAIn_IsFallingEdge(const UserAIn_State_T * p_state) { return (p_state->ValuePrev != 0) && (p_state->Value == 0); }
 static inline bool _UserAIn_IsEdge(const UserAIn_State_T * p_state) { return (_UserAIn_IsRisingEdge(p_state) || _UserAIn_IsFallingEdge(p_state)); }
 
 /*!
@@ -133,14 +147,26 @@ static inline bool UserAIn_IsRisingEdge(UserAIn_T * p_dev) { return _UserAIn_IsE
 static inline bool UserAIn_IsFallingEdge(UserAIn_T * p_dev) { return _UserAIn_IsEdgePinEnabled(p_dev->P_EDGE_PIN) ? UserDIn_IsFallingEdge(p_dev->P_EDGE_PIN) : _UserAIn_IsFallingEdge(p_dev->P_STATE); }
 static inline bool UserAIn_IsEdge(UserAIn_T * p_dev) { return _UserAIn_IsEdgePinEnabled(p_dev->P_EDGE_PIN) ? UserDIn_IsEdge(p_dev->P_EDGE_PIN) : _UserAIn_IsEdge(p_dev->P_STATE); }
 
-/*
-    AdcMax - AdcZero < 2 has no scale (Linear_Fixed_Init divides by the interval, and needs 2 units of it for percent16).
-    The safe reading for such a config is 0 on every sample: repair to an interval above the ADC range, so every reading saturates low.
+/*!
+    @brief  An unknown Mode, or AdcMax − AdcZero < 2, repairs to DISABLED; the ADC values stay for correction.
+    @remark Linear_Fixed_Init() needs an interval of 2 for percent16. DISABLED is the one repair that reads 0 in every mode:
+            a BIPOLAR input on an interval above the ADC range would saturate at −32768.
+    @see    [UserAIn.md § Modes](UserAIn.md#modes)
 */
 static inline void UserAIn_Config_Validate(UserAIn_Config_T * p_config)
 {
-    if (p_config->AdcMax < p_config->AdcZero + 2U) { p_config->AdcZero = UINT16_MAX - 2U; p_config->AdcMax = UINT16_MAX; }
+    if ((p_config->Mode > USER_AIN_MODE_BIPOLAR) || (p_config->AdcMax < p_config->AdcZero + 2U)) { p_config->Mode = USER_AIN_MODE_DISABLED; }
 }
+
+/*!
+    @brief      A BIPOLAR value's deflection along a direction, in the UNIPOLAR scale: clamp(direction · value · 2, 0, 65535).
+    @param[in]  direction - SIGN_POSITIVE, SIGN_NEGATIVE; SIGN_ZERO reads 0
+    @param[in]  value - [-32768:32767]
+    @return     [0:65535]
+    @remark     Pure, so a value that arrives as a number, such as the protocol lever, splits the same way.
+    @see        [UserAIn.md § Bipolar split](UserAIn.md#bipolar-split)
+*/
+static inline uint16_t UserAIn_BipolarAlong(sign_t direction, int16_t value) { return math_clamp((int32_t)direction * value * 2, 0, UINT16_MAX); }
 
 /******************************************************************************/
 /*
@@ -188,6 +214,9 @@ typedef enum UserAIn_ConfigId
     USER_AIN_ZERO_ADCU,
     USER_AIN_MAX_ADCU,
     USER_AIN_EDGE_PIN_IS_ENABLE,
+    USER_AIN_MODE,                  /* UserAIn_Mode_T */
+    USER_AIN_ON_THRESHOLD_ADCU,
+    USER_AIN_OFF_THRESHOLD_ADCU,
 }
 UserAIn_ConfigId_T;
 
@@ -198,6 +227,9 @@ static inline int _UserAIn_Config_Get(const UserAIn_Config_T * p_config, UserAIn
         case USER_AIN_ZERO_ADCU:            return p_config->AdcZero;
         case USER_AIN_MAX_ADCU:             return p_config->AdcMax;
         case USER_AIN_EDGE_PIN_IS_ENABLE:   return p_config->UseEdgePin;
+        case USER_AIN_MODE:                 return p_config->Mode;
+        case USER_AIN_ON_THRESHOLD_ADCU:    return p_config->OnThreshold_Adcu;
+        case USER_AIN_OFF_THRESHOLD_ADCU:   return p_config->OffThreshold_Adcu;
         default: return 0;
     }
 }
@@ -206,9 +238,12 @@ static inline void _UserAIn_Config_Set(UserAIn_Config_T * p_config, UserAIn_Conf
 {
     switch (configId)
     {
-        case USER_AIN_ZERO_ADCU:            p_config->AdcZero = (uint16_t)value;    break;
-        case USER_AIN_MAX_ADCU:             p_config->AdcMax = (uint16_t)value;     break;
-        case USER_AIN_EDGE_PIN_IS_ENABLE:   p_config->UseEdgePin = (bool)value;     break;
+        case USER_AIN_ZERO_ADCU:            p_config->AdcZero = (uint16_t)value;            break;
+        case USER_AIN_MAX_ADCU:             p_config->AdcMax = (uint16_t)value;             break;
+        case USER_AIN_EDGE_PIN_IS_ENABLE:   p_config->UseEdgePin = (bool)value;             break;
+        case USER_AIN_MODE:                 p_config->Mode = (UserAIn_Mode_T)value;         break;
+        case USER_AIN_ON_THRESHOLD_ADCU:    p_config->OnThreshold_Adcu = (uint16_t)value;   break;
+        case USER_AIN_OFF_THRESHOLD_ADCU:   p_config->OffThreshold_Adcu = (uint16_t)value;  break;
         default: break;
     }
 }
@@ -216,7 +251,7 @@ static inline void _UserAIn_Config_Set(UserAIn_Config_T * p_config, UserAIn_Conf
 
 /*
     Config is owned by the device, loaded from P_NVM_CONFIG on init.
-    Set propagates: ADC bounds rescale the linear units, UseEdgePin re-gates the edge pin.
+    Set propagates: Mode and the ADC bounds rescale the linear units, UseEdgePin and Mode re-gate the edge pin.
 */
 static inline int UserAIn_Config_Get(UserAIn_T * p_dev, UserAIn_ConfigId_T configId) { return _UserAIn_Config_Get(&p_dev->P_STATE->Config, configId); }
 

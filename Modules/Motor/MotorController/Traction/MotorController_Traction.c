@@ -481,8 +481,9 @@ void MotorController_Traction_CaptureDirection(MotorController_T * p_mc, sign_t 
 
 */
 /******************************************************************************/
-static inline uint16_t AInThrottle(MotorController_T * p_mc) { return UserAIn_GetValue(&p_mc->AINS[MOT_AIN_THROTTLE].PIN); }
-static inline uint16_t AInBrake(MotorController_T * p_mc) { return UserAIn_GetValue(&p_mc->AINS[MOT_AIN_BRAKE].PIN); }
+/* Throttle and brake read the UNIPOLAR scale: a BIPOLAR input reads its positive half, never a wrapped negative */
+static inline uint16_t AInThrottle(MotorController_T * p_mc) { return math_max(UserAIn_GetValue(&p_mc->AINS[MOT_AIN_THROTTLE].PIN), 0); }
+static inline uint16_t AInBrake(MotorController_T * p_mc) { return math_max(UserAIn_GetValue(&p_mc->AINS[MOT_AIN_BRAKE].PIN), 0); }
 
 #include "../MotAnalogUser/OptPin/MotorController_SwitchBrake.h"
 void MotorController_Traction_ProcAnalogUser(MotorController_T * p_mc)

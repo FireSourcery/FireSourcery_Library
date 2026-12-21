@@ -29,6 +29,7 @@
     @brief  [Brief description of the file]
 */
 /******************************************************************************/
+#include "Transducer/UserIn/UserAIn.h"
 #include "Math/math_general.h"
 
 #include <stdint.h>
@@ -107,15 +108,12 @@ static inline sign_t Traction_Input_GetDirectionCmd(const Traction_Input_T * p_i
 
 /*
     Lever
-    Magnitude along a reference direction, in [ThrottleValue]/[BrakeValue] scale [0:65535]
+    Along the reference as Throttle, against as Brake, in [ThrottleValue]/[BrakeValue] scale [0:65535]
 */
-static inline uint16_t Traction_LeverAlong(sign_t reference, int16_t lever) { return math_clamp((int32_t)reference * lever * 2, 0, UINT16_MAX); }
-
-/* Along the reference as Throttle, against as Brake */
 static inline void Traction_Input_ResolveLever(Traction_Input_T * p_input, sign_t reference)
 {
-    p_input->ThrottleValue = Traction_LeverAlong(reference, p_input->LeverValue);
-    p_input->BrakeValue = Traction_LeverAlong(0 - reference, p_input->LeverValue);
+    p_input->ThrottleValue = UserAIn_BipolarAlong(reference, p_input->LeverValue);
+    p_input->BrakeValue = UserAIn_BipolarAlong(0 - reference, p_input->LeverValue);
 }
 
 /* Prior to PollCmd */
