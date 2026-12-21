@@ -147,7 +147,7 @@ void Motor_ApplySafeStop(Motor_T * p_motor) { StateMachine_Tree_Input(&p_motor->
     Force disable - the output now, then the transition.
 
     The bridge takes the passive output whether or not the state accepts the release [Motor_ActivatePassiveOutput]:
-    float within the freewheel limit, V0 above it.
+    float within the freewheel limit or under a flag of [MOTOR_FAULT_FLOAT_ONLY], V0 above it.
     @note A floated bridge is unsafe above the rated speed: the back-emf exceeds the bus, the body diodes rectify it
     into the bus, and the braking current is uncontrolled. V0 holds the phases shorted instead.
 

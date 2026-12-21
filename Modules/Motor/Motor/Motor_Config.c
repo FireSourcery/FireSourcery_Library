@@ -43,7 +43,6 @@
 /* optionally resolve as a config field, or get global */
 /* approximate limit without coupling VBusNominal */
 static inline uint16_t _Motor_SpeedRatedLimit(const Motor_Config_T * p_config) { (void)p_config; return Motor_Board_VRated_Pu(); }
-static inline uint16_t _Motor_SpeedFwLimit(const Motor_Config_T * p_config) { (void)p_config; return INT16_MAX; }
 
 /*
     The no-FW reach at the board rating: the voltage circle at Motor_Board_VRated_Pu [Motor_FOC_SpeedVCircleOf_Pu].
@@ -54,11 +53,17 @@ static inline uint16_t _Motor_SpeedFwLimit(const Motor_Config_T * p_config) { (v
 */
 static inline uint16_t _Motor_SpeedVCircleLimit(const Motor_Config_T * p_config) { (void)p_config; return Motor_FOC_SpeedVCircleOf_Pu(Motor_Board_VRated_Pu()); }
 
-/* Speed limit bound on write. Field weakening extends past the circle, as [Motor_FOC_SpeedLimitCeiling_Pu] */
+/*!
+    @brief  The speed ceiling with field weakening enabled, Motor_SpeedFwLimit_Pu(), for the write and the validate ceilings.
+    @remark Out of line: inlined at their four sites it cost 0.45 KB on KE06.
+*/
+__attribute__((noinline)) uint16_t Motor_Config_SpeedFwLimit_Pu(const Motor_Config_T * p_config) { return Motor_SpeedFwLimit_Pu(&p_config->Electrical); }
+
+/* Speed limit bound on write. Field weakening extends past the circle to [Motor_Config_SpeedFwLimit_Pu], as [Motor_FOC_SpeedLimitCeiling_Pu] */
 static inline uint16_t _Motor_SpeedLimitCeiling(const Motor_Config_T * p_config)
 {
 #if defined(MOTOR_FOC_FIELD_WEAKENING_ENABLE)
-    return Motor_FieldWeakening_IsEnabled(&p_config->FieldWeakening) ? _Motor_SpeedFwLimit(p_config) : _Motor_SpeedVCircleLimit(p_config);
+    return Motor_FieldWeakening_IsEnabled(&p_config->FieldWeakening) ? Motor_Config_SpeedFwLimit_Pu(p_config) : _Motor_SpeedVCircleLimit(p_config);
 #else
     return _Motor_SpeedVCircleLimit(p_config);
 #endif

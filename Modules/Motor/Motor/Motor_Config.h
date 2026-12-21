@@ -50,6 +50,7 @@ extern void Motor_Config_ValidateSpeed(Motor_Config_T * p_config, uint16_t speed
 extern void Motor_Config_ValidateVAlign(Motor_Config_T * p_config);
 extern void Motor_Config_ValidateFw(Motor_Config_T * p_config);
 extern void Motor_Config_ValidateFwSensorMode(Motor_Config_T * p_config);
+extern uint16_t Motor_Config_SpeedFwLimit_Pu(const Motor_Config_T * p_config);
 
 
 /******************************************************************************/

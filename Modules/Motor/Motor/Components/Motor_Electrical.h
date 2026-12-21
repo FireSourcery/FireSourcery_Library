@@ -102,6 +102,14 @@ static inline uint32_t Motor_Lq_PuTurn(const Motor_Electrical_T * p_electrical) 
 static inline void Motor_SetLd_PuTurn(Motor_Electrical_T * p_electrical, uint32_t ld_turn) { p_electrical->LdInv = angle_freq_of_l_pu(MOTOR_ANGLE_FREQ_MAX, Motor_Board_VMaxVolts(), Motor_Board_IMaxAmps(), ld_turn); }
 static inline void Motor_SetLq_PuTurn(Motor_Electrical_T * p_electrical, uint32_t lq_turn) { p_electrical->LqInv = angle_freq_of_l_pu(MOTOR_ANGLE_FREQ_MAX, Motor_Board_VMaxVolts(), Motor_Board_IMaxAmps(), lq_turn); }
 
+/*!
+    @brief  I_sc_pu = ψ / Ld / I_base. The current a shorted winding settles at where ω · Ld >> Rs: what V0 draws at speed.
+    @return Q15 of the board base, unsaturated: past 1.0 where the current passes the base
+    @pre    Motor_Electrical_IsValid()
+    @see    [motor_electrical_math.md § Inductance as a rate](../../Docs/Design/motor_electrical_math.md#inductance-as-a-rate)
+*/
+static inline uint64_t Motor_Isc_Pu(const Motor_Electrical_T * p_electrical) { return i_sc_pu_of_angle_freq(Motor_Board_IMaxAmps(), p_electrical->PsiInv, p_electrical->LdInv); }
+
 /* ψ_a = (L_aa − L_ab)·i_a = [L_ls + (L_A − L_B) + (L_A − L_B)/2]·i_a = Ld·i_a */
 
 
@@ -197,6 +205,13 @@ static inline angle_freq_t _Motor_Electrical_RateOfSi(int32_t si, uint32_t scale
 /* The speed at a phase-peak back-EMF, speed_pu = 2 · v_pu, saturated at the speed base: the feedback saturates there too [Angle_ResolveSpeed_Pu] */
 static inline uint16_t Motor_SpeedOfVPhase_Pu(ufract16_t vPhase) { return math_min((uint32_t)vPhase * FRACT16_SCALE / MOTOR_SPEED_BASE_V_PU, INT16_MAX); }
 
+/*!
+    @brief  speed_pu = 2 · V_RATED_pu / √3. The speed at which the line-to-line back-EMF reaches the board's rated voltage.
+    @remark A floated bridge rectifies the back-EMF into the bus whatever the bus holds: up to this speed that stays within the rating.
+    @see    [StateMachineOverview.exp.md § Motor](../../Docs/Design/StateMachineOverview.exp.md#motor)
+*/
+static inline uint16_t Motor_SpeedEmfLimit_Pu(void) { return Motor_SpeedOfVPhase_Pu(fract16_mul(Motor_Board_VRated_Pu(), FRACT16_1_DIV_SQRT3)); }
+
 
 /*
     Speed Pu base scaled to V_pu, bounds PID input.  optionally User interface use angle dt.
@@ -238,6 +253,20 @@ static inline ufract16_t Motor_FieldWeakening_IsMax(const Motor_FieldWeakeningTu
 static inline ufract16_t Motor_FieldWeakening_IdLimit(const Motor_FieldWeakeningTuning_T * p_tuning) { return math_min(p_tuning->IfwLimit, Motor_Board_IRatedFw_Pu()); }
 static inline ufract16_t Motor_FieldWeakening_IqLimit(const Motor_FieldWeakeningTuning_T * p_tuning) { return fract16_vector_component(Motor_FieldWeakening_IdLimit(p_tuning), Motor_Board_IRatedPeak_Pu()); }
 static inline bool Motor_FieldWeakening_IsEnabled(const Motor_FieldWeakeningTuning_T * p_tuning) { return (Motor_FieldWeakening_IdLimit(p_tuning) > 0U); }
+
+/*!
+    @brief  V0 holds at any speed: the model is set, and the short-circuit current is within the board's rated peak.
+    @note   Not checked: the transient above the steady current on entering V0, and the motor's demagnetization current.
+*/
+static inline bool Motor_IsIscWithinRated(const Motor_Electrical_T * p_electrical) { return Motor_Electrical_IsValid(p_electrical) && (Motor_Isc_Pu(p_electrical) <= Motor_Board_IRatedPeak_Pu()); }
+
+/*!
+    @brief  The speed ceiling with field weakening enabled: the speed base where V0 holds at any speed, else Motor_SpeedEmfLimit_Pu().
+    @note   A ceiling of the speed limits, which act on the speed loop: a torque or voltage command is not held to it.
+    @remark Past the back-EMF limit a floated bridge rectifies above the rating, so a fault there must be able to hold V0.
+    @see    [StateMachineOverview.exp.md § Motor](../../Docs/Design/StateMachineOverview.exp.md#motor)
+*/
+static inline uint16_t Motor_SpeedFwLimit_Pu(const Motor_Electrical_T * p_electrical) { return Motor_IsIscWithinRated(p_electrical) ? INT16_MAX : Motor_SpeedEmfLimit_Pu(); }
 
 
 static inline Motor_UnitBasis_T Motor_UnitBasis_Board(void) { return (Motor_UnitBasis_T) { .V = Motor_Board_VMaxVolts(), .I = Motor_Board_IMaxAmps(), .F = MOTOR_ANGLE_FREQ_MAX }; }

@@ -87,7 +87,7 @@ MSM_MACHINE · one per motor · PWM thread, 20 kHz
 │   └── encoder START_UP → … → RUN · ALIGN → VALIDATE_ALIGN → VALIDATE_CLOSED_LOOP
 ├── CALIBRATION          V0 on entry; each procedure returns to the bare root
 │   └── ELECTRICAL · ADC zero · HALL · SIN_COS · ENCODER_HOMING_ALIGN → ENCODER_HOMING
-└── FAULT                float, or V0 above the freewheel limit
+└── FAULT                float, or V0 above the freewheel limit; float at any speed on a bridge fault
 ```
 
 ## Motor
@@ -125,7 +125,7 @@ stateDiagram-v2
 | `INTERVENTION` | the current loop on the sub-state's reference, whatever `FeedbackMode` says | PWM |
 | `OPEN_LOOP` | align, start-up and open-loop run; the sensor chains hand off to `RUN` | V0 until a sub-state drives |
 | `CALIBRATION` | one procedure at a time | V0; after a procedure, what it left |
-| `FAULT` | latches `Motor_FaultFlags_T`: `Overheat`, `PositionSensor`, `InitCheck`, `RequestV0`, `SafeStopTimeout` | float; V0 above the freewheel limit |
+| `FAULT` | latches `Motor_FaultFlags_T`: `Overheat`, `PositionSensor`, `InitCheck`, `RequestV0`, `SafeStopTimeout`, `Bridge` | float; V0 above the freewheel limit, unless `Bridge` is set |
 
 - Release is `Z` or `0`: `PASSIVE` within the freewheel limit, else `SPEED_ZERO`.
 - Feedback lost in `RUN` or `INTERVENTION`: the sensor's fallback where it has one (sensorless, as a build option),

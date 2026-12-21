@@ -217,6 +217,7 @@ typedef union Motor_FaultFlags
 
         uint16_t RequestV0      : 1U;   /* Non-latching, held by the requester. A request: FAULT resolves it by speed, V0 above the freewheel limit, float within */
         uint16_t SafeStopTimeout : 1U;  /* [INTERVENTION_STATE_SAFE_STOP] did not reach zero speed in time. After RequestV0, to keep its bit */
+        uint16_t Bridge         : 1U;   /*!< A switch cannot be trusted to hold V0: a shorted switch, a desaturation trip. Set by the board's detection, latched until cleared */
     };
     uint16_t Value;
 }
@@ -227,6 +228,15 @@ static const Motor_FaultFlags_T MOTOR_FAULT_POSITION_SENSOR  = { .PositionSensor
 static const Motor_FaultFlags_T MOTOR_FAULT_INIT_CHECK       = { .InitCheck      = 1U };
 
 static const Motor_FaultFlags_T MOTOR_FAULT_REQUEST_V0       = { .RequestV0 = 1U };
+static const Motor_FaultFlags_T MOTOR_FAULT_BRIDGE           = { .Bridge    = 1U };
+
+/*!
+    @brief  The flags whose fault floats at any speed: V0 would conduct through the failed bridge.
+    @note   Every other flag resolves by speed, Motor_ActivatePassiveOutput().
+    @note   Set one from below the PWM ISR, as every motor input: a set that preempts Fault_Proc can be followed by its V0.
+    @see    [StateMachineOverview.exp.md § Motor](../Docs/Design/StateMachineOverview.exp.md#motor)
+*/
+static const Motor_FaultFlags_T MOTOR_FAULT_FLOAT_ONLY       = { .Bridge    = 1U };
 
 
 /*!
@@ -600,7 +610,7 @@ static inline int32_t Motor_GetVSpeed_Pu(Motor_T * p_motor) { return fract16_mul
     alternatively:
         the live bus alone (the prior form): with the bus disconnected the test sits on its edge while the bus rises
         min(live, VNominal): V0 also above nominal on a charged pack, where a float is safe
-        min(live, Motor_Board_VRated_Pu): the board rating as the cap [ShortCircuitFwBound]
+        min(live, Motor_Board_VRated_Pu): the board rating as the cap [Motor_SpeedEmfLimit_Pu]
         a fixed reference alone: floats into a lower live bus, uncontrolled charging
         Motor_SpeedRated_Pu (the rated form): floats past the onset whenever VBus < 0.866 VNominal
     The configured ψ, not the actual: VSpeedAdjustment is not applied. It scales the back-EMF only down (<= 1, the resume match), which would raise the limit.
@@ -611,11 +621,20 @@ static inline uint16_t Motor_GetSpeedFreewheelLimit_Pu(Motor_T * p_motor) { retu
 /* Out of line [Motor.c]: read at a dozen transition sites, inlined it cost 0.6 KB on KE06 */
 extern bool Motor_IsSpeedFreewheelLimitRange(Motor_T * p_motor);
 
-/* The passive output: float within the freewheel limit, V0 above it - there the back-emf exceeds the bus, and a floated bridge rectifies it into the bus */
-static inline void Motor_ActivatePassiveOutput(Motor_T * p_motor) { if (Motor_IsSpeedFreewheelLimitRange(p_motor) == true) { Phase_Deactivate(&p_motor->PHASE); } else { Phase_ActivateV0(&p_motor->PHASE); } }
+/*! @brief A set fault forbids V0, MOTOR_FAULT_FLOAT_ONLY. */
+static inline bool Motor_IsFaultFloatOnly(const Motor_Context_T * p_motor) { return ((p_motor->FaultFlags.Value & MOTOR_FAULT_FLOAT_ONLY.Value) != 0U); }
+
+/*!
+    @brief  The passive output floats: within the freewheel limit, or at any speed under a fault that forbids V0.
+    @remark Wraps Motor_IsSpeedFreewheelLimitRange(), which the transitions read by speed alone.
+*/
+static inline bool Motor_IsPassiveFloat(Motor_T * p_motor) { return Motor_IsFaultFloatOnly(p_motor->P_MOTOR) || Motor_IsSpeedFreewheelLimitRange(p_motor); }
+
+/* The passive output: float where [Motor_IsPassiveFloat], else V0 - above the freewheel limit the back-emf exceeds the bus, and a floated bridge rectifies it into the bus */
+static inline void Motor_ActivatePassiveOutput(Motor_T * p_motor) { if (Motor_IsPassiveFloat(p_motor) == true) { Phase_Deactivate(&p_motor->PHASE); } else { Phase_ActivateV0(&p_motor->PHASE); } }
 
 /* Escalate only: a float pushed past the freewheel limit takes V0, which holds until the state's input or exit. Each control cycle of a hold state [Fault_Proc, Passive_Proc] */
-static inline void Motor_ProcFreewheelLimit(Motor_T * p_motor) { if ((Motor_IsSpeedFreewheelLimitRange(p_motor) == false) && (Phase_IsFloat(&p_motor->PHASE) == true)) { Phase_ActivateV0(&p_motor->PHASE); } }
+static inline void Motor_ProcFreewheelLimit(Motor_T * p_motor) { if ((Motor_IsPassiveFloat(p_motor) == false) && (Phase_IsFloat(&p_motor->PHASE) == true)) { Phase_ActivateV0(&p_motor->PHASE); } }
 
 
 
