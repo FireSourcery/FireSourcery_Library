@@ -121,8 +121,8 @@ static inline int32_t MotAnalogUser_VarId_GetAsInput(MotorController_T * p_mc, M
     int32_t value = 0;
     switch (id)
     {
-        case MOT_ANALOG_USER_THROTTLE:           value = p_mc->AINS[MOT_AIN_THROTTLE].PIN.P_STATE->RawValue_Adcu;                        break;
-        case MOT_ANALOG_USER_BRAKE:              value = p_mc->AINS[MOT_AIN_BRAKE].PIN.P_STATE->RawValue_Adcu;                           break;
+        case MOT_ANALOG_USER_THROTTLE:           value = p_mc->AINS[MOT_AIN_THROTTLE].PIN.P_STATE->Reading_Adcu;                         break;
+        case MOT_ANALOG_USER_BRAKE:              value = p_mc->AINS[MOT_AIN_BRAKE].PIN.P_STATE->Reading_Adcu;                            break;
         case MOT_ANALOG_USER_THROTTLE_DIN:       value = _UserAIn_IsEdgePinOn(p_mc->AINS[MOT_AIN_THROTTLE].PIN.P_EDGE_PIN);              break;
         case MOT_ANALOG_USER_BRAKE_DIN:          value = _UserAIn_IsEdgePinOn(p_mc->AINS[MOT_AIN_BRAKE].PIN.P_EDGE_PIN);                 break;
         case MOT_ANALOG_USER_SWITCH_BRAKE_DIN:

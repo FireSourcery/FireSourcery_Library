@@ -119,7 +119,7 @@ Get reads 0, Set returns `INVALID_ID`. No Type enum, no Dart enum.
 | 8 USER_DIN_STATE | `UserDIn_Var_GetInstance` | `READ_ONLY` | none | `Instance < MOT_USER_DIN_COUNT`, else 0 | `UserDIn_VarId_T` 2 | in-step |
 | 9 USER_DIN_CONFIG | `UserDIn_Config_GetInstance` | `UserDIn_Config_SetInstance` | IsConfig | `Instance < MOT_USER_DIN_COUNT`, else dropped, OK | `UserDIn_ConfigId_T` 3 | in-step |
 | 10 USER_AIN_STATE | 0, commented out | `READ_ONLY` | none | — | — | n/a |
-| 11 USER_AIN_CONFIG | 0, commented out | no case: `INVALID_ID` | IsConfig | — | `UserAIn_ConfigId_T` 3 | missing |
+| 11 USER_AIN_CONFIG | 0, commented out | no case: `INVALID_ID` | IsConfig | — | `UserAIn_ConfigId_T` 6 | missing |
 
 ## Prefix V_MONITOR (5), `MotorController_VarType_VMonitor_T`
 
