@@ -142,6 +142,7 @@ stateDiagram-v2
     state OPEN_LOOP {
         direction TB
         state "bare OPEN_LOOP" as OL_BARE
+        state "OPEN_LOOP_STATE_PHASE_ALIGN" as PHASE_ALIGN
         state "OPEN_LOOP_STATE_ANGLE_ALIGN" as ANGLE_ALIGN
         state "OPEN_LOOP_STATE_START_UP_ALIGN" as OL_SU_ALIGN
         state "OPEN_LOOP_STATE_RUN" as OL_RUN
@@ -149,6 +150,8 @@ stateDiagram-v2
         state "SENSORLESS_START_UP" as SL_START_UP
         state "SENSORLESS_FALLBACK" as SL_FALLBACK
         [*] --> OL_BARE
+        OL_BARE --> PHASE_ALIGN: Motor_OpenLoop_SetPhaseAlign, Motor_OpenLoop_SetJog
+        PHASE_ALIGN --> PHASE_ALIGN: SetPhaseAlign, SetJog
         OL_BARE --> ANGLE_ALIGN: Motor_OpenLoop_SetAngleAlign
         OL_BARE --> OL_SU_ALIGN: Motor_OpenLoop_StartRunChain, direction set, V0 first
         OL_SU_ALIGN --> OL_RUN: NEXT, AlignTime_Cycles elapsed
@@ -169,8 +172,10 @@ stateDiagram-v2
   `NULL` and a foreign pointer leave for `PASSIVE`, the root pointer re-enters the bare root.
 - `Motor_Sensor_StartUpState` names the chain `PASSIVE` enters on `PWM` without feedback: `SENSORLESS_COAST` or
   `SENSORLESS_ALIGN` when the sensorless adapter is the active sensor, `NULL` for every other sensor.
-- `ANGLE_ALIGN` and `OPEN_LOOP_STATE_RUN` have no `NEXT`: they leave on the root's inputs only.
-- `Motor_OpenLoop_SetPhaseOutput` and `Motor_OpenLoop_SetJog` are commands on the root that return `NULL`: no leaf.
+- `PHASE_ALIGN`, `ANGLE_ALIGN` and `OPEN_LOOP_STATE_RUN` have no `NEXT`: they leave on the root's inputs only.
+- Every `OPEN_LOOP` command is published on the root, so it runs from any leaf of the branch: `SetPhaseAlign` and
+  `SetJog` reach `PHASE_ALIGN` from every other `OPEN_LOOP` leaf too, not drawn.
+- `Motor_OpenLoop_SetPhaseOutput` is a command on the root that returns `NULL`: no leaf.
 
 ## OPEN_LOOP: encoder chains
 
@@ -295,6 +300,7 @@ target; the leaf's `ON_SPEED` and `ON_PHASE` actions; the input slots the state 
 
 | Leaf | ENTRY output | ENTRY timer | ENTRY matches / seeds | LOOP | Duty | NEXT → target | ON_SPEED | ON_PHASE | Inputs mapped |
 |---|---|---|---|---|---|---|---|---|---|
+| `OPEN_LOOP_STATE_PHASE_ALIGN` | outputs on; the duty written by the command (`Phase_Align_V`) | | `OpenLoopAngle` set by the command | | no | none | | | none |
 | `OPEN_LOOP_STATE_ANGLE_ALIGN` | T0 | | `Motor_FOC_StartAlignCmd`; `OpenLoopAngle` set by the command | `Motor_FOC_ProcAlignCmd` | yes | none | | | none |
 | `OPEN_LOOP_STATE_START_UP_ALIGN` | V0, by the command handler before the transition | T=`AlignTime_Cycles` | `Motor_FOC_StartStartUpAlign` | `Motor_FOC_ProcStartUpAlign` | yes | timer → `OPEN_LOOP_STATE_RUN` | | | none |
 | `OPEN_LOOP_STATE_RUN` | | | `Motor_FOC_StartOpenLoop` | `Motor_FOC_ProcOpenLoop` | yes | none | | | none |
@@ -323,7 +329,7 @@ target; the leaf's `ON_SPEED` and `ON_PHASE` actions; the input slots the state 
 | Leaf | Entered by | Where it must be sent from |
 |---|---|---|
 | `SENSORLESS_COAST`, `SENSORLESS_ALIGN` | `PHASE_OUTPUT` `PWM` on `PASSIVE` (`Motor_Sensor_StartUpState`); `Motor_Sensorless_StartRunChain` (`Motor_OpenLoop_EnterBranch`, `SENSORLESS_ALIGN` directly) | `PASSIVE`, speed 0, direction set, the sensorless adapter active |
-| `OPEN_LOOP_STATE_ANGLE_ALIGN`, `OPEN_LOOP_STATE_START_UP_ALIGN` | `Motor_OpenLoop_SetAngleAlign`, `Motor_OpenLoop_SetAngleAlign_Phase`; `Motor_OpenLoop_StartRunChain` (`MOTOR_OPEN_LOOP_RUN_ENABLE` or a debug build) | the `OPEN_LOOP` branch |
+| `OPEN_LOOP_STATE_PHASE_ALIGN`, `OPEN_LOOP_STATE_ANGLE_ALIGN`, `OPEN_LOOP_STATE_START_UP_ALIGN` | `Motor_OpenLoop_SetPhaseAlign`, `Motor_OpenLoop_SetJog`; `Motor_OpenLoop_SetAngleAlign`, `Motor_OpenLoop_SetAngleAlign_Phase`; `Motor_OpenLoop_StartRunChain` (`MOTOR_OPEN_LOOP_RUN_ENABLE` or a debug build) | the `OPEN_LOOP` branch |
 | encoder `START_UP`; `ALIGN`, `VALIDATE_ALIGN`, `VALIDATE_CLOSED_LOOP` | `Motor_Encoder_StartUpChain` (on `PASSIVE`); `Motor_Encoder_StartAlignZero`, `Motor_Encoder_StartValidateAlign`, `Motor_Encoder_StartValidateClosedLoop` (on `OPEN_LOOP`) | `PASSIVE` at speed 0; the `OPEN_LOOP` branch |
 | `TORQUE_ZERO`, `SPEED_ZERO`, `SAFE_STOP` | `Motor_ApplyTorqueZero`, `Motor_ApplySpeedZero`, `Motor_ApplySafeStop`; a release above the freewheel limit (`SPEED_ZERO`) | `RUN` or the `INTERVENTION` branch; `SAFE_STOP` refuses |
 | `CALIBRATION_STATE_ELECTRICAL`, `CALIBRATION_STATE`, `CALIBRATION_STATE_HALL`, `CALIBRATION_STATE_SIN_COS` | `Motor_Calibration_StartElectrical` (`MOTOR_CALIBRATION_ELECTRICAL_ENABLE` or a debug build), `Motor_ADC_Calibrate`, `Motor_Hall_Calibrate` / `Motor_Hall_Cmd`, `Motor_SinCos_Calibrate` / `Motor_SinCos_Cmd` | the `CALIBRATION` branch |
@@ -340,7 +346,7 @@ target; the leaf's `ON_SPEED` and `ON_PHASE` actions; the input slots the state 
   `Motor_Encoder_StartValidateAlign`, `Motor_Encoder_StartValidateClosedLoop` and `Motor_Encoder_StartHoming` have no
   caller in the library or the board tree; the chains they start are drawn as defined.
 - `CALIBRATION_STATE_SIN_COS` sets `PositionSensor` without entering `FAULT`; Hall and homing enter it. Drawn as coded.
-- `Motor_Calibration_StartHome`, the tuning leaves and `OPEN_LOOP_STATE_PHASE_ALIGN` are stubs or commented out: not drawn.
+- `Motor_Calibration_StartHome` and the tuning leaves are stubs or commented out: not drawn.
 - `SENSORLESS_RUN` (sequence B) is commented out: not drawn.
 - The cycle count behind `AlignTime_Cycles`, `MOTOR_SENSORLESS_COAST_CYCLES` (1000 ms) and the watchdog depends on the
   board's `MOTOR_CONTROL_FREQ`; the sheet gives the time.
