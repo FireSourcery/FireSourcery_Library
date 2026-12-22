@@ -26,7 +26,7 @@ static State_T * OpenLoop_PhaseOutput(Motor_T * p_motor, state_value_t mode)
 void Motor_OpenLoop_SetPhaseOutput(Motor_T * p_motor, Phase_VOutMode_T mode)
 {
     static const StateMachine_TransitionCmd_T OPEN_LOOP_CMD_PHASE_OUTPUT = { .P_START = &MOTOR_STATE_OPEN_LOOP, .NEXT = (State_Input_T)OpenLoop_PhaseOutput, };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_PHASE_OUTPUT, mode);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_PHASE_OUTPUT, mode);
 }
 
 
@@ -73,7 +73,7 @@ static State_T * OpenLoop_Jog(Motor_T * p_motor, state_value_t direction)
 void Motor_OpenLoop_SetPhaseAlign(Motor_T * p_motor, Phase_Id_T align)
 {
     static const StateMachine_TransitionCmd_T OPEN_LOOP_CMD_PHASE_ALIGN = { .P_START = &MOTOR_STATE_OPEN_LOOP, .NEXT = (State_Input_T)OpenLoop_PhaseAlign, };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_PHASE_ALIGN, align);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_PHASE_ALIGN, align);
 }
 
 void Motor_OpenLoop_SetJog(Motor_T * p_motor, int8_t direction)

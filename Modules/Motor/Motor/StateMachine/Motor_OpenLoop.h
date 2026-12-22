@@ -14,13 +14,13 @@
 
 
 /*! @brief  The bare OPEN_LOOP, from PASSIVE at zero speed. */
-static inline void Motor_OpenLoop_Enter(Motor_T * p_motor) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_OPEN_LOOP, (uintptr_t)&MOTOR_STATE_OPEN_LOOP); }
+static inline void Motor_OpenLoop_Enter(Motor_T * p_motor) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_OPEN_LOOP, (uintptr_t)&MOTOR_STATE_OPEN_LOOP); }
 
 /*! @brief  PASSIVE, from any OPEN_LOOP state. */
-static inline void Motor_OpenLoop_Exit(Motor_T * p_motor) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_OPEN_LOOP, (uintptr_t)NULL); }
+static inline void Motor_OpenLoop_Exit(Motor_T * p_motor) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_OPEN_LOOP, (uintptr_t)NULL); }
 
 /*! @brief  An OPEN_LOOP sub-state directly, from PASSIVE at zero speed, for a command that begins at one. */
-static inline void Motor_OpenLoop_EnterBranch(Motor_T * p_motor, State_T * p_subState) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_OPEN_LOOP, (uintptr_t)p_subState); }
+static inline void Motor_OpenLoop_EnterBranch(Motor_T * p_motor, State_T * p_subState) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_OPEN_LOOP, (uintptr_t)p_subState); }
 
 
 /*!

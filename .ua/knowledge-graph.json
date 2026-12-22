@@ -23710,9 +23710,9 @@
       "complexity": "simple"
     },
     {
-      "id": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputAsyncTransition",
+      "id": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputAsyncTransition",
       "type": "function",
-      "name": "StateMachine_Tree_InputAsyncTransition",
+      "name": "StateMachine_HSM_InputAsyncTransition",
       "filePath": "Framework/StateMachine/StateMachine.h",
       "lineRange": [
         248,
@@ -23728,9 +23728,9 @@
       "complexity": "simple"
     },
     {
-      "id": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputSyncTransition",
+      "id": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputSyncTransition",
       "type": "function",
-      "name": "StateMachine_Tree_InputSyncTransition",
+      "name": "StateMachine_HSM_InputSyncTransition",
       "filePath": "Framework/StateMachine/StateMachine.h",
       "lineRange": [
         257,
@@ -23745,15 +23745,15 @@
       "complexity": "simple"
     },
     {
-      "id": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_Input",
+      "id": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_Input",
       "type": "function",
-      "name": "StateMachine_Tree_Input",
+      "name": "StateMachine_HSM_Input",
       "filePath": "Framework/StateMachine/StateMachine.h",
       "lineRange": [
         268,
         271
       ],
-      "summary": "Default input entry for hierarchical machines; forwards to StateMachine_Tree_InputAsyncTransition.",
+      "summary": "Default input entry for hierarchical machines; forwards to StateMachine_HSM_InputAsyncTransition.",
       "tags": [
         "hierarchical-state-machine",
         "input",
@@ -23762,9 +23762,9 @@
       "complexity": "simple"
     },
     {
-      "id": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InvokeTransition",
+      "id": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InvokeTransition",
       "type": "function",
-      "name": "StateMachine_Tree_InvokeTransition",
+      "name": "StateMachine_HSM_InvokeTransition",
       "filePath": "Framework/StateMachine/StateMachine.h",
       "lineRange": [
         280,
@@ -23780,9 +23780,9 @@
       "complexity": "simple"
     },
     {
-      "id": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputRootFirst",
+      "id": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputRootFirst",
       "type": "function",
-      "name": "StateMachine_Tree_InputRootFirst",
+      "name": "StateMachine_HSM_InputRootFirst",
       "filePath": "Framework/StateMachine/StateMachine.h",
       "lineRange": [
         292,
@@ -23798,9 +23798,9 @@
       "complexity": "simple"
     },
     {
-      "id": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputRootOnly",
+      "id": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputRootOnly",
       "type": "function",
-      "name": "StateMachine_Tree_InputRootOnly",
+      "name": "StateMachine_HSM_InputRootOnly",
       "filePath": "Framework/StateMachine/StateMachine.h",
       "lineRange": [
         301,
@@ -64218,84 +64218,84 @@
     },
     {
       "source": "file:Framework/StateMachine/StateMachine.h",
-      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputAsyncTransition",
+      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputAsyncTransition",
       "type": "contains",
       "direction": "forward",
       "weight": 1
     },
     {
       "source": "file:Framework/StateMachine/StateMachine.h",
-      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputAsyncTransition",
+      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputAsyncTransition",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
       "source": "file:Framework/StateMachine/StateMachine.h",
-      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputSyncTransition",
+      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputSyncTransition",
       "type": "contains",
       "direction": "forward",
       "weight": 1
     },
     {
       "source": "file:Framework/StateMachine/StateMachine.h",
-      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputSyncTransition",
+      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputSyncTransition",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
       "source": "file:Framework/StateMachine/StateMachine.h",
-      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_Input",
+      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_Input",
       "type": "contains",
       "direction": "forward",
       "weight": 1
     },
     {
       "source": "file:Framework/StateMachine/StateMachine.h",
-      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_Input",
+      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_Input",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
       "source": "file:Framework/StateMachine/StateMachine.h",
-      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InvokeTransition",
+      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InvokeTransition",
       "type": "contains",
       "direction": "forward",
       "weight": 1
     },
     {
       "source": "file:Framework/StateMachine/StateMachine.h",
-      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InvokeTransition",
+      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InvokeTransition",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
       "source": "file:Framework/StateMachine/StateMachine.h",
-      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputRootFirst",
+      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputRootFirst",
       "type": "contains",
       "direction": "forward",
       "weight": 1
     },
     {
       "source": "file:Framework/StateMachine/StateMachine.h",
-      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputRootFirst",
+      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputRootFirst",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
       "source": "file:Framework/StateMachine/StateMachine.h",
-      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputRootOnly",
+      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputRootOnly",
       "type": "contains",
       "direction": "forward",
       "weight": 1
     },
     {
       "source": "file:Framework/StateMachine/StateMachine.h",
-      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputRootOnly",
+      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputRootOnly",
       "type": "exports",
       "direction": "forward",
       "weight": 0.8
@@ -64329,35 +64329,35 @@
       "weight": 0.7
     },
     {
-      "source": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputAsyncTransition",
+      "source": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputAsyncTransition",
       "target": "function:Framework/StateMachine/_StateMachine_Tree.c:_StateMachine_Branch_CallInput",
       "type": "calls",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputSyncTransition",
+      "source": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputSyncTransition",
       "target": "function:Framework/StateMachine/_StateMachine_Tree.c:_StateMachine_Branch_ApplyAsyncInput",
       "type": "calls",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InvokeTransition",
+      "source": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InvokeTransition",
       "target": "function:Framework/StateMachine/_StateMachine_Tree.c:_StateMachine_InvokeTraverseTransition",
       "type": "calls",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputRootFirst",
+      "source": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputRootFirst",
       "target": "function:Framework/StateMachine/_StateMachine_Tree.c:_StateMachine_RootFirst_CallInput",
       "type": "calls",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputRootOnly",
+      "source": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputRootOnly",
       "target": "function:Framework/StateMachine/_StateMachine_Tree.c:_StateMachine_RootOnly_CallInput",
       "type": "calls",
       "direction": "forward",
@@ -64378,7 +64378,7 @@
       "weight": 0.6
     },
     {
-      "source": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InvokeTransition",
+      "source": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InvokeTransition",
       "target": "class:Framework/StateMachine/StateMachine.h:StateMachine_TransitionCmd_T",
       "type": "depends_on",
       "direction": "forward",
@@ -79709,14 +79709,14 @@
     },
     {
       "source": "function:Framework/StateMachine/Extension/_StateMachine_FaultState.c:StateMachine_SetFault",
-      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputAsyncTransition",
+      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputAsyncTransition",
       "type": "calls",
       "direction": "forward",
       "weight": 0.8
     },
     {
       "source": "function:Framework/StateMachine/Extension/_StateMachine_FaultState.c:StateMachine_ClearFault",
-      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_Tree_InputAsyncTransition",
+      "target": "function:Framework/StateMachine/StateMachine.h:StateMachine_HSM_InputAsyncTransition",
       "type": "calls",
       "direction": "forward",
       "weight": 0.8

@@ -3929,7 +3929,7 @@
           "lineCount": 1
         },
         {
-          "name": "StateMachine_Tree_InputAsyncTransition",
+          "name": "StateMachine_HSM_InputAsyncTransition",
           "owner": "",
           "params": [
             "p_this",
@@ -3941,7 +3941,7 @@
           "lineCount": 8
         },
         {
-          "name": "StateMachine_Tree_InputSyncTransition",
+          "name": "StateMachine_HSM_InputSyncTransition",
           "owner": "",
           "params": [
             "p_this",
@@ -3965,7 +3965,7 @@
           "lineCount": 4
         },
         {
-          "name": "StateMachine_Tree_Input",
+          "name": "StateMachine_HSM_Input",
           "owner": "",
           "params": [
             "p_this",
@@ -3977,7 +3977,7 @@
           "lineCount": 4
         },
         {
-          "name": "StateMachine_Tree_InvokeTransition",
+          "name": "StateMachine_HSM_InvokeTransition",
           "owner": "",
           "params": [
             "p_this",
@@ -3989,7 +3989,7 @@
           "lineCount": 8
         },
         {
-          "name": "StateMachine_Tree_InputRootFirst",
+          "name": "StateMachine_HSM_InputRootFirst",
           "owner": "",
           "params": [
             "p_this",
@@ -4001,7 +4001,7 @@
           "lineCount": 8
         },
         {
-          "name": "StateMachine_Tree_InputRootOnly",
+          "name": "StateMachine_HSM_InputRootOnly",
           "owner": "",
           "params": [
             "p_this",
