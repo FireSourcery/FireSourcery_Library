@@ -100,14 +100,12 @@ extern const State_T MOTOR_STATE_FAULT;
 typedef enum Motor_StateInput
 {
     MOTOR_STATE_INPUT_FAULT,            /* Toggle Fault */
-    MOTOR_STATE_INPUT_PHASE_OUTPUT,     /* [Phase_VOutMode_T] Map to Run/Release */
-    // MOTOR_STATE_INPUT_CONTROL_MODE,  /* split form inverter state, unify enable disable,   openloop phase out */
+    MOTOR_STATE_INPUT_PHASE_OUTPUT,     /* [Phase_VOutMode_T] Map to Run/Release, double as control mode */
     MOTOR_STATE_INPUT_FEEDBACK_MODE,    /* [FeedbackMode_T]  */
     MOTOR_STATE_INPUT_DIRECTION,        /* [Motor_Direction_T] */
     MOTOR_STATE_INPUT_OPEN_LOOP,        /* OpenLoop Cmd */
     MOTOR_STATE_INPUT_CALIBRATION,      /* Calibration Cmd */
     // MOTOR_STATE_INPUT_STATE_CMD,     /* Transition Cmd, common entry for Stop, Start */
-    // MOTOR_STATE_INPUT_USER_BUFFER,
     MOTOR_STATE_INPUT_INTERVENTION,     /* [State_T *] INTERVENTION sub-state */
     MOTOR_TRANSITION_TABLE_LENGTH,
 }

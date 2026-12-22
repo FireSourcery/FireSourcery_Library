@@ -20,6 +20,7 @@ On trial since 2026-12-19; each line below is the owner's unless it says otherwi
 - **Each folder's `README.md` holds that folder's rule:** what belongs in it, the test that decides, and its entry shape. This table only routes.
 - **A note that spans modules goes to a Docs folder too,** since no one source folder is its place.
 - **A note beside the source lets a reader understand quickly what that code does.** It states what is the case and carries no history. Where a module's note ends and a feature's begins is not settled: Sensorless's notes went to `Design/Sensorless/` as the example.
+- **A note beside the source can be keyed by concept,** one section per equation or idea its functions share, which their doc blocks link (2026-12-21). Source names kept in one place, such as a summary table or an implementation section, leave the rest readable as theory. If that rest is pure theory, it moves to `Modules/Motor/Docs/`. The first: [svpwm_math.md](../Motor/Math/svpwm_math.md) beside `svpwm_math.h`, an example and not a template; each note takes the structure its material needs.
 - **The owner picks which existing notes move.** Moving every note into Design folders was tried on 2026-12-18 and undone the next day. A central `Docs/Modules/` folder, mirroring the source paths, is rejected for now.
 - **Move a note with [Scripts/move_docs.py](../../../Scripts/README.md),** which rewrites the links to it and the links in it.
 - A sheet's detail and record, `Topic.exp.md`, stays with its `Topic.md` until the form is dropped.

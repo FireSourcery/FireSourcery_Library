@@ -6,7 +6,7 @@
 /*!
     @file   svpwm_math.h
     @brief  SVPWM pure math functions.
-    @see    [ModulationLimit.md](../../Docs/Design/ModulationLimit.md)
+    @see    [svpwm_math.md](svpwm_math.md)
 */
 /******************************************************************************/
 #include "Math/Fixed/fract16.h"
@@ -29,6 +29,7 @@ struct svpwm_duty { ufract16_t a, b, c; };
     @brief      Midclamp, the null time shared equally between O111 and O000.
     @param[in]  vA, vB, vC - normalized to VBus as 1.0F, [-1/sqrt3:1/sqrt3]
     @return     [0:32767]
+    @see        [svpwm_math.md § Zero Sequence](svpwm_math.md#zero-sequence)
 */
 static inline struct svpwm_duty svpwm_midclamp(fract16_t vA, fract16_t vB, fract16_t vC)
 {
@@ -49,7 +50,7 @@ static inline struct svpwm_duty svpwm_midclamp(fract16_t vA, fract16_t vB, fract
     @param[in]  vA, vB, vC - normalized to VBus as 1.0F, [-1/sqrt3:1/sqrt3]
     @param[in]  k - [0:32768] <=> [0:1], the share of the null time at O111
     @return     [0:32767]
-    @see        [ModulationLimit.md § Zero-sequence placement](../../Docs/Design/ModulationLimit.md#zero-sequence-placement)
+    @see        [svpwm_math.md § Zero Sequence](svpwm_math.md#zero-sequence)
 */
 static inline struct svpwm_duty svpwm_clamp(fract16_t vA, fract16_t vB, fract16_t vC, ufract16_t k)
 {
@@ -67,7 +68,7 @@ static inline struct svpwm_duty svpwm_clamp(fract16_t vA, fract16_t vB, fract16_
     @param[in]  dutyCeiling - [0:32767]
     @return     [0:32767]
     @remark     vZero is linear in k, so clamping vZero holds k, without the division.
-    @see        [ModulationLimit.md § Zero-sequence placement](../../Docs/Design/ModulationLimit.md#zero-sequence-placement)
+    @see        [svpwm_math.md § Ceiling](svpwm_math.md#ceiling)
 */
 static inline struct svpwm_duty svpwm_midclamp_ceiling(fract16_t vA, fract16_t vB, fract16_t vC, ufract16_t dutyCeiling)
 {
@@ -91,7 +92,7 @@ static inline struct svpwm_duty svpwm_midclamp_ceiling(fract16_t vA, fract16_t v
     @return     fract16, truncated, keeping the window
     @note       One floating-point expression, for precompile values.
     @remark     The highest duty over a cycle under svpwm_clamp() is k + (1 − k)·√3·r; r is that solved for the window.
-    @see        [ModulationLimit.md § The window sets the modulation limit](../../Docs/Design/ModulationLimit.md#the-window-sets-the-modulation-limit)
+    @see        [svpwm_math.md § Window](svpwm_math.md#window)
 */
 #define SVPWM_CLAMP_RADIUS_OF_WINDOW(Window, Period, K) FRACT16((1.0F - (float)(Window) / (float)(Period) / (1.0F - (float)(K))) / 1.73205080756887729F)
 
@@ -102,7 +103,7 @@ static inline struct svpwm_duty svpwm_midclamp_ceiling(fract16_t vA, fract16_t v
 /*!
     @brief      fract16 of a constant, rounded to nearest, in a constant expression.
     @remark     FRACT16_SQRT3_DIV_2 and FRACT16_1_DIV_SQRT3 are objects, not constant expressions, so the macros round their own to the same values.
-    @see        [ModulationLimit.md § The radius for a window](../../Docs/Design/ModulationLimit.md#the-radius-for-a-window-svpwm_mathh)
+    @see        [svpwm_math.md § Constant Expressions](svpwm_math.md#constant-expressions)
 */
 #define _SVPWM_FRACT16_OF(x)    ((int32_t)((x) * FRACT16_SCALE + 0.5))
 #define _SVPWM_SQRT3_DIV_2      _SVPWM_FRACT16_OF(0.86602540378443865)
@@ -115,7 +116,7 @@ static inline struct svpwm_duty svpwm_midclamp_ceiling(fract16_t vA, fract16_t v
 /*!
     @brief      The highest duty that leaves the low-side window Window in each Period: 1 − Window/Period, rounded down to keep the window.
     @param      Window, Period - in one unit, ns or timer ticks
-    @see        [ModulationLimit.md § The radius for a window](../../Docs/Design/ModulationLimit.md#the-radius-for-a-window-svpwm_mathh)
+    @see        [svpwm_math.md § Window](svpwm_math.md#window)
 */
 #define SVPWM_DUTY_PEAK_OF_WINDOW(Window, Period)                               ((int32_t)((int64_t)FRACT16_SCALE * ((Period) - (Window)) / (Period)))
 #define SVPWM_MIDCLAMP_RADIUS_OF_WINDOW(Window, Period)                         SVPWM_MIDCLAMP_RADIUS(SVPWM_DUTY_PEAK_OF_WINDOW(Window, Period))
@@ -127,6 +128,7 @@ static inline struct svpwm_duty svpwm_midclamp_ceiling(fract16_t vA, fract16_t v
     @brief      The highest duty svpwm_midclamp() writes over a cycle at radius r, at each line-to-line peak: 1/2 + (√3/2)·r.
     @param[in]  radius - |v| normalized to VBus as 1.0F, [0:1/sqrt3]
     @return     [1/2:1]
+    @see        [svpwm_math.md § Highest Duty](svpwm_math.md#highest-duty)
 */
 static inline ufract16_t svpwm_midclamp_duty_peak(ufract16_t radius)  { return FRACT16_1_DIV_2 + fract16_mul(radius, FRACT16_SQRT3_DIV_2); }
 
@@ -134,6 +136,7 @@ static inline ufract16_t svpwm_midclamp_duty_peak(ufract16_t radius)  { return F
     @brief      The largest radius at which midclamp's highest duty stays at or under dutyPeak, the inverse of svpwm_midclamp_duty_peak(): (2·dutyPeak − 1) / √3.
     @param[in]  dutyPeak - [1/2:1]
     @return     [0:1/sqrt3]
+    @see        [svpwm_math.md § Highest Duty](svpwm_math.md#highest-duty)
 */
 static inline ufract16_t svpwm_midclamp_radius(ufract16_t dutyPeak) { return SVPWM_MIDCLAMP_RADIUS(dutyPeak); }
 
@@ -142,7 +145,7 @@ static inline ufract16_t svpwm_midclamp_radius(ufract16_t dutyPeak) { return SVP
     @param[in]  dutyPeak - [1/2:1]
     @param[in]  dutyCeiling - [0:32767]
     @return     [0:1/sqrt3]
-    @see        [ModulationLimit.md § The radius for a window](../../Docs/Design/ModulationLimit.md#the-radius-for-a-window-svpwm_mathh)
+    @see        [svpwm_math.md § Highest Duty](svpwm_math.md#highest-duty)
 */
 static inline ufract16_t svpwm_midclamp_ceiling_radius(ufract16_t dutyPeak, ufract16_t dutyCeiling)
 {
@@ -154,6 +157,7 @@ struct _svpwm_abc { int32_t a, b, c; };
 
 /*!
     @brief      svpwm_midclamp() without the 1/2 duty offset.
+    @see        [svpwm_math.md § Zero Sequence](svpwm_math.md#zero-sequence)
 */
 static inline struct _svpwm_abc svpwm_midclamp_transform(fract16_t vA, fract16_t vB, fract16_t vC)
 {
