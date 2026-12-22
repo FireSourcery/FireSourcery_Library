@@ -87,7 +87,7 @@
 
 // // void Motor_Calibration_EnterTuning(Motor_T * p_motor)
 // // {
-// //     StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_CALIBRATION, (uintptr_t)&CALIBRATION_STATE_TUNING);
+// //     StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_CALIBRATION, (uintptr_t)&CALIBRATION_STATE_TUNING);
 // // }
 
 // static State_T * Tuning_Start(Motor_T * p_motor, state_value_t value) { (void)p_motor; (void)value; return &CALIBRATION_STATE_TUNING; }
@@ -95,7 +95,7 @@
 // void Motor_Calibration_EnterTuning(Motor_T * p_motor)
 // {
 //     static StateMachine_TransitionCmd_T CMD = { .P_START = &MOTOR_STATE_CALIBRATION, .NEXT = (State_Input_T)Tuning_Start };
-//     StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0U);
+//     StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0U);
 // }
 
 
@@ -208,7 +208,7 @@
 
 // // void Motor_Calibration_EnterTuning(Motor_T * p_motor)
 // // {
-// //     StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_CALIBRATION, (uintptr_t)&CALIBRATION_STATE_TUNING);
+// //     StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_CALIBRATION, (uintptr_t)&CALIBRATION_STATE_TUNING);
 // // }
 
 // static State_T * AutoTuning_Start(Motor_T * p_motor, state_value_t value) { (void)p_motor; (void)value; return &CALIBRATION_STATE_AUTO_TUNING; }
@@ -216,7 +216,7 @@
 // void Motor_Calibration_EnterAutoTuning(Motor_T * p_motor)
 // {
 //     static StateMachine_TransitionCmd_T CMD = { .P_START = &MOTOR_STATE_CALIBRATION, .NEXT = (State_Input_T)AutoTuning_Start };
-//     StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0U);
+//     StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0U);
 // }
 
 
@@ -332,9 +332,9 @@ void Motor_Calibration_StartHome(Motor_T * p_motor)
 {
 #if defined(MOTOR_CALIBRATION_HOMING_ENABLE) || !defined(NDEBUG)
     // static const StateMachine_TransitionCmd_T CALIBRATION_STATE_HOMING_TRANSITION = { .P_START = &MOTOR_STATE_CALIBRATION, .NEXT = (State_Input_T)Homing_Start, };
-    // StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &CALIBRATION_STATE_HOMING_TRANSITION, 0U);
+    // StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &CALIBRATION_STATE_HOMING_TRANSITION, 0U);
 
-    // StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_CALIBRATION, (uintptr_t)&CALIBRATION_STATE_HOMING);
+    // StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_CALIBRATION, (uintptr_t)&CALIBRATION_STATE_HOMING);
 #else
     (void)p_motor;
 #endif
@@ -383,7 +383,7 @@ void Motor_Calibration_StartHome(Motor_T * p_motor)
 // void Motor_Calibration_StartAngleAlign(Motor_T * p_motor, angle16_t angle)
 // {
 //     static const StateMachine_TransitionCmd_T CMD = { .P_START = &MOTOR_STATE_CALIBRATION, .NEXT = (State_Input_T)Calibration_AngleAlign, };
-//     StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, angle);
+//     StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, angle);
 // }
 
 // void Motor_Calibration_SetAngleAlign_Phase(Motor_T * p_motor, Phase_Id_T align)

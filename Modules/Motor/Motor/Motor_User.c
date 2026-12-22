@@ -41,7 +41,7 @@
 
     Motor State Machine Thread Safety
     State Proc in PWM thread.
-    User Input [StateMachine_Tree_Input] in Main thread.
+    User Input [StateMachine_HSM_Input] in Main thread.
 
     Sync Mode -
         Inputs do not directly proc transition, set for sync proc
@@ -72,13 +72,13 @@
     Release stays in ready mode.
 */
 /******************************************************************************/
-inline void Motor_ActivateControl(Motor_T * p_motor) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_PHASE_OUTPUT, PHASE_VOUT_PWM); }
+inline void Motor_ActivateControl(Motor_T * p_motor) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_PHASE_OUTPUT, PHASE_VOUT_PWM); }
 
-inline void Motor_ReleaseVZ(Motor_T * p_motor) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_PHASE_OUTPUT, PHASE_VOUT_Z); }
+inline void Motor_ReleaseVZ(Motor_T * p_motor) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_PHASE_OUTPUT, PHASE_VOUT_Z); }
 
-inline void Motor_ReleaseV0(Motor_T * p_motor) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_PHASE_OUTPUT, PHASE_VOUT_0); }
+inline void Motor_ReleaseV0(Motor_T * p_motor) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_PHASE_OUTPUT, PHASE_VOUT_0); }
 
-inline void Motor_ApplyControlState(Motor_T * p_motor, Phase_VOutMode_T state) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_PHASE_OUTPUT, state); }
+inline void Motor_ApplyControlState(Motor_T * p_motor, Phase_VOutMode_T state) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_PHASE_OUTPUT, state); }
 
 
 /******************************************************************************/
@@ -107,7 +107,7 @@ inline void Motor_ApplyControlState(Motor_T * p_motor, Phase_VOutMode_T state) {
 */
 inline void Motor_ApplyFeedbackMode(Motor_T * p_motor, Motor_FeedbackMode_T mode)
 {
-    if (mode.Value != p_motor->P_MOTOR->FeedbackMode.Value) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_FEEDBACK_MODE, mode.Value); }
+    if (mode.Value != p_motor->P_MOTOR->FeedbackMode.Value) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_FEEDBACK_MODE, mode.Value); }
 }
 
 
@@ -123,7 +123,7 @@ inline void Motor_ApplyFeedbackMode(Motor_T * p_motor, Motor_FeedbackMode_T mode
 */
 void Motor_ApplyVirtualDirection(Motor_T * p_motor, Motor_Direction_T direction)
 {
-    if (direction != Motor_Direction(p_motor->P_MOTOR)) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_DIRECTION, direction); }
+    if (direction != Motor_Direction(p_motor->P_MOTOR)) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_DIRECTION, direction); }
 }
 
 /* calibrated positive or ccw */
@@ -138,9 +138,9 @@ void Motor_ApplyUserDirection(Motor_T * p_motor, Motor_Direction_T direction) { 
 /******************************************************************************/
 #include "StateMachine/Motor_Intervention.h"
 /* From Run or Intervention */
-void Motor_ApplyTorqueZero(Motor_T * p_motor) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_INTERVENTION, (uintptr_t)&INTERVENTION_STATE_TORQUE_ZERO); }
-void Motor_ApplySpeedZero(Motor_T * p_motor) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_INTERVENTION, (uintptr_t)&INTERVENTION_STATE_SPEED_ZERO); }
-void Motor_ApplySafeStop(Motor_T * p_motor) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_INTERVENTION, (uintptr_t)&INTERVENTION_STATE_SAFE_STOP); }
+void Motor_ApplyTorqueZero(Motor_T * p_motor) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_INTERVENTION, (uintptr_t)&INTERVENTION_STATE_TORQUE_ZERO); }
+void Motor_ApplySpeedZero(Motor_T * p_motor) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_INTERVENTION, (uintptr_t)&INTERVENTION_STATE_SPEED_ZERO); }
+void Motor_ApplySafeStop(Motor_T * p_motor) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_INTERVENTION, (uintptr_t)&INTERVENTION_STATE_SAFE_STOP); }
 
 /******************************************************************************/
 /*!

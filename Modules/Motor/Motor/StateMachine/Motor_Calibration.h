@@ -37,8 +37,8 @@
 /*
     Use inputId - Maps to multiple state. Substates use TransitionInput_T check for Parent State only
 */
-static inline void Motor_Calibration_Enter(Motor_T * p_motor) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_CALIBRATION, (uintptr_t)&MOTOR_STATE_CALIBRATION); }
-static inline void Motor_Calibration_Exit(Motor_T * p_motor) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_CALIBRATION, (uintptr_t)NULL); }
+static inline void Motor_Calibration_Enter(Motor_T * p_motor) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_CALIBRATION, (uintptr_t)&MOTOR_STATE_CALIBRATION); }
+static inline void Motor_Calibration_Exit(Motor_T * p_motor) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_CALIBRATION, (uintptr_t)NULL); }
 
 /*  for Cmds that begin with a substate */
 // static void Motor_Calibration_EnterBranch(Motor_T * p_motor, State_T * p_subState) { _StateMachine_Branch_EnterSubstate(&p_motor->STATE_MACHINE, &MOTOR_STATE_CALIBRATION, p_subState); }

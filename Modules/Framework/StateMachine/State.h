@@ -124,8 +124,10 @@ typedef State_Input_T(*State_InputMapper_T)(state_input_t inputId);
    Generic Value Accessors
    Value access without state transition
    Inputs mapping to a single state, can simply check State ID
+   Experimental: compiled without [NDEBUG] only
 */
 /******************************************************************************/
+#ifndef NDEBUG
 /* Cmd, non transition input + return value */
 /* DataInput, Internal Input */
 typedef uint8_t state_cmd_t;
@@ -151,6 +153,7 @@ typedef void(*State_SetField_T)(void * p_context, state_value_t field, state_val
 /* Field ids preserved across state. group ids may be adapted */
 typedef uint8_t state_accessor_t;
 typedef const struct State_Accessor { State_GetField_T GET; State_SetField_T SET; } State_Accessor_T;
+#endif
 
 
 
@@ -217,12 +220,14 @@ typedef const struct State
     */
     const State_Action_T * P_ACTION_TABLE; /* Internal event */
 
-    // todo
+    /* Experimental: compiled without [NDEBUG] only */
+#ifndef NDEBUG
     const State_Cmd_T * P_CMD_TABLE; /* Internal Transition with return status */
     const State_Accessor_T * P_ACCESSOR_TABLE; /* Virtual getter setter */
 
     /* const sub-TYPE context */
     const void * P_ADAPTER; /* Maybe more convenient than inheritance */
+#endif
 
     /*
         [Hierarchical State Machine]

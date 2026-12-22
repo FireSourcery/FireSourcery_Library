@@ -79,7 +79,7 @@ void Motor_OpenLoop_SetPhaseAlign(Motor_T * p_motor, Phase_Id_T align)
 void Motor_OpenLoop_SetJog(Motor_T * p_motor, int8_t direction)
 {
     static const StateMachine_TransitionCmd_T OPEN_LOOP_CMD_JOG = { .P_START = &MOTOR_STATE_OPEN_LOOP, .NEXT = (State_Input_T)OpenLoop_Jog, };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_JOG, direction);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_JOG, direction);
 }
 
 
@@ -123,7 +123,7 @@ static State_T * OpenLoop_AngleAlign(Motor_T * p_motor, state_value_t angle)
 void Motor_OpenLoop_SetAngleAlign(Motor_T * p_motor, angle16_t angle)
 {
     static const StateMachine_TransitionCmd_T OPEN_LOOP_CMD_ANGLE_ALIGN = { .P_START = &MOTOR_STATE_OPEN_LOOP, .NEXT = (State_Input_T)OpenLoop_AngleAlign, };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_ANGLE_ALIGN, angle);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_ANGLE_ALIGN, angle);
 }
 
 void Motor_OpenLoop_SetAngleAlign_Phase(Motor_T * p_motor, Phase_Id_T align) { Motor_OpenLoop_SetAngleAlign(p_motor, Phase_AngleOf(align)); }
@@ -199,6 +199,6 @@ void Motor_OpenLoop_StartRunChain(Motor_T * p_motor)
 {
 #if defined(MOTOR_OPEN_LOOP_RUN_ENABLE) || !defined(NDEBUG)
     static const StateMachine_TransitionCmd_T OPEN_LOOP_CMD_RUN = { .P_START = &MOTOR_STATE_OPEN_LOOP, .NEXT = (State_Input_T)OpenLoop_StartUpRun, };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_RUN, 0);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_RUN, 0);
 #endif
 }

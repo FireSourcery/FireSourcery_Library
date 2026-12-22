@@ -369,7 +369,7 @@ void Motor_Calibration_StartElectrical(Motor_T * p_motor)
 {
 #if defined(MOTOR_CALIBRATION_ELECTRICAL_ENABLE) || !defined(NDEBUG)
     static const StateMachine_TransitionCmd_T CMD = { .P_START = &MOTOR_STATE_CALIBRATION, .NEXT = (State_Input_T)Electrical_Start, };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0U);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0U);
 #else
     (void)p_motor;
 #endif

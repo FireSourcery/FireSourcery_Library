@@ -192,8 +192,9 @@ static inline void _State_Input(State_Active_T * p_active, void * p_context, sta
 
 
 /******************************************************************************/
-/* Accessor */
+/* Accessor. Experimental: compiled without [NDEBUG] only */
 /******************************************************************************/
+#ifndef NDEBUG
 static inline state_value_t _State_Cmd(State_Cmd_T cmd, void * p_context, state_value_t value) { return (cmd != NULL) ? cmd(p_context, value) : 0; }
 static inline state_value_t State_Cmd(State_T * p_state, void * p_context, state_cmd_t id, state_value_t value) { return _State_Cmd(p_state->P_CMD_TABLE[id], p_context, value); }
 
@@ -202,6 +203,7 @@ static inline state_value_t State_GetValue(State_T * p_state, void * p_context, 
 
 static inline void _State_Setter(State_SetField_T setter, void * p_context, state_value_t field, state_value_t value) { if (setter != NULL) setter(p_context, field, value); }
 static inline void State_SetValue(State_T * p_state, void * p_context, state_accessor_t id, state_value_t field, state_value_t value) { _State_Setter(p_state->P_ACCESSOR_TABLE[id].SET, p_context, field, value); }
+#endif
 
 
 // static inline state_value_t State_Data(State_T * p_state, void * p_context, size_t id) { return p_state->P_DATA_VECTOR[id](p_context); }

@@ -1,4 +1,4 @@
-#include "StateMachine.h"
+#include "StateMachine_HSM.h"
 
 /* Fault State Template/Generic */
 
@@ -65,13 +65,13 @@ StateMachine_FaultCmd_T;
 /* Pass only delta flags — handler applies OR FaultSet / AND-NOT FaultClear atomically */
 void  StateMachine_SetFault(const StateMachine_T * p_stateMachine, state_value_t faultFlags)
 {
-    StateMachine_Tree_InputAsyncTransition(&p_stateMachine, FaultState_FaultId(p_stateMachine), (StateMachine_FaultCmd_T) { .FaultSet = faultFlags }.Value);
+    StateMachine_HSM_InputAsyncTransition(&p_stateMachine, FaultState_FaultId(p_stateMachine), (StateMachine_FaultCmd_T) { .FaultSet = faultFlags }.Value);
     // if (StateMachine_IsFault(p_stateMachine) == false) { StateMachine_ForceTransition(p_stateMachine, FaultState(p_stateMachine)); }
 }
 
 void  StateMachine_ClearFault(const StateMachine_T * p_stateMachine, state_value_t faultFlags)
 {
-    StateMachine_Tree_InputAsyncTransition(&p_stateMachine, FaultState_FaultId(p_stateMachine), (StateMachine_FaultCmd_T) { .FaultClear = faultFlags }.Value);
+    StateMachine_HSM_InputAsyncTransition(&p_stateMachine, FaultState_FaultId(p_stateMachine), (StateMachine_FaultCmd_T) { .FaultClear = faultFlags }.Value);
     // if (StateMachine_IsFault(p_stateMachine) == true) { StateMachine_ForceTransition(p_stateMachine, p_stateMachine->P_MACHINE->P_STATE_INITIAL); }
 }
 
