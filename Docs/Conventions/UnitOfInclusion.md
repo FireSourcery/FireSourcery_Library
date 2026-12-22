@@ -21,8 +21,8 @@ The state machine, `Modules/Framework/StateMachine/`: a file per mode at each la
 | Layer | Flat, with the base | Hierarchical |
 |---|---|---|
 | Engine | `_StateMachine.h`, `_StateMachine.c` | `_StateMachine_Tree.h`, `_StateMachine_Tree.c` |
-| Inputs | `StateMachine.h` | `StateMachine_Tree.h` |
-| Proc compositions | `StateMachine_Thread.h` | `StateMachine_Tree_Thread.h` |
+| Inputs | `StateMachine.h` | `StateMachine_HSM.h` |
+| Proc compositions | `StateMachine_Thread.h` | `StateMachine_HSM_Thread.h` |
 
 ## From
 

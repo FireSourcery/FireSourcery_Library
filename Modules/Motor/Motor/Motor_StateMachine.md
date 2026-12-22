@@ -16,8 +16,8 @@ side on (V0), `PWM` drives the bridge. T0 is 50 % duty on every phase (`Phase_Ac
 | `LOOP`, then `NEXT`, leaf first | `Motor_PWM_Thread` → `_Motor_StateMachine` | every control cycle, `MOTOR_CONTROL_FREQ` (20 kHz by default; a board may run the PWM thread every second PWM period, so one cycle is two periods) |
 | `ON_SPEED` action | `Motor_PollSpeed`, after the speed capture | the speed tick, 1 kHz (`MOTOR_SPEED_LOOP_FREQ`) |
 | `ON_PHASE` action | mapped under `MOTOR_I_FEEDBACK_ON_PHASE` only; the dispatch (`_StateMachine_ActionInput` with `ON_PHASE`, in `Motor_ADC.h` and `Motor_Thread.h`) is commented out, so no thread sends it | — |
-| Inputs | main thread, `StateMachine_Tree_Input` | the handler and the transition run on the call |
-| Transition commands | main thread, `StateMachine_Tree_InvokeTransition` | on the call |
+| Inputs | main thread, `StateMachine_HSM_Input` | the handler and the transition run on the call |
+| Transition commands | main thread, `StateMachine_HSM_InvokeTransition` | on the call |
 
 - The PWM thread captures the rotor angle, runs the state machine, then the sensor's stator capture
   (`Motor_CaptureStator`, sensorless builds) and the speed tick. Each control cycle then counts one tick of

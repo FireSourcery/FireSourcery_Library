@@ -32,7 +32,7 @@
 /* part of Motor_StateMachine */
 
 
-/* StateMachine_Tree_InvokeTransition from any OpenLoop State */
+/* StateMachine_HSM_InvokeTransition from any OpenLoop State */
 
 /******************************************************************************/
 /*
@@ -53,7 +53,7 @@ static State_T * OpenLoop_PhaseOutput(Motor_T * p_motor, state_value_t phaseStat
 void Motor_OpenLoop_SetPhaseOutput(Motor_T * p_motor, Phase_VOutMode_T phase)
 {
     static const StateMachine_TransitionCmd_T OPEN_LOOP_CMD_PHASE = { .P_START = &MOTOR_STATE_OPEN_LOOP, .NEXT = (State_Input_T)OpenLoop_PhaseOutput, };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_PHASE, phase);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_PHASE, phase);
 }
 
 /*
@@ -75,7 +75,7 @@ static State_T * OpenLoop_Jog(Motor_T * p_motor, state_value_t direction)
 void Motor_OpenLoop_SetJog(Motor_T * p_motor, int8_t direction)
 {
     static const StateMachine_TransitionCmd_T OPEN_LOOP_CMD_JOG = { .P_START = &MOTOR_STATE_OPEN_LOOP, .NEXT = (State_Input_T)OpenLoop_Jog, };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_JOG, direction);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_JOG, direction);
 }
 
 /******************************************************************************/
@@ -125,7 +125,7 @@ static State_T * OpenLoop_AngleAlign(Motor_T * p_motor, state_value_t angle)
 void Motor_OpenLoop_SetAngleAlign(Motor_T * p_motor, angle16_t angle)
 {
     static const StateMachine_TransitionCmd_T OPEN_LOOP_CMD_ANGLE_ALIGN = { .P_START = &MOTOR_STATE_OPEN_LOOP, .NEXT = (State_Input_T)OpenLoop_AngleAlign, };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_ANGLE_ALIGN, angle);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_ANGLE_ALIGN, angle);
 }
 
 void Motor_OpenLoop_SetAngleAlign_Phase(Motor_T * p_motor, Phase_Id_T align)
@@ -233,7 +233,7 @@ void Motor_OpenLoop_StartRunChain(Motor_T * p_motor)
 {
 #if defined(MOTOR_OPEN_LOOP_RUN_ENABLE) || !defined(NDEBUG)
     static const StateMachine_TransitionCmd_T OPEN_LOOP_CMD_RUN = { .P_START = &MOTOR_STATE_OPEN_LOOP, .NEXT = (State_Input_T)OpenLoop_StartUpRun, };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_RUN, 0);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_RUN, 0);
 #endif
 }
 
@@ -313,7 +313,7 @@ void Motor_OpenLoop_StartRunChain(Motor_T * p_motor)
 // void Motor_OpenLoop_SetPhaseAlign(Motor_T * p_motor, Phase_Id_T align)
 // {
 //     static const StateMachine_TransitionCmd_T OPEN_LOOP_CMD_V_ALIGN = { .P_START = &MOTOR_STATE_OPEN_LOOP, .NEXT = (State_Input_T)OpenLoop_PhaseAlign, };
-//     StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_V_ALIGN, align);
+//     StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &OPEN_LOOP_CMD_V_ALIGN, align);
 // }
 
 

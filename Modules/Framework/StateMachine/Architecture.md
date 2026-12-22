@@ -38,7 +38,7 @@ flowchart LR
             INIT["called: Init"]
             FLATX["available, not used<br/>InputAsync / InputSync / SetInput<br/>ForceTransition / InvokeTransition"]
         end
-        subgraph treeh["StateMachine_Tree.h, includes StateMachine.h"]
+        subgraph treeh["StateMachine_HSM.h, includes StateMachine.h"]
             API["called: Tree_Input / Tree_InputAsyncTransition<br/>Tree_InvokeTransition"]
             APIX["available, not used<br/>Tree_InputSyncTransition / Tree_SetInput<br/>Tree_InputRootFirst / Tree_InputRootOnly"]
         end
@@ -46,7 +46,7 @@ flowchart LR
 
     subgraph proc["Proc compositions"]
         OWN["called: the users' own<br/>Branch_ProcSyncOutput only<br/>AcquireAsyncIsr empty, or not taken"]
-        TH["available, not used<br/>StateMachine_Thread.h: Synchronous_Thread<br/>StateMachine_Tree_Thread.h: Synchronous_RootFirst_Thread / Hsm_Thread"]
+        TH["available, not used<br/>StateMachine_Thread.h: Synchronous_Thread<br/>StateMachine_HSM_Thread.h: Synchronous_RootFirst_Thread / Hsm_Thread"]
     end
 
     subgraph engine["Engine"]
@@ -81,11 +81,11 @@ flowchart LR
 | [_StateMachine_Tree.c](_StateMachine_Tree.c) | Hierarchical machine: walk leaf toward root |
 | [_StateMachine_Lock.h](_StateMachine_Lock.h) | ISR vs input synchronization, selected at compile time |
 | [StateMachine.h](StateMachine.h) | Instance handle, `Init`, `Reset`, the accessors and the locked flat inputs |
-| [StateMachine_Tree.h](StateMachine_Tree.h) | The locked hierarchical inputs, `StateMachine_Tree_*`. Includes `StateMachine.h` and `_StateMachine_Tree.h` |
+| [StateMachine_HSM.h](StateMachine_HSM.h) | The locked hierarchical inputs, `StateMachine_HSM_*`. Includes `StateMachine.h` and `_StateMachine_Tree.h` |
 | [StateMachine_Thread.h](StateMachine_Thread.h) | Periodic composition of the flat proc steps. No caller |
-| [StateMachine_Tree_Thread.h](StateMachine_Tree_Thread.h) | Periodic compositions of the hierarchical proc steps. No caller; the motor and controller compose their own `_StateMachine_Branch_ProcSyncOutput` call |
+| [StateMachine_HSM_Thread.h](StateMachine_HSM_Thread.h) | Periodic compositions of the hierarchical proc steps. No caller; the motor and controller compose their own `_StateMachine_Branch_ProcSyncOutput` call |
 
-A flat caller uses `_StateMachine_*`. A hierarchical caller uses `_StateMachine_Branch_*` or `_StateMachine_RootFirst_*`. The public wrappers pick one and add the lock: the flat ones in [StateMachine.h](StateMachine.h), the hierarchical ones in [StateMachine_Tree.h](StateMachine_Tree.h), which a hierarchical user includes in its place. Every caller today is hierarchical and leaf-first: `StateMachine_Tree_Input`, `StateMachine_Tree_InputAsyncTransition`, `StateMachine_Tree_InvokeTransition`, and `_StateMachine_Branch_*` directly. The flat wrappers, the root-first inputs, `SetInput` and the sync-transition inputs are available, not used.
+A flat caller uses `_StateMachine_*`. A hierarchical caller uses `_StateMachine_Branch_*` or `_StateMachine_RootFirst_*`. The public wrappers pick one and add the lock: the flat ones in [StateMachine.h](StateMachine.h), the hierarchical ones in [StateMachine_HSM.h](StateMachine_HSM.h), which a hierarchical user includes in its place. Every caller today is hierarchical and leaf-first: `StateMachine_HSM_Input`, `StateMachine_HSM_InputAsyncTransition`, `StateMachine_HSM_InvokeTransition`, and `_StateMachine_Branch_*` directly. The flat wrappers, the root-first inputs, `SetInput` and the sync-transition inputs are available, not used.
 
 ---
 
@@ -394,8 +394,8 @@ flowchart TB
     end
 
     subgraph main["main thread"]
-        In["StateMachine_Tree_Input<br/>leaf-first, async traverse"]
-        Cmd["StateMachine_Tree_InvokeTransition<br/>P_START is a root, legal from its leaves"]
+        In["StateMachine_HSM_Input<br/>leaf-first, async traverse"]
+        Cmd["StateMachine_HSM_InvokeTransition<br/>P_START is a root, legal from its leaves"]
     end
 
     Active["Motor context StateMachine_Active_T<br/>leaf pointer"]

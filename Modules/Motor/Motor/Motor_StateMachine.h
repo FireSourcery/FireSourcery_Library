@@ -33,7 +33,7 @@
 #include "Motor_FOC.h"
 #include "Motor.h"
 
-#include "Framework/StateMachine/StateMachine_Tree.h"
+#include "Framework/StateMachine/StateMachine_HSM.h"
 #include "Framework/StateMachine/_StateMachine.h" /* Include the private header to allocate within Motor_Context_T */
 
 #include "System/Critical/Critical.h"
@@ -214,7 +214,7 @@ static inline bool Motor_IsConfig(Motor_T * p_motor)
 /*
     for now exit calibration use MOTOR_STATE_INPUT_PHASE_OUTPUT - PHASE_VOUT_Z
     alternatively MOTOR_STATE_INPUT_STATE_START normalizes exit from calibration
-    StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_STATE_CMD, MOTOR_STATE_INPUT_STATE_START);
+    StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_STATE_CMD, MOTOR_STATE_INPUT_STATE_START);
 */
 static State_T * _Motor_InputDisable(Motor_T * p_motor, state_value_t value)
 {
@@ -226,7 +226,7 @@ static State_T * _Motor_InputDisable(Motor_T * p_motor, state_value_t value)
 static void Motor_Disable(Motor_T * p_motor)
 {
     static StateMachine_TransitionCmd_T CMD = { .P_START = &MOTOR_STATE_PASSIVE, .NEXT = (State_Input_T)_Motor_InputDisable };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0U);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0U);
 }
 
 static State_T * _Motor_InputEnable(Motor_T * p_motor, state_value_t value)
@@ -239,7 +239,7 @@ static State_T * _Motor_InputEnable(Motor_T * p_motor, state_value_t value)
 static void Motor_Enable(Motor_T * p_motor)
 {
     static StateMachine_TransitionCmd_T CMD = { .P_START = &MOTOR_STATE_DEACTIVATED, .NEXT = (State_Input_T)_Motor_InputEnable };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0U);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0U);
 }
 
 
@@ -262,12 +262,12 @@ Motor_FaultCmd_T;
 /* Motor_StateMachine_EnterFault */
 static void Motor_StateMachine_SetFault(Motor_T * p_motor, Motor_FaultFlags_T faultFlags)
 {
-    StateMachine_Tree_InputAsyncTransition(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_FAULT, (Motor_FaultCmd_T) { .FaultSet = faultFlags.Value }.Value);
+    StateMachine_HSM_InputAsyncTransition(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_FAULT, (Motor_FaultCmd_T) { .FaultSet = faultFlags.Value }.Value);
 }
 
 static void Motor_StateMachine_ClearFault(Motor_T * p_motor, Motor_FaultFlags_T faultFlags)
 {
-    StateMachine_Tree_InputAsyncTransition(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_FAULT, (Motor_FaultCmd_T) { .FaultClear = faultFlags.Value }.Value);
+    StateMachine_HSM_InputAsyncTransition(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_FAULT, (Motor_FaultCmd_T) { .FaultClear = faultFlags.Value }.Value);
 }
 
 static bool Motor_StateMachine_TryClearFaultAll(Motor_T * p_motor)

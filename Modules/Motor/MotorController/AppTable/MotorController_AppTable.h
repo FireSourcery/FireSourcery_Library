@@ -32,7 +32,7 @@
 #include "../Traction/MotorController_Traction.h"
 #include "../MotorController_App.h"
 
-#include "Framework/StateMachine/StateMachine_Tree.h"
+#include "Framework/StateMachine/StateMachine_HSM.h"
 
 
 /******************************************************************************/

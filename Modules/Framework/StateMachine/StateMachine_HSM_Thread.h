@@ -4,12 +4,12 @@
 
 /******************************************************************************/
 /*!
-    @file   StateMachine_Tree_Thread.h
+    @file   StateMachine_HSM_Thread.h
     @brief  Periodic compositions of the hierarchical proc steps, under the proc lock.
     @see    [CallPaths.md § Proc segments](CallPaths.md#proc-segments)
 */
 /******************************************************************************/
-#include "StateMachine_Tree.h"
+#include "StateMachine_HSM.h"
 
 
 /*
@@ -31,7 +31,7 @@ static inline void StateMachine_Synchronous_RootFirst_Thread(StateMachine_T * p_
 
 
 
-static inline void StateMachine_Hsm_Thread(StateMachine_T * p_stateMachine)
+static inline void StateMachine_HSM_Thread(StateMachine_T * p_stateMachine)
 {
     if (_StateMachine_AcquireAsyncIsr(p_stateMachine->P_ACTIVE) == true)
     {

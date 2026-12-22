@@ -30,7 +30,7 @@
 */
 /******************************************************************************/
 #include "MotorController.h"
-#include "Framework/StateMachine/StateMachine_Tree.h"
+#include "Framework/StateMachine/StateMachine_HSM.h"
 
 #include "System/SysTime/SysTime.h"
 
@@ -347,12 +347,12 @@ MotorController_FaultCmd_T;
 
 static void MotorController_SetFault(MotorController_T * p_dev, MotorController_FaultFlags_T faultFlags)
 {
-    StateMachine_Tree_InputAsyncTransition(&p_dev->STATE_MACHINE, MC_STATE_INPUT_FAULT, (MotorController_FaultCmd_T) { .FaultSet = faultFlags.Value }.Value);
+    StateMachine_HSM_InputAsyncTransition(&p_dev->STATE_MACHINE, MC_STATE_INPUT_FAULT, (MotorController_FaultCmd_T) { .FaultSet = faultFlags.Value }.Value);
 }
 
 static void MotorController_ClearFault(MotorController_T * p_dev, MotorController_FaultFlags_T faultFlags)
 {
-    StateMachine_Tree_InputAsyncTransition(&p_dev->STATE_MACHINE, MC_STATE_INPUT_FAULT, (MotorController_FaultCmd_T) { .FaultClear = faultFlags.Value }.Value);
+    StateMachine_HSM_InputAsyncTransition(&p_dev->STATE_MACHINE, MC_STATE_INPUT_FAULT, (MotorController_FaultCmd_T) { .FaultClear = faultFlags.Value }.Value);
 }
 
 static bool MotorController_TryClearFaultAll(MotorController_T * p_dev)
