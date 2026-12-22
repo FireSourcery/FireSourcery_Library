@@ -383,6 +383,8 @@ History is not stored. Re-entering a root starts at the root unless the handler 
 
 `Extension/_StateMachine_FaultState.c` is a template gated by `STATE_MACHINE_FAULT_STATE_ENABLE`. The motor machine does not use it; fault is an ordinary root whose table slot ORs flag bits and returns `FAULT` or `DEACTIVATED`.
 
+`Extension/StateMachine_Nested.h` is a sketch of a nested branch proc, run from a root's `LOOP` over the branch below it. It declares `_StateMachine_Branch_Proc_Nested`; nothing defines or includes it.
+
 ---
 
 ## Motor instance, as wired

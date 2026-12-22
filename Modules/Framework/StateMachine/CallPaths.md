@@ -256,4 +256,4 @@ These read the active pointer once and call one function. `Cmd`, `Get` and `Set`
 ## Not built
 
 - The flat proc and input functions, the root-first and root-only functions, the sync-transition and buffered input forms, and the three `StateMachine_*_Thread` compositions have no caller.
-- `_StateMachine_Branch_Proc_Nested` and `_StateMachine_RootFirst_Transition` are declared in `_StateMachine_Tree.h` and not defined.
+- `_StateMachine_RootFirst_Transition`, in `_StateMachine_Tree.h`, and `_StateMachine_Branch_Proc_Nested`, in `Extension/StateMachine_Nested.h`, are declared and not defined.
