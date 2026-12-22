@@ -197,6 +197,7 @@ flowchart LR
 ```
 
 - `EXIT` is compiled out unless `STATE_MACHINE_EXIT_FUNCTION_ENABLE` is defined.
+- `P_CMD_TABLE`, `P_ACCESSOR_TABLE` and `P_ADAPTER` are compiled out when `NDEBUG` is defined.
 - Which entries and exits run for each pair of states: [Architecture.md](Architecture.md#entry-and-exit).
 - Why the publish is last, and what an unlocked reader sees meanwhile: [Architecture.md](Architecture.md#threads-and-the-lock).
 
@@ -251,7 +252,7 @@ What each acquire does under the critical, signal and lock-free builds: [Archite
 | `StateMachine_Cmd` | `P_CMD_TABLE[id]` of the leaf | none |
 | `StateMachine_Get`, `StateMachine_Set` | `P_ACCESSOR_TABLE[id]` of the leaf | none |
 
-These read the active pointer once and call one function. `Cmd`, `Get` and `Set` index their table without a null check on it.
+These read the active pointer once and call one function. `Cmd`, `Get` and `Set` index their table without a null check on it, and are experimental: compiled only when `NDEBUG` is not defined.
 
 ## Not built
 

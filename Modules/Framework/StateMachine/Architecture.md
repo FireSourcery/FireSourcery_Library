@@ -124,7 +124,7 @@ classDiagram
     StateMachine_Active_T --> State_T : leaf
 ```
 
-Handlers are optional except a top-level `LOOP`, which the flat and root-first paths call without a null check. `EXIT` exists only when `STATE_MACHINE_EXIT_FUNCTION_ENABLE` is defined; otherwise exit is compiled out and entry alone carries transition work.
+Handlers are optional except a top-level `LOOP`, which the flat and root-first paths call without a null check. `EXIT` exists only when `STATE_MACHINE_EXIT_FUNCTION_ENABLE` is defined; otherwise exit is compiled out and entry alone carries transition work. `P_CMD_TABLE`, `P_ACCESSOR_TABLE` and `P_ADAPTER` are experimental: they and the functions that read them exist only when `NDEBUG` is not defined.
 
 | Handler | When it runs | Return |
 | --- | --- | --- |

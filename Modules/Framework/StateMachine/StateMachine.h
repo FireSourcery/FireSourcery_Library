@@ -224,10 +224,13 @@ static void StateMachine_InvokeTransition(StateMachine_T * p_this, StateMachine_
 /******************************************************************************/
 /*
     Value Accessor Interface
+    Experimental: compiled without [NDEBUG] only
 */
 /******************************************************************************/
+#ifndef NDEBUG
 static inline state_value_t StateMachine_Cmd(StateMachine_T * p_this, state_cmd_t id, state_value_t value) { return _StateMachine_Cmd(p_this->P_ACTIVE, p_this->P_CONTEXT, id, value); }
 
 static inline void StateMachine_Set(StateMachine_T * p_this, state_accessor_t id, state_value_t field, state_value_t value) { _StateMachine_SetValue(p_this->P_ACTIVE, p_this->P_CONTEXT, id, field, value); }
 static inline state_value_t StateMachine_Get(StateMachine_T * p_this, state_accessor_t id, state_value_t field) { return _StateMachine_GetValue(p_this->P_ACTIVE, p_this->P_CONTEXT, id, field); }
+#endif
 

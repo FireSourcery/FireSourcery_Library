@@ -115,8 +115,10 @@ static inline void _StateMachine_SetSyncTransition(StateMachine_Active_T * p_act
 /******************************************************************************/
 /*!
     Accessor - Value without Transition
+    Experimental: compiled without [NDEBUG] only
 */
 /******************************************************************************/
+#ifndef NDEBUG
 static inline state_value_t _StateMachine_Cmd(const StateMachine_Active_T * p_active, void * p_context, state_cmd_t id, state_value_t value)
 {
     return State_Cmd(StateMachine_GetActiveState(p_active), p_context, id,  value);
@@ -131,6 +133,7 @@ static inline state_value_t _StateMachine_GetValue(const StateMachine_Active_T *
 {
     return State_GetValue(StateMachine_GetActiveState(p_active), p_context, id, field);
 }
+#endif
 
 
 /* Active leaf state only, does not walk up branch. */
