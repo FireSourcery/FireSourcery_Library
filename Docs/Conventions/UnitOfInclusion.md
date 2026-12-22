@@ -16,7 +16,13 @@ One header that carries several groups, so that a user of one includes, compiles
 
 ## Instance
 
-The state machine engine, `Modules/Framework/StateMachine/`: `_StateMachine.c` is the flat machine and `_StateMachine_Tree.c` the hierarchical one, and `StateMachine_Thread.h` holds the proc compositions apart from `StateMachine.h`.
+The state machine, `Modules/Framework/StateMachine/`: a file per mode at each layer, the hierarchical file including the flat one.
+
+| Layer | Flat, with the base | Hierarchical |
+|---|---|---|
+| Engine | `_StateMachine.h`, `_StateMachine.c` | `_StateMachine_Tree.h`, `_StateMachine_Tree.c` |
+| Inputs | `StateMachine.h` | `StateMachine_HSM.h` |
+| Proc compositions | `StateMachine_Thread.h` | `StateMachine_HSM_Thread.h` |
 
 ## From
 
@@ -43,12 +49,6 @@ The owner's ruling is the rule above; these cases are its reading, not yet the o
 
 #### The include line is a selection a reader and the compiler both see.
 An `#if` around a group hides it from the builds that leave it out: it goes unchecked there, and the header reads as two modules at once. With a file per group, every group compiles in every build, a reader opens only the file for the group in use, and a change to one group rebuilds only the files that include it.
-
-## Not yet
-
-| File | Holds | To do |
-|---|---|---|
-| `Modules/Framework/StateMachine/StateMachine.h` | the flat wrappers and the `StateMachine_Tree_*` wrappers; it includes `_StateMachine_Tree.h` for every user | move the hierarchical wrappers to a header of their own |
 
 ## Related, published
 

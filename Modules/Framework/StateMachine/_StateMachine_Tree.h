@@ -117,7 +117,6 @@ extern void _StateMachine_Branch_ApplyAsyncInput(StateMachine_Active_T * p_activ
 extern void _StateMachine_InvokeTraverseTransition(StateMachine_Active_T * p_active, void * p_context, State_T * p_start, State_Input_T input, state_value_t value);
 
 extern void _StateMachine_Branch_Proc(StateMachine_Active_T * p_active, void * p_context);
-extern void _StateMachine_Branch_Proc_Nested(StateMachine_Active_T * p_active, void * p_context);
 
 
 /* Root First */

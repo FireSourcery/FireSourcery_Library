@@ -114,7 +114,7 @@ static State_T * Calibration_Start(Motor_T * p_motor, state_value_t value) { (vo
 void Motor_SinCos_Calibrate(Motor_T * p_motor)
 {
     static StateMachine_TransitionCmd_T CMD = { .P_START = &MOTOR_STATE_CALIBRATION, .NEXT = (State_Input_T)Calibration_Start };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0U);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0U);
 }
 
 void Motor_SinCos_Cmd(Motor_T * p_motor, int varId, int varValue)

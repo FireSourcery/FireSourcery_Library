@@ -5,19 +5,19 @@ How a call reaches a state's handlers: an input from its caller's thread, and th
 | Mode | `p_ActiveState` is | Periodic output | Immediate input | Nodes asked, in order |
 |---|---|---|---|---|
 | Flat | the one active state | `_StateMachine_ProcSyncOutput` | `StateMachine_InputAsyncTransition` | that state alone, as a root |
-| Leaf-first (`Branch`) | the leaf | `_StateMachine_Branch_ProcSyncOutput` | `StateMachine_Tree_Input` | leaf, parent, up to the root |
-| Root-first | the leaf | `_StateMachine_RootFirst_ProcSyncOutput` | `StateMachine_Tree_InputRootFirst` | root, then leaf up to the root's child |
-| Root only | the leaf | none | `StateMachine_Tree_InputRootOnly` | root alone |
+| Leaf-first (`Branch`) | the leaf | `_StateMachine_Branch_ProcSyncOutput` | `StateMachine_HSM_Input` | leaf, parent, up to the root |
+| Root-first | the leaf | `_StateMachine_RootFirst_ProcSyncOutput` | `StateMachine_HSM_InputRootFirst` | root, then leaf up to the root's child |
+| Root only | the leaf | none | `StateMachine_HSM_InputRootOnly` | root alone |
 
 - **The first node to answer ends the walk:** for output, the first `NEXT` that returns a state; for input, the first node that maps the id.
 - **A transition publishes last:** exit, entry, then `p_ActiveState`.
-- **Leaf-first is the only mode with a caller today:** `_StateMachine_Branch_ProcSyncOutput`, `StateMachine_Tree_Input`, `StateMachine_Tree_InvokeTransition`, `_StateMachine_Branch_CallInput`.
+- **Leaf-first is the only mode with a caller today:** `_StateMachine_Branch_ProcSyncOutput`, `StateMachine_HSM_Input`, `StateMachine_HSM_InvokeTransition`, `_StateMachine_Branch_CallInput`.
 
 ```mermaid
 flowchart TB
     subgraph inp["Input path — the caller's thread"]
         direction TB
-        I1["StateMachine_Tree_Input<br/>AcquireAsyncInput"] --> I2["_StateMachine_Branch_CallInput"]
+        I1["StateMachine_HSM_Input<br/>AcquireAsyncInput"] --> I2["_StateMachine_Branch_CallInput"]
         I2 --> I3["walk the path for the id<br/>State_AcceptInputUp"]
         I3 -->|a node maps it| I4["handler, called once"]
         I3 -->|no node maps it| I0["nothing runs"]
@@ -43,7 +43,7 @@ The model these paths run on (the node, the tree, entry and exit, the lock modes
 
 | Step | Function | Does |
 |---|---|---|
-| 1 | the caller's thread function, or `StateMachine_Hsm_Thread` | `_StateMachine_AcquireAsyncIsr`; the cycle is skipped if it is refused |
+| 1 | the caller's thread function, or `StateMachine_HSM_Thread` | `_StateMachine_AcquireAsyncIsr`; the cycle is skipped if it is refused |
 | 2 | `_StateMachine_Branch_ProcSyncOutput` | passes the leaf to the walk, and the walk's result to the transition |
 | 3 | `State_TransitionOfOutputUp` | from the leaf to the root, per node: `LOOP` if defined, then `NEXT` if defined. Stops at the first `NEXT` that returns a state |
 | 4 | `_StateMachine_TraverseTransition` | `NULL`: nothing. A state: exit up, entry down, `p_ActiveState = target` |
@@ -88,7 +88,7 @@ Leaf-first lets an inner completion (`StartUpAlign_Next` returning `OPEN_LOOP_ST
 
 | Step | Function | Does |
 |---|---|---|
-| 1 | `StateMachine_Tree_Input`, an alias of `StateMachine_Tree_InputAsyncTransition` | `_StateMachine_AcquireAsyncInput`; under the signal lock the input is dropped if it is refused |
+| 1 | `StateMachine_HSM_Input`, an alias of `StateMachine_HSM_InputAsyncTransition` | `_StateMachine_AcquireAsyncInput`; under the signal lock the input is dropped if it is refused |
 | 2 | `_StateMachine_Branch_CallInput` | passes the leaf to the walk, and the handler's result to the transition |
 | 3 | `State_AcceptInputUp` | from the leaf to the root, per node `State_AcceptInput`: an id below `STATE_INPUT_MAPPER_START_ID` (0x100) reads `P_TRANSITION_TABLE[id]`, an id at or above it calls `TRANSITION_MAPPER(id)`. Stops at the first handler found |
 | 4 | `_State_CallInput` | `handler(context, value)`, once; it returns a state or `NULL`. No handler found: `NULL` |
@@ -117,10 +117,10 @@ Under root-first a child cannot shadow an id its root maps. Root-only is for a t
 
 | Form | Flat API | Tree API | Handler runs | `p_ActiveState` updates | Lock taken |
 |---|---|---|---|---|---|
-| Immediate | `StateMachine_InputAsyncTransition` | `StateMachine_Tree_Input`, `_InputRootFirst`, `_InputRootOnly` | on the call | on the call | async input |
-| Sync transition | `StateMachine_InputSyncTransition` | `StateMachine_Tree_InputSyncTransition` | on the call | next proc, before `LOOP` | none |
-| Buffered | `StateMachine_SetInput` | `StateMachine_Tree_SetInput`, the same function | next proc, after `LOOP` | next proc | sync input |
-| Command | `StateMachine_InvokeTransition` | `StateMachine_Tree_InvokeTransition` | on the call, if `P_START` is active | on the call | async input |
+| Immediate | `StateMachine_InputAsyncTransition` | `StateMachine_HSM_Input`, `_InputRootFirst`, `_InputRootOnly` | on the call | on the call | async input |
+| Sync transition | `StateMachine_InputSyncTransition` | `StateMachine_HSM_InputSyncTransition` | on the call | next proc, before `LOOP` | none |
+| Buffered | `StateMachine_SetInput` | `StateMachine_HSM_SetInput`, the same function | next proc, after `LOOP` | next proc | sync input |
+| Command | `StateMachine_InvokeTransition` | `StateMachine_HSM_InvokeTransition` | on the call, if `P_START` is active | on the call | async input |
 | Forced | `StateMachine_ForceTransition` | none | no handler | on the call | async input |
 | Reset | `StateMachine_Reset` | the same function | no handler; the initial state's `ENTRY` | on the call | async input |
 
@@ -168,7 +168,7 @@ It writes a slot and a bit. The proc thread evaluates acceptance, so a state cha
 | 2 · sync output | `_StateMachine_ProcSyncOutput` | `_StateMachine_Branch_ProcSyncOutput` | `_StateMachine_RootFirst_ProcSyncOutput` | `LOOP` + `NEXT` along the walk; transitions on the first state returned |
 | 3 · sync input | `_StateMachine_ProcSyncInput` | `_StateMachine_Branch_ProcSyncInput` | `_StateMachine_RootFirst_ProcSyncInput` | per set bit of `SyncInputMask`, lowest id first: accept, handler, transition; then clears the mask |
 | All three, in that order | `_StateMachine_ProcState` | `_StateMachine_Branch_Proc` | `_StateMachine_RootFirst_Proc` | |
-| With the proc lock | `StateMachine_Synchronous_Thread` | `StateMachine_Hsm_Thread`, segment 2 only | `StateMachine_Synchronous_RootFirst_Thread` | `_StateMachine_AcquireAsyncIsr` around the call |
+| With the proc lock | `StateMachine_Synchronous_Thread` | `StateMachine_HSM_Thread`, segment 2 only | `StateMachine_Synchronous_RootFirst_Thread` | `_StateMachine_AcquireAsyncIsr` around the call |
 
 #### A caller composes the segments its input forms need.
 Segment 2 alone is a machine whose inputs are all immediate. That is what both built instances run, each calling `_StateMachine_Branch_ProcSyncOutput` from its own thread function. Segment 1 serves the sync-transition form only, segment 3 the buffered form only.
@@ -197,6 +197,7 @@ flowchart LR
 ```
 
 - `EXIT` is compiled out unless `STATE_MACHINE_EXIT_FUNCTION_ENABLE` is defined.
+- `P_CMD_TABLE`, `P_ACCESSOR_TABLE` and `P_ADAPTER` are compiled out when `NDEBUG` is defined.
 - Which entries and exits run for each pair of states: [Architecture.md](Architecture.md#entry-and-exit).
 - Why the publish is last, and what an unlocked reader sees meanwhile: [Architecture.md](Architecture.md#threads-and-the-lock).
 
@@ -211,6 +212,8 @@ They differ in the walk alone. A root-only input may return a leaf in another br
 | | Flat | Leaf-first | Root-first, root only |
 |---|---|---|---|
 | Engine | `_StateMachine.c`, `_StateMachine_*` | `_StateMachine_Tree.c`, `_StateMachine_Branch_*` | `_StateMachine_Tree.c`, `_StateMachine_RootFirst_*`, `_StateMachine_RootOnly_*` |
+| Public inputs | `StateMachine.h` | `StateMachine_HSM.h` | `StateMachine_HSM.h` |
+| Proc compositions | `StateMachine_Thread.h` | `StateMachine_HSM_Thread.h` | `StateMachine_HSM_Thread.h`, root-first only |
 | Node fields read | none of the tree's; asserts `DEPTH == 0` | `P_PARENT`; `DEPTH` in the transition | `P_TOP`, `P_PARENT`; `DEPTH` in the transition |
 | Required on a state | `LOOP` and `P_TRANSITION_TABLE` | nothing | `LOOP` and `P_TRANSITION_TABLE` on each root |
 | Input ids at or above 0x100 | table, by the low 8 bits | mapper | table on the root, mapper below it |
@@ -249,9 +252,9 @@ What each acquire does under the critical, signal and lock-free builds: [Archite
 | `StateMachine_Cmd` | `P_CMD_TABLE[id]` of the leaf | none |
 | `StateMachine_Get`, `StateMachine_Set` | `P_ACCESSOR_TABLE[id]` of the leaf | none |
 
-These read the active pointer once and call one function. `Cmd`, `Get` and `Set` index their table without a null check on it.
+These read the active pointer once and call one function. `Cmd`, `Get` and `Set` index their table without a null check on it, and are experimental: compiled only when `NDEBUG` is not defined.
 
 ## Not built
 
 - The flat proc and input functions, the root-first and root-only functions, the sync-transition and buffered input forms, and the three `StateMachine_*_Thread` compositions have no caller.
-- `_StateMachine_Branch_Proc_Nested` and `_StateMachine_RootFirst_Transition` are declared in `_StateMachine_Tree.h` and not defined.
+- `_StateMachine_RootFirst_Transition`, in `_StateMachine_Tree.h`, and `_StateMachine_Branch_Proc_Nested`, in `Extension/StateMachine_Nested.h`, are declared and not defined.

@@ -179,7 +179,7 @@ static const State_T STATE_ENCODER_HOMING_ALIGN =
 
 void Motor_Encoder_StartHoming(Motor_T * p_motor)
 {
-    StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_CALIBRATION, (uintptr_t)&STATE_ENCODER_HOMING_ALIGN);
+    StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_CALIBRATION, (uintptr_t)&STATE_ENCODER_HOMING_ALIGN);
 }
 
 /* Commit the measured index position. Valid only after a homing pass started from a fresh align. */
@@ -371,7 +371,7 @@ static State_T * Cmd_Align(Motor_T * p_motor, state_value_t null)
 void Motor_Encoder_StartAlignZero(Motor_T * p_motor)
 {
     static const StateMachine_TransitionCmd_T CMD = { .P_START = &MOTOR_STATE_OPEN_LOOP, .NEXT = (State_Input_T)Cmd_Align, };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0);
 }
 
 static State_T * Cmd_ValidateAlign(Motor_T * p_motor, state_value_t null)
@@ -383,7 +383,7 @@ static State_T * Cmd_ValidateAlign(Motor_T * p_motor, state_value_t null)
 void Motor_Encoder_StartValidateAlign(Motor_T * p_motor)
 {
     static const StateMachine_TransitionCmd_T CMD = { .P_START = &MOTOR_STATE_OPEN_LOOP, .NEXT = (State_Input_T)Cmd_ValidateAlign, };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0);
 }
 
 static State_T * Cmd_ValidateClosedLoop(Motor_T * p_motor, state_value_t null)
@@ -395,7 +395,7 @@ static State_T * Cmd_ValidateClosedLoop(Motor_T * p_motor, state_value_t null)
 void Motor_Encoder_StartValidateClosedLoop(Motor_T * p_motor)
 {
     static const StateMachine_TransitionCmd_T CMD = { .P_START = &MOTOR_STATE_OPEN_LOOP, .NEXT = (State_Input_T)Cmd_ValidateClosedLoop, };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0);
 }
 
 
@@ -533,7 +533,7 @@ static State_T * StartUpChain(Motor_T * p_motor, state_value_t null)
 void Motor_Encoder_StartUpChain(Motor_T * p_motor)
 {
     static const StateMachine_TransitionCmd_T START_UP_CHAIN = { .P_START = &MOTOR_STATE_PASSIVE, .NEXT = (State_Input_T)StartUpChain, };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &START_UP_CHAIN, 0);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &START_UP_CHAIN, 0);
 }
 
 

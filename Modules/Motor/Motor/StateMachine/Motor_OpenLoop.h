@@ -38,11 +38,11 @@ extern State_T OPEN_LOOP_STATE_START_UP_ALIGN;
 /*
 
 */
-static inline void Motor_OpenLoop_Enter(Motor_T * p_motor) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_OPEN_LOOP, (uintptr_t)&MOTOR_STATE_OPEN_LOOP); }
-static inline void Motor_OpenLoop_Exit(Motor_T * p_motor) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_OPEN_LOOP, (uintptr_t)NULL); }
+static inline void Motor_OpenLoop_Enter(Motor_T * p_motor) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_OPEN_LOOP, (uintptr_t)&MOTOR_STATE_OPEN_LOOP); }
+static inline void Motor_OpenLoop_Exit(Motor_T * p_motor) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_OPEN_LOOP, (uintptr_t)NULL); }
 
 /*  for Cmds that begin with a substate */
-static void Motor_OpenLoop_EnterBranch(Motor_T * p_motor, State_T * p_subState) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_OPEN_LOOP, (uintptr_t)p_subState); }
+static void Motor_OpenLoop_EnterBranch(Motor_T * p_motor, State_T * p_subState) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_OPEN_LOOP, (uintptr_t)p_subState); }
 
 /*
     Extern
@@ -93,7 +93,7 @@ extern void Motor_OpenLoop_StartRunChain(Motor_T * p_motor);
 //     MOTOR_OPEN_LOOP_CMD_PHASE_OUTPUT = (1 << 8) | MOTOR_STATE_INPUT_OPEN_LOOP,
 // }
 // Motor_OpenLoop_Cmd_T;
-// static void Motor_OpenLoop_Input(Motor_T * p_motor, State_T * p_subState) { StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_OPEN_LOOP, { Motor_OpenLoop_Cmd_T , value}; }
+// static void Motor_OpenLoop_Input(Motor_T * p_motor, State_T * p_subState) { StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_OPEN_LOOP, { Motor_OpenLoop_Cmd_T , value}; }
 
 
 

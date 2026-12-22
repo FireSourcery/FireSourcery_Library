@@ -31,7 +31,6 @@
 /******************************************************************************/
 #include "_StateMachine.h" /* As submodule implementation */
 #include "_StateMachine_Lock.h"
-#include "_StateMachine_Tree.h"
 #include "State.h"
 
 #include <stdint.h>
@@ -225,85 +224,13 @@ static void StateMachine_InvokeTransition(StateMachine_T * p_this, StateMachine_
 /******************************************************************************/
 /*
     Value Accessor Interface
+    Experimental: compiled without [NDEBUG] only
 */
 /******************************************************************************/
+#ifndef NDEBUG
 static inline state_value_t StateMachine_Cmd(StateMachine_T * p_this, state_cmd_t id, state_value_t value) { return _StateMachine_Cmd(p_this->P_ACTIVE, p_this->P_CONTEXT, id, value); }
 
 static inline void StateMachine_Set(StateMachine_T * p_this, state_accessor_t id, state_value_t field, state_value_t value) { _StateMachine_SetValue(p_this->P_ACTIVE, p_this->P_CONTEXT, id, field, value); }
 static inline state_value_t StateMachine_Get(StateMachine_T * p_this, state_accessor_t id, state_value_t field) { return _StateMachine_GetValue(p_this->P_ACTIVE, p_this->P_CONTEXT, id, field); }
-
-
-/******************************************************************************/
-/*
-    [Hierarchical State Machine]
-    [p_ActiveState][p_ActiveSubState]
-*/
-/******************************************************************************/
-/******************************************************************************/
-/*
-    Branch Process - Traversal from Leaf up
-*/
-/******************************************************************************/
-static void StateMachine_Tree_InputAsyncTransition(StateMachine_T * p_this, state_input_t id, state_value_t value)
-{
-    if (_StateMachine_AcquireAsyncInput(p_this->P_ACTIVE) == true)
-    {
-        _StateMachine_Branch_CallInput(p_this->P_ACTIVE, p_this->P_CONTEXT, id, value);
-        _StateMachine_ReleaseAsyncInput(p_this->P_ACTIVE);
-    }
-}
-
-static void StateMachine_Tree_InputSyncTransition(StateMachine_T * p_this, state_input_t id, state_value_t value)
-{
-    _StateMachine_Branch_ApplyAsyncInput(p_this->P_ACTIVE, p_this->P_CONTEXT, id, value);
-}
-
-static inline void StateMachine_Tree_SetInput(StateMachine_T * p_this, state_input_t id, state_value_t value)
-{
-    StateMachine_SetInput(p_this, id, value); /* common */
-}
-
-/* Default select */
-static inline void StateMachine_Tree_Input(StateMachine_T * p_this, state_input_t id, state_value_t value)
-{
-    StateMachine_Tree_InputAsyncTransition(p_this, id, value);
-}
-
-/*
-    ActiveState is an Descendant of the selected State.
-    Traverse
-
-    result the input handle is any of P_START is in the active branch
-    Transitions to the State of p_transition->NEXT, defined to be valid at compile time
-*/
-static void StateMachine_Tree_InvokeTransition(StateMachine_T * p_this, StateMachine_TransitionCmd_T * p_transition, state_value_t value)
-{
-    if (_StateMachine_AcquireAsyncTransition(p_this->P_ACTIVE) == true)
-    {
-        _StateMachine_InvokeTraverseTransition(p_this->P_ACTIVE, p_this->P_CONTEXT, p_transition->P_START, p_transition->NEXT, value);
-        _StateMachine_ReleaseAsyncTransition(p_this->P_ACTIVE);
-    }
-}
-
-/*
-
-*/
-static void StateMachine_Tree_InputRootFirst(StateMachine_T * p_this, state_input_t id, state_value_t value)
-{
-    if (_StateMachine_AcquireAsyncInput(p_this->P_ACTIVE) == true)
-    {
-        _StateMachine_RootFirst_CallInput(p_this->P_ACTIVE, p_this->P_CONTEXT, id, value);
-        _StateMachine_ReleaseAsyncInput(p_this->P_ACTIVE);
-    }
-}
-
-static void StateMachine_Tree_InputRootOnly(StateMachine_T * p_this, state_input_t id, state_value_t value)
-{
-    if (_StateMachine_AcquireAsyncInput(p_this->P_ACTIVE) == true)
-    {
-        _StateMachine_RootOnly_CallInput(p_this->P_ACTIVE, p_this->P_CONTEXT, id, value);
-        _StateMachine_ReleaseAsyncInput(p_this->P_ACTIVE);
-    }
-}
-
+#endif
 

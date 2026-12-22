@@ -15,7 +15,7 @@ Decision 0011 (lock nesting). No fix is proposed here.
 |---|---|---|
 | `LOOP`, `NEXT`, transition | PWM ISR, every control cycle: `Motor_PWM_Thread` → `_Motor_StateMachine` → `_StateMachine_Branch_ProcSyncOutput`. `_StateMachine_AcquireAsyncIsr` is a no-op (`STATE_MACHINE_INPUT_MULTITHREADED` is not defined): the ISR never masks | main thread, the 1 ms slot of `MotorController_Main_Thread` → `_StateMachine_Branch_ProcSyncOutput`, unlocked |
 | Actions | PWM ISR: `ON_SPEED` at the speed tick (`Motor_PollSpeed`), `ON_PHASE` at the phase-current completion; leaf only, no lock | none |
-| Inputs, locked | main: `StateMachine_Tree_Input` (`Motor_Apply*`, `Motor_Calibration_Enter/Exit`, `Motor_OpenLoop_*`), `StateMachine_Tree_InvokeTransition` (`Motor_Enable`, `Motor_Disable`, the calibration and open-loop commands), `Motor_StateMachine_SetFault` (heat, 1 s). Also whichever thread runs the controller's `Fault_Entry`, `Standby_Entry`, `Lock_Entry`, `Main_Entry`, `Common_InputStandby` and the Traction handlers, since they send motor inputs | `MotorController_SetFault` / `ClearFault` → `StateMachine_Tree_InputAsyncTransition`: main (1 s monitors, the motor-fault poll, the flag re-send, the protocol's clear) and the 1 ms ISR (`_MotorController_VBus_Thread`); `MotorController_Lock_CalibrateAdc` → `StateMachine_Tree_InvokeTransition` |
+| Inputs, locked | main: `StateMachine_HSM_Input` (`Motor_Apply*`, `Motor_Calibration_Enter/Exit`, `Motor_OpenLoop_*`), `StateMachine_HSM_InvokeTransition` (`Motor_Enable`, `Motor_Disable`, the calibration and open-loop commands), `Motor_StateMachine_SetFault` (heat, 1 s). Also whichever thread runs the controller's `Fault_Entry`, `Standby_Entry`, `Lock_Entry`, `Main_Entry`, `Common_InputStandby` and the Traction handlers, since they send motor inputs | `MotorController_SetFault` / `ClearFault` → `StateMachine_HSM_InputAsyncTransition`: main (1 s monitors, the motor-fault poll, the flag re-send, the protocol's clear) and the 1 ms ISR (`_MotorController_VBus_Thread`); `MotorController_Lock_CalibrateAdc` → `StateMachine_HSM_InvokeTransition` |
 | Inputs, unlocked | none | main: `_StateMachine_Branch_CallInput` direct, `MotorController_InputStateCommand` (`STATE_CMD`), `MotorController_InputLock` (`LOCK`), `_MotorController_Traction_ApplyCmd` (`APP_USER`) |
 | Cross-thread pair | main input vs PWM `LOOP`: closed by the mask | 1 ms fault input vs main `LOOP` and main inputs: open, the main side holds no lock |
 
@@ -48,7 +48,7 @@ sequenceDiagram
         P->>A: p_ActiveState = new leaf
         Note over A: nothing preempts the PWM ISR, no window
     end
-    M->>M: StateMachine_Tree_Input, _Critical_DisableIrq
+    M->>M: StateMachine_HSM_Input, _Critical_DisableIrq
     rect rgb(232, 232, 248)
         M->>A: read the leaf, State_AcceptInputUp, handler(context, value)
         M->>A: ENTRY of the new path (phase output, FOC state, ramps)
@@ -121,7 +121,7 @@ sequenceDiagram
     rect rgb(232, 232, 248)
         M->>A: TransitionFault from the controller leaf, returns FAULT
         M->>A: Fault_Entry begins, not overvoltage
-        M->>A: motor 0, Motor_ReleaseVZ, StateMachine_Tree_Input, _Critical_DisableIrq (nested)
+        M->>A: motor 0, Motor_ReleaseVZ, StateMachine_HSM_Input, _Critical_DisableIrq (nested)
         M->>A: motor 0 handler, ENTRY, p_ActiveState = PASSIVE or SPEED_ZERO
         M->>M: motor 0 _Critical_EnableIrq, interrupts reopen here
     end

@@ -116,7 +116,7 @@ static State_T * Calibration_Start(Motor_T * p_motor, state_value_t value) { (vo
 
 void Motor_ADC_Calibrate(Motor_T * p_motor)
 {
-    // StateMachine_Tree_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_CALIBRATION, (uintptr_t)&CALIBRATION_STATE);
+    // StateMachine_HSM_Input(&p_motor->STATE_MACHINE, MOTOR_STATE_INPUT_CALIBRATION, (uintptr_t)&CALIBRATION_STATE);
     static StateMachine_TransitionCmd_T CMD = { .P_START = &MOTOR_STATE_CALIBRATION, .NEXT = (State_Input_T)Calibration_Start };
-    StateMachine_Tree_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0U);
+    StateMachine_HSM_InvokeTransition(&p_motor->STATE_MACHINE, &CMD, 0U);
 }

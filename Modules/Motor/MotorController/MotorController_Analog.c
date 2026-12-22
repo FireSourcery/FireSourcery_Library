@@ -107,5 +107,5 @@ static inline State_T * Lock_CalibrateAdc(MotorController_T * p_dev, state_value
 void MotorController_Lock_CalibrateAdc(MotorController_T * p_dev)
 {
     static const StateMachine_TransitionCmd_T CMD = { .P_START = &MC_STATE_LOCK, .NEXT = (State_Input_T)Lock_CalibrateAdc, };
-    StateMachine_Tree_InvokeTransition(&p_dev->STATE_MACHINE, &CMD, 0);
+    StateMachine_HSM_InvokeTransition(&p_dev->STATE_MACHINE, &CMD, 0);
 }

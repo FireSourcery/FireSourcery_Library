@@ -11,7 +11,7 @@ reference and the layer map; [StateMachineOverview.exp.md](../Docs/Design/StateM
 |---|---|---|
 | `LOOP`, then `NEXT`, leaf first | `MotorController_Main_Thread`, `_StateMachine_Branch_ProcSyncOutput` | every 1 ms |
 | State, lock and app inputs | main thread, `_StateMachine_Branch_CallInput`: the handler and the transition run on the call, without a lock, on the proc's own thread | protocol requests; the app's analog input every 1 ms |
-| Fault set and clear | `StateMachine_Tree_InputAsyncTransition`, from the main thread and from the 1 ms timer thread (VBus) | on detection |
+| Fault set and clear | `StateMachine_HSM_InputAsyncTransition`, from the main thread and from the 1 ms timer thread (VBus) | on detection |
 | Digital-input commands, buzzer and meter | main thread, `MOTOR_CONTROLLER_MAIN_DIVIDER_10` | about every 16 ms |
 | The Rx-lost poll, serial input mode | main thread, `MotorController_PollRxLost` | every 1 ms |
 | Monitors, the motor-fault poll, the fault re-send | main thread, `MOTOR_CONTROLLER_MAIN_DIVIDER_1000` | about every 1 s |

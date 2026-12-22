@@ -706,12 +706,12 @@ const State_T MC_STATE_FAULT =
 /* Pass only delta flags — handler applies OR FaultSet / AND-NOT FaultClear atomically */
 // void MotorController_SetFault(MotorController_T * p_dev, MotorController_FaultFlags_T faultFlags)
 // {
-//     StateMachine_Tree_InputAsyncTransition(&p_dev->STATE_MACHINE, MC_STATE_INPUT_FAULT, (MotorController_FaultCmd_T) { .FaultSet = faultFlags.Value }.Value);
+//     StateMachine_HSM_InputAsyncTransition(&p_dev->STATE_MACHINE, MC_STATE_INPUT_FAULT, (MotorController_FaultCmd_T) { .FaultSet = faultFlags.Value }.Value);
 // }
 
 // void MotorController_ClearFault(MotorController_T * p_dev, MotorController_FaultFlags_T faultFlags)
 // {
-//     StateMachine_Tree_InputAsyncTransition(&p_dev->STATE_MACHINE, MC_STATE_INPUT_FAULT, (MotorController_FaultCmd_T) { .FaultClear = faultFlags.Value }.Value);
+//     StateMachine_HSM_InputAsyncTransition(&p_dev->STATE_MACHINE, MC_STATE_INPUT_FAULT, (MotorController_FaultCmd_T) { .FaultClear = faultFlags.Value }.Value);
 // }
 
 // bool MotorController_TryClearFaultAll(MotorController_T * p_dev)

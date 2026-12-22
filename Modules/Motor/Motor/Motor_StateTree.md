@@ -18,8 +18,8 @@ aligned, the observer while locked.
 |---|---|---|---|
 | `LOOP`, `NEXT` | PWM, every control cycle (`MOTOR_CONTROL_FREQ`) | `_Motor_StateMachine` → `_StateMachine_Branch_ProcSyncOutput` → `State_TransitionOfOutputUp` | leaf first: each node's `LOOP`, then its `NEXT`, up to the root; the walk stops at the first `NEXT` that returns a state. A node without `LOOP` skips it; a leaf without `NEXT` falls through to its parent's |
 | transition | the thread that produced it | `_StateMachine_TraverseTransitionTo` → `State_TraverseEntryExit` | `EXIT` up to the common ancestor (compiled out: `STATE_MACHINE_EXIT_FUNCTION_ENABLE` is not set and no motor state defines one), `ENTRY` down from it, then `p_ActiveState = leaf` |
-| inputs | main, on the call | `StateMachine_Tree_Input` → `State_AcceptInputUp` | leaf first; the first non-`NULL` table slot handles the input, even when it returns `NULL` (no transition). A leaf with an empty table inherits |
-| commands | main, on the call | `StateMachine_Tree_InvokeTransition` | legal while `P_START` is the leaf or one of its ancestors |
+| inputs | main, on the call | `StateMachine_HSM_Input` → `State_AcceptInputUp` | leaf first; the first non-`NULL` table slot handles the input, even when it returns `NULL` (no transition). A leaf with an empty table inherits |
+| commands | main, on the call | `StateMachine_HSM_InvokeTransition` | legal while `P_START` is the leaf or one of its ancestors |
 | actions | PWM, at the speed tick (`ON_SPEED`, `MOTOR_SPEED_LOOP_FREQ`) and the phase-current completion (`ON_PHASE`, `MOTOR_I_FEEDBACK_ON_PHASE` only) | `_StateMachine_ActionInput` | the leaf's `P_ACTION_TABLE` only; no walk |
 
 What a `NEXT` return runs, by where it points (`State_CommonAncestorOf`):

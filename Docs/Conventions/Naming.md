@@ -173,7 +173,7 @@ of ids, not a data object (Decision 0012).
 | Kind | Form | Example |
 |---|---|---|
 | Public | `Module_Verb(Module_T * p_module, ...)` | `Motor_SetFeedbackMode` |
-| Scoped | `Module_Scope_Verb`, rules in [ApiScoping.md](ApiScoping.md) | `StateMachine_Tree_Input`, `Motor_Config_IsValid` |
+| Scoped | `Module_Scope_Verb`, rules in [ApiScoping.md](ApiScoping.md) | `StateMachine_HSM_Input`, `Motor_Config_IsValid` |
 | Header-visible helper | `_Module_Verb` | `_FOC_ProcVCircle` |
 | File-scope `static` | `Verb`, no module prefix | CalcPI in `PID.c` |
 | Pure | `module_verb`, parameters in the published notation | `stator_emf`, `foc_park` |
