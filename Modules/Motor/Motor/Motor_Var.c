@@ -310,8 +310,8 @@ void _Motor_Var_PidTuning_Set(Motor_T * p_motor, Motor_Var_ConfigPid_T varId, in
         case MOTOR_VAR_PID_SPEED_KP:          _Motor_Tuning_SetSpeedKp(p_state, varValue);    break;
         case MOTOR_VAR_PID_SPEED_KI:          _Motor_Tuning_SetSpeedKi(p_state, varValue);    break;
         case MOTOR_VAR_PID_CURRENT_SAMPLE_FREQ: break;
-        case MOTOR_VAR_PID_CURRENT_KP:       _Motor_Tuning_SetIKp(p_state, varValue); break;
-        case MOTOR_VAR_PID_CURRENT_KI:       _Motor_Tuning_SetIKi(p_state, varValue); break;
+        case MOTOR_VAR_PID_CURRENT_KP:       _Motor_FOC_Tuning_SetIKp(p_state, varValue); break;
+        case MOTOR_VAR_PID_CURRENT_KI:       _Motor_FOC_Tuning_SetIKi(p_state, varValue); break;
         default: break;
     }
 }
@@ -342,8 +342,8 @@ void _Motor_Var_PidTuning_Set(Motor_T * p_motor, Motor_Var_ConfigPid_T varId, in
 //         case MOTOR_VAR_PID_SPEED_KP:          _Motor_Tuning_SetSpeedKp_Fixed16(p_state, varValue);    break;
 //         case MOTOR_VAR_PID_SPEED_KI:          _Motor_Tuning_SetSpeedKi_Fixed16(p_state, varValue);    break;
 //         case MOTOR_VAR_PID_CURRENT_SAMPLE_FREQ: break;
-//         case MOTOR_VAR_PID_CURRENT_KP:       _Motor_Tuning_SetIKp_Fixed16(p_state, varValue); break;
-//         case MOTOR_VAR_PID_CURRENT_KI:       _Motor_Tuning_SetIKi_Fixed16(p_state, varValue); break;
+//         case MOTOR_VAR_PID_CURRENT_KP:       _Motor_FOC_Tuning_SetIKp_Fixed16(p_state, varValue); break;
+//         case MOTOR_VAR_PID_CURRENT_KI:       _Motor_FOC_Tuning_SetIKi_Fixed16(p_state, varValue); break;
 //         default: break;
 //     }
 // }

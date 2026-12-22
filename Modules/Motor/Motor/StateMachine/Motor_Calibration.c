@@ -48,7 +48,7 @@
 //     p_motor->P_MOTOR->Config.PidSpeed = p_motor->P_NVM_CONFIG->PidSpeed;
 //     p_motor->P_MOTOR->Config.PidI = p_motor->P_NVM_CONFIG->PidI;
 //     Motor_ResetSpeedPid(p_motor->P_MOTOR);
-//     Motor_ResetIPid(p_motor->P_MOTOR);
+//     Motor_FOC_ResetIPid(p_motor->P_MOTOR);
 // }
 
 // static void Tuning_Proc(Motor_T * p_motor)

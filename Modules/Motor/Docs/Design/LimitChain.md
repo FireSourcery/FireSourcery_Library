@@ -58,16 +58,16 @@ The V side's output bands are recomputed inside the PI call every cycle, so a ch
 |---|---|---|---|
 | `VBus_Pu` | `VBus_ADC_Capture` | ADC ISR | every set, the control cycle |
 | vCircle, PidId band, q budget, PidIq band | `FOC_ProcIFeedback_Base` | PWM, the LOOP | every cycle |
-| `Foc.VLimit` | `FOC_SetVLimits` ← `Motor_SetDirection` | main under the lock (DIRECTION input handlers of Deactivated, Passive, OpenLoop, Calibration); `Deactivated_Entry` (NULL) | on the input |
+| `Foc.VLimit` | `FOC_SetVLimits` ← `Motor_FOC_SetDirection` | main under the lock (DIRECTION input handlers of Deactivated, Passive, OpenLoop, Calibration); `Deactivated_Entry` (NULL) | on the input |
 | Vfw, `IdFw` | `_Motor_FOC_ProcIdReq` → `FOC_ProcIdFieldWeakening` | PWM, before the take | every cycle; seed on `Motor_FOC_MatchVFreewheel` at the floating → Run entry |
-| `IdLimit`, `IdGain` | `Motor_FOC_InitParams` | main (`Motor_Reset`, the electrical config vars); PWM (the electrical calibration's commit) | on write |
+| `IdLimit`, `IdGain` | `Motor_FOC_InitParams` | main (the electrical config vars); PWM (`Init_Next`, the electrical calibration's commit) | on write |
 | `ILimit` pair | `MotorController_ProcILimits` → `Motor_SetILimitDerates` | main, the 1 s block | 1 s |
 | `Motor_ILimitInterval`, `Motor_ResolveILimits` | `Run_OnSpeed` (through `Motor_ResolveFeedbackLimits`), `TorqueZero_CaptureSpeed`, `SpeedZero_CaptureSpeed`; `Run_Entry`, `Intervention_Entry`, the encoder start-up entry | PWM speed tick; the entry's context | 1 ms, and on entry |
 | `ISupplyLimits` | `Motor_FOC_ResolveISupplyLimits` | entry under every selection; then `_ON_SPEED`: the speed tick (`Motor_FOC_ResolveISupplyLimitsOnSpeed`); `_ON_VBUS`: the 1 ms ISR (`_MotorController_VBus_Thread`); `_ON_MAIN`: main's 1 ms block (`MotorController_Main_Thread`); none: never after `Motor_Init`'s open window | 1 ms, or never |
 | `VBus_ILimitInterval` | `VBus_IDischargeLimit_Pu`, `VBus_IChargeLimit_Pu` | inside the supply resolve | with it |
 | TorqueRamp clamp | `Ramp_ProcNextOf` | PWM, the LOOP | every cycle |
 | PidSpeed output limits | `_Motor_ApplyILimits` | with `Motor_ResolveILimits` | tick, entry |
-| PidSpeed hold at the Iq loop's bound | `Motor_CaptureSpeedHold` → `PID_CaptureOutputHold`: on the side `PidIq` is pinned, the band stops at `Foc.Iq` | `Run_OnSpeed` in current modes, `SpeedZero_CaptureSpeed`; after the resolve, which lifts it | tick |
+| PidSpeed hold at the Iq loop's bound | `Motor_FOC_CaptureSpeedHold` → `PID_CaptureOutputHold`: on the side `PidIq` is pinned, the band stops at `Foc.Iq` | `Run_OnSpeed` in current modes, `SpeedZero_CaptureSpeed`; after the resolve, which lifts it | tick |
 | SpeedLimit pair, SpeedRamp limits | `MotorController_ProcSpeedLimits`; `Motor_ResolveSpeedLimits` | main 1 s; PWM speed tick and `Run_Entry` | 1 s; 1 ms |
 | voltage-mode TorqueRamp limits | `Motor_ResolveVLimits` (the VLimit half-plane in V) | `Run_Entry`, `Run_OnSpeed` through `Motor_ResolveFeedbackLimits`, voltage modes only | tick, entry |
 
