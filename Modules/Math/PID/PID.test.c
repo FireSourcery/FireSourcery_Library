@@ -15,9 +15,9 @@
 
 static PID_T pid;
 
-static const PID_Config_T CONFIG = { .SampleFreq = 20000U / 2U, .Mode = PID_MODE_PI, .Kp = 65536, .Ki = 32768, };
+static const PID_Tuning_T TUNING = { .SampleFreq = 20000U / 2U, .Mode = PID_MODE_PI, .Kp = 65536, .Ki = 32768, };
 
-void setUp(void) { PID_InitFrom(&pid, &CONFIG); }
+void setUp(void) { PID_InitFrom(&pid, &TUNING); }
 void tearDown(void) {}
 
 /******************************************************************************/
@@ -44,7 +44,7 @@ void test_PID_SetKp_Fixed32(void)
 
 void test_PID_SetKi_Fixed32(void)
 {
-    pid.Config.SampleFreq = 20000;
+    pid.Tuning.SampleFreq = 20000;
     PID_SetKi_Fixed32(&pid, 65536);
     TEST_ASSERT_EQUAL_UINT8(13, pid.KiPerTick.shift);
     TEST_ASSERT_EQUAL_INT16(26843, pid.KiPerTick.mantissa);
@@ -85,11 +85,11 @@ void test_CaptureOutputHold_CapsPinnedSide(void)
     Feedback holds feedback0 for 10 ticks, then decays to the setpoint by tick 50.
 */
 /******************************************************************************/
-static const PID_Config_T CONFIG_I = { .SampleFreq = 20000U, .Mode = PID_MODE_PI, .Kp = ACCUM32(1.0F), .Ki = ACCUM32(100.0F), };
+static const PID_Tuning_T TUNING_I = { .SampleFreq = 20000U, .Mode = PID_MODE_PI, .Kp = ACCUM32(1.0F), .Ki = ACCUM32(100.0F), };
 
 static void InitCurrentLoop(int16_t integral)
 {
-    PID_InitFrom(&pid, &CONFIG_I);
+    PID_InitFrom(&pid, &TUNING_I);
     PID_SetOutputLimits(&pid, -16384, 16384);
     PID_SetOutputState(&pid, integral);
 }
@@ -176,8 +176,8 @@ void test_SlidingClamp_Invariants(void)
     The outer band ±16000 stands for the current limits, resolved each tick as _Motor_ApplyILimits does.
 */
 /******************************************************************************/
-static const PID_Config_T CONFIG_OUTER = { .SampleFreq = 1000U, .Mode = PID_MODE_PI, .Kp = ACCUM32(0.1F), .Ki = ACCUM32(2.0F), };
-static const PID_Config_T CONFIG_INNER = { .SampleFreq = 10000U, .Mode = PID_MODE_PI, .Kp = ACCUM32(1.0F), .Ki = ACCUM32(100.0F), };
+static const PID_Tuning_T TUNING_OUTER = { .SampleFreq = 1000U, .Mode = PID_MODE_PI, .Kp = ACCUM32(0.1F), .Ki = ACCUM32(2.0F), };
+static const PID_Tuning_T TUNING_INNER = { .SampleFreq = 10000U, .Mode = PID_MODE_PI, .Kp = ACCUM32(1.0F), .Ki = ACCUM32(100.0F), };
 
 #define OUTER_LIMIT     (16000)
 #define INNER_PER_OUTER (10)
@@ -191,8 +191,8 @@ static int16_t CascadeCurrent(void) { return (int16_t)(cascade.I >> 8); }
 
 static void Cascade_Init(void)
 {
-    PID_InitFrom(&cascade.Outer, &CONFIG_OUTER);
-    PID_InitFrom(&cascade.Inner, &CONFIG_INNER);
+    PID_InitFrom(&cascade.Outer, &TUNING_OUTER);
+    PID_InitFrom(&cascade.Inner, &TUNING_INNER);
     cascade.W = 0;
     cascade.I = 0;
 }

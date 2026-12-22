@@ -39,6 +39,7 @@ Optional. The published work it follows.
 
 | Document | About |
 |---|---|
+| [ConfigStateRef.md](ConfigStateRef.md) | `Config_T` is the storage boundary, and only a hardware module has one: each persisted value has one writable copy there, in the form the control loop runs on, and a module with no hardware takes its parameters as a `Tuning_T` that a Config nests. |
 | [Descriptor.md](Descriptor.md) | Every descriptor pattern splits an instance into a const portion in FLASH and a RAM portion, and each pattern is one answer to how code reaches the RAM portion from the const one. |
 | [EnumIds.md](EnumIds.md) | A function or a struct is selected by its pointer, not by an enum id that a `switch` or a table maps back to it; an id stays only where its value is fixed from outside, and it is resolved to the pointer once, where it enters. |
 | [SubtypeOrOptionalField.md](SubtypeOrOptionalField.md) | An option lives in the module of the hardware that achieves it: what only one kind of hardware achieves goes in that hardware's module, which wraps the hardware-agnostic base, and what every instance of a hardware achieves is a field of that hardware's module, allocated when each instance chooses it and precompiled when the build does. |

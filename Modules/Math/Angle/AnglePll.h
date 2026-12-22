@@ -228,13 +228,13 @@ static inline void AnglePll_Reset(AnglePll_T * p_pll)
 }
 
 /* Loop filter SampleFreq is the correction's rate [AnglePll_Correct] */
-static inline void AnglePll_InitFrom(AnglePll_T * p_pll, const PID_Config_T * p_loopFilter)
+static inline void AnglePll_InitFrom(AnglePll_T * p_pll, const PID_Tuning_T * p_loopFilter)
 {
     PID_InitFrom(&p_pll->LoopFilter, p_loopFilter);
     AnglePll_Reset(p_pll);
 }
 
-static inline void AnglePll_InitPid(AnglePll_T * p_pll, const PID_Config_T * p_loopFilter)
+static inline void AnglePll_InitPid(AnglePll_T * p_pll, const PID_Tuning_T * p_loopFilter)
 {
     PID_InitFrom(&p_pll->LoopFilter, p_loopFilter);
     // AnglePll_Reset(p_pll);

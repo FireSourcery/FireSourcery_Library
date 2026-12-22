@@ -346,23 +346,27 @@ void _Motor_SetUserCmdUnits(Motor_Context_T * p_motor, Motor_FeedbackMode_T mode
     else                           { Motor_SetTorqueVCmd(p_motor, userCmd); }
 }
 
-typedef struct
-{
-    Motor_FeedbackMode_T FeedbackMode;
-    int16_t Cmd;
-}
-Motor_DriveCmd_T;
 
+// typedef struct
+// {
+//     Motor_FeedbackMode_T FeedbackMode;
+//     int16_t Cmd;
+// }
+// Motor_DriveCmd_T;
 
-
+// _User
+// typedef struct Motor_FOC_OperatingPoint
+// {
+//     alignas(4) fract16_t Vd, Vq;    /* [V_base] applied, or the back-EMF while freewheeling */
+//     alignas(4) fract16_t Id, Iq;    /* [I_base] */
+//     angle16_t Delta;                /* ω [angle16/Ts], the decoupling basis */
+//     ufract16_t VBus_Pu;             /* V_dc the voltages were produced under */
+// }
+// Motor_FOC_OperatingPoint_T;             /* 12 bytes */
 
 /******************************************************************************/
 /*!
     Open Loop
-*/
-/******************************************************************************/
-/******************************************************************************/
-/*!
 */
 /******************************************************************************/
 /*

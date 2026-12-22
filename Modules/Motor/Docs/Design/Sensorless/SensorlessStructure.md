@@ -81,7 +81,7 @@ classDiagram
         fract16_t SmoSat
         fract16_t LpfCoef
         AnglePll_FilterTuning_T PllFilterTuning
-        PID_Config_T Pll
+        PID_Tuning_T Pll
     }
     class Motor_Electrical_T {
         Rs

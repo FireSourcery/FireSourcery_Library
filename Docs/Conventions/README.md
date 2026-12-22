@@ -85,7 +85,6 @@ before this shape converts when next touched.
 | [BooleanState.md](BooleanState.md) | An on/off is the 0 of a value that already bounds the logic, else a value of a mode enum the poll `switch`es on; never a `bool` beside either |
 | [Comments.md](Comments.md) | A comment is a Doxygen doc block on a declaration, written as one-line properties: what a caller needs to use it, and why in a sentence or two; anything longer lives in a doc the block links. |
 | [ConditionalCompilation.md](ConditionalCompilation.md) | Variants are named functions compiled in every build; one `#if` selection point only dispatches |
-| [ConfigStateRef.md](ConfigStateRef.md) | `Config_T` is declarative persisted data with one writable copy, in the form the device runs on; anything derived is written only by an Init/Reinit |
 | [ConfigValidity.md](ConfigValidity.md) | Validity is a config invariant checked once at the config layer; conversions and derives carry no guards |
 | [FixedPoint.md](FixedPoint.md) | A stored integer stands for q = n·u/2^k: the type names the representation, the suffix names the unit |
 | [HardwareBinding.md](HardwareBinding.md) | The rules for binding a peripheral to the application — HAL, board setup, binding header — each naming what it replaces |

@@ -50,4 +50,5 @@ of the same name.
 | [ControlCycleDataFlow.md](ControlCycleDataFlow.md) | One control cycle of the current loop, from the ADC's counts to the PWM compare registers, one lane per thread: which `FOC_T` / `Motor_Context_T` field holds each value and in what unit. |
 | [DependencyGraph.md](DependencyGraph.md) | Include graph of the `Motor/Motor` and `Motor/MotorController` headers. |
 | [PwmConvention.md](PwmConvention.md) | The convention the motor layer writes duties in, and the counter events it relies on. |
+| [SpeedUnits.md](SpeedUnits.md) | The motor holds an electrical speed in two units: speed pu, a fraction of the speed base, which the back-EMF sets, and angle dt, the electrical angle per control period. |
 | [ThreadOwnership.md](ThreadOwnership.md) | Every `Motor_Context_T`, `FOC_T` and `MotorController_Context_T` field that one thread writes and another reads: the writer's context, the reader, the field's width, and whether the store is one word. |

@@ -8,7 +8,7 @@ A struct gains a field only when no data it already has can carry the fact: a co
 
 ## Backed by
 
-A principle to write: one authoritative copy of each fact (DRY, Hunt and Thomas, *The Pragmatic Programmer*, 1999). [ConfigStateRef.md](ConfigStateRef.md) applies it to Config; this applies it to runtime state.
+A principle to write: one authoritative copy of each fact (DRY, Hunt and Thomas, *The Pragmatic Programmer*, 1999). [ConfigStateRef.md](../Design/ConfigStateRef.md) applies it to Config; this applies it to runtime state.
 
 ## Instead of
 

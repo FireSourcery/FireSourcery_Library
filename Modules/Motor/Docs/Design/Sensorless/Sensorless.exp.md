@@ -43,7 +43,7 @@ The detail behind [Sensorless.md](Sensorless.md): why the observer has its shape
 - **Per-axis filter state is the observer's**: `EmfObserver_Axis_T` {`Stator_Axis_T Stator`, `Z`, `Emf`}, not slots on `Stator_Axis_T`. The measured axes share that type and would carry the slots dead, no Stator function touches them, and Z and Emf mean the same under any filter: Z the correction in place of e, Emf ê (a super-twisting SMO's w is its ê).
 - `Stator_Axis_T` {I, IPrev, V} records one closed period; IPrev serves the asynchronous getters (`Stator_Axis_IDelta`).
 - One front end runs per observer: a union of {Alpha, Beta} and {D, Q} would halve the axes' 48 B.
-- The PID is set by `AnglePll_InitPid`, the tuning by `AnglePll_InitFilterTuning`. `EmfObserver_Config_T` holds `PID_Config_T Pll` beside `AnglePll_FilterTuning_T`, so no `AnglePll_Config_T` nests a `PID_Config_T`. How a Config nests another module's Config is open across the library.
+- The PID is set by `AnglePll_InitPid`, the tuning by `AnglePll_InitFilterTuning`. `EmfObserver_Config_T` holds `PID_Tuning_T Pll` beside `AnglePll_FilterTuning_T`, and there is no `AnglePll_Config_T`. A module with no hardware takes a `Tuning_T` that a Config nests, on trial: [ConfigStateRef.md](../../../../../Docs/Design/ConfigStateRef.md#storage-boundary).
 
 ## Start-up
 

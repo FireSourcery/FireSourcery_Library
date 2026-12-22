@@ -102,9 +102,6 @@ static inline uint32_t Motor_Lq_PuTurn(const Motor_Electrical_T * p_electrical) 
 static inline void Motor_SetLd_PuTurn(Motor_Electrical_T * p_electrical, uint32_t ld_turn) { p_electrical->LdInv = angle_freq_of_l_pu(MOTOR_ANGLE_FREQ_MAX, Motor_Board_VMaxVolts(), Motor_Board_IMaxAmps(), ld_turn); }
 static inline void Motor_SetLq_PuTurn(Motor_Electrical_T * p_electrical, uint32_t lq_turn) { p_electrical->LqInv = angle_freq_of_l_pu(MOTOR_ANGLE_FREQ_MAX, Motor_Board_VMaxVolts(), Motor_Board_IMaxAmps(), lq_turn); }
 
-/* ψ_a = (L_aa − L_ab)·i_a = [L_ls + (L_A − L_B) + (L_A − L_B)/2]·i_a = Ld·i_a */
-
-
 /* e = ω · ψ as s = θ · r, at a unit arc: ψ in Wb, L in H are the radius, the rate is the angle. Unset reads 0 both ways */
 static inline int32_t _Motor_Electrical_SiOf(angle_freq_t rate, uint32_t scale) { return (rate > 0) ? angle16_arc_radius(rate, scale) : 0; }
 static inline angle_freq_t _Motor_Electrical_RateOfSi(int32_t si, uint32_t scale) { return (si > 0) ? angle16_of_arc(scale, si) : 0; }
@@ -237,6 +234,7 @@ Motor_FieldWeakeningTuning_T;
 static inline ufract16_t Motor_FieldWeakening_IsMax(const Motor_FieldWeakeningTuning_T * p_tuning) { return Motor_Board_IRatedPeak_Pu(); }
 static inline ufract16_t Motor_FieldWeakening_IdLimit(const Motor_FieldWeakeningTuning_T * p_tuning) { return math_min(p_tuning->IfwLimit, Motor_Board_IRatedFw_Pu()); }
 static inline ufract16_t Motor_FieldWeakening_IqLimit(const Motor_FieldWeakeningTuning_T * p_tuning) { return fract16_vector_component(Motor_FieldWeakening_IdLimit(p_tuning), Motor_Board_IRatedPeak_Pu()); }
+
 static inline bool Motor_FieldWeakening_IsEnabled(const Motor_FieldWeakeningTuning_T * p_tuning) { return (Motor_FieldWeakening_IdLimit(p_tuning) > 0U); }
 
 

@@ -32,12 +32,12 @@
 #include <assert.h>
 
 
-void PID_InitFrom(PID_T * p_pid, const PID_Config_T * p_config)
+void PID_InitFrom(PID_T * p_pid, const PID_Tuning_T * p_tuning)
 {
-    if (p_config != NULL) { p_pid->Config = *p_config; }
-    PID_SetKp_Fixed32(p_pid, p_pid->Config.Kp);
-    PID_SetKi_Fixed32(p_pid, p_pid->Config.Ki);
-    PID_SetKd_Fixed32(p_pid, p_pid->Config.Kd);
+    if (p_tuning != NULL) { p_pid->Tuning = *p_tuning; }
+    PID_SetKp_Fixed32(p_pid, p_pid->Tuning.Kp);
+    PID_SetKi_Fixed32(p_pid, p_pid->Tuning.Ki);
+    PID_SetKd_Fixed32(p_pid, p_pid->Tuning.Kd);
     PID_SetOutputLimits(p_pid, INT16_MIN, INT16_MAX);
     PID_Reset(p_pid);
 }
@@ -129,7 +129,7 @@ int16_t PID_ProcPI(PID_T * p_pid, int16_t feedback, int16_t setpoint)
 // {
 //     int32_t error = setpoint - feedback;
 //     int32_t pi = CalcPI(p_pid, error);
-//     int32_t derivative = (p_pid->KdFactorFreq * (error - p_pid->ErrorPrev) / p_pid->Config.KdDivisor);
+//     int32_t derivative = (p_pid->KdFactorFreq * (error - p_pid->ErrorPrev) / p_pid->Tuning.KdDivisor);
 
 //     p_pid->ErrorPrev = error;
 //     p_pid->Output = math_clamp(pi + derivative, p_pid->OutputMin, p_pid->OutputMax);
@@ -172,7 +172,7 @@ void PID_SetOutputLimits(PID_T * p_pid, int16_t min, int16_t max)
 
 /******************************************************************************/
 /*
-    Config
+    Tuning
 */
 /******************************************************************************/
 /*
@@ -220,34 +220,34 @@ static void SetKp_Fixed32(PID_T * p_pid, uint32_t kp_Fixed32) { p_pid->Kp = frac
 */
 static void SetKi_Fixed32(PID_T * p_pid, uint32_t ki_Fixed32)
 {
-    assert(math_is_in_range(p_pid->Config.SampleFreq, 1, UINT16_MAX));
-    p_pid->KiPerTick = fract16e_of_ratio(ki_Fixed32, p_pid->Config.SampleFreq);
+    assert(math_is_in_range(p_pid->Tuning.SampleFreq, 1, UINT16_MAX));
+    p_pid->KiPerTick = fract16e_of_ratio(ki_Fixed32, p_pid->Tuning.SampleFreq);
     assert(fract16e_mul(p_pid->KiPerTick, UINT16_MAX) < INT32_MAX / 2); /* [Error Max] */
 }
 
 
 void PID_SetFreq(PID_T * p_pid, uint16_t sampleFreq)
 {
-    p_pid->Config.SampleFreq = sampleFreq;
-    SetKi_Fixed32(p_pid, p_pid->Config.Ki);
-    // SetKd_Fixed32(p_pid, p_pid->Config.Kd_Fixed32);
+    p_pid->Tuning.SampleFreq = sampleFreq;
+    SetKi_Fixed32(p_pid, p_pid->Tuning.Ki);
+    // SetKd_Fixed32(p_pid, p_pid->Tuning.Kd_Fixed32);
 }
 
 void PID_SetKp_Fixed32(PID_T * p_pid, int32_t kp_Fixed32)
 {
-    _PID_SetKp_Fixed32(&p_pid->Config, kp_Fixed32);
-    SetKp_Fixed32(p_pid, p_pid->Config.Kp);
+    _PID_SetKp_Fixed32(&p_pid->Tuning,kp_Fixed32);
+    SetKp_Fixed32(p_pid, p_pid->Tuning.Kp);
 }
 
 void PID_SetKi_Fixed32(PID_T * p_pid, int32_t ki_Fixed32)
 {
-    _PID_SetKi_Fixed32(&p_pid->Config, ki_Fixed32);
-    SetKi_Fixed32(p_pid, p_pid->Config.Ki);
+    _PID_SetKi_Fixed32(&p_pid->Tuning,ki_Fixed32);
+    SetKi_Fixed32(p_pid, p_pid->Tuning.Ki);
 }
 
 void PID_SetKd_Fixed32(PID_T * p_pid, int32_t kd_Fixed32)
 {
-    _PID_SetKd_Fixed32(&p_pid->Config, kd_Fixed32); /* todo runtime form */
+    _PID_SetKd_Fixed32(&p_pid->Tuning,kd_Fixed32); /* todo runtime form */
 }
 
 /*!

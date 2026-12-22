@@ -261,8 +261,8 @@ typedef struct Motor_Config
     uint32_t SpeedRampSlope_PuPerTick;
     uint32_t TorqueRampSlope_PuPerTick;     /* Per I loop cycle, MOTOR_I_LOOP_FREQ: every control cycle as built */
 
-    PID_Config_T PidSpeed;  /* Speed Control */
-    PID_Config_T PidI;      /* Idq Control */
+    PID_Tuning_T PidSpeed;  /* Speed Control */
+    PID_Tuning_T PidI;      /* Idq Control */
     Motor_FieldWeakeningTuning_T FieldWeakening;
 
     /*

@@ -15,7 +15,7 @@ An on/off is the 0 of a value that already bounds the logic, else a value of a m
 | 4 | Transitions are explicit, and `DISABLED` is sticky | a mode any caller sets | |
 | 5 | The question is a derived predicate, never a stored field | an `Is*` field | [BooleanBlindness.md](../Principles/BooleanBlindness.md) |
 | 6 | A value that needs a branch is a sentinel, not a degenerate case; the branch stays in the one derive that reads it | a branch at each consumer | [SimplicityFavorsRegularity.md](../Principles/SimplicityFavorsRegularity.md) |
-| 7 | A runtime hold writes the state copy, never Config | a Config write, persisted on the next NVM save | [ConfigStateRef.md](ConfigStateRef.md) |
+| 7 | A runtime hold writes the state copy, never Config | a Config write, persisted on the next NVM save | [ConfigStateRef.md](../Design/ConfigStateRef.md) |
 | 8 | A rule from another Config value writes the Config value, where Config loads and on each write | a check of the other value in each consumer | [ConfigValidity.md](ConfigValidity.md) |
 
 ---
@@ -57,7 +57,7 @@ One enum keeps the transitions in one switch and leaves room for the next mode.
   commented future modes.
 - **Explicit transitions.** `RangeMonitor_InitFrom` resolves `DISABLED` or `ACTIVE` from the Config
   and sets the mode last; Pause and Resume move only `ACTIVE` ↔ `PAUSED`, so `DISABLED` is sticky.
-  The state diagram is in [ConfigStateRef.md](ConfigStateRef.md), Config interface.
+  The state diagram is in [ConfigStateRef.md](../Design/ConfigStateRef.md), Config interface.
 
 ## Questions and sentinels: rules 5–6
 

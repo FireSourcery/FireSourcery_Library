@@ -696,10 +696,10 @@ static void FOC_InitFieldWeakening(FOC_T * p_foc, const FOC_FieldWeakeningTuning
     p_foc->FieldWeakening = *p_fwTuning;
 }
 
-static void FOC_InitPid(FOC_T * p_foc, const PID_Config_T * p_configI)
+static void FOC_InitPid(FOC_T * p_foc, const PID_Tuning_T * p_tuningI)
 {
-    PID_InitFrom(&p_foc->PidIq, p_configI);
-    PID_InitFrom(&p_foc->PidId, p_configI);
+    PID_InitFrom(&p_foc->PidIq, p_tuningI);
+    PID_InitFrom(&p_foc->PidId, p_tuningI);
 }
 
 // void FOC_SetModulation(FOC_T * p_foc, fract16_t modulation)

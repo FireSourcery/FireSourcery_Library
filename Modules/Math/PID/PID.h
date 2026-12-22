@@ -42,8 +42,12 @@ typedef enum PID_Mode
 }
 PID_Mode_T;
 
-/* Tuning Coefficients */
-typedef struct PID_Config
+/*!
+    @brief  The gains as tuned, Q17.15, with the loop's rate.
+    @note   Persisted only as a member of a hardware module's Config, e.g. [Motor_Config_T]. PID has no partition of its own.
+    @see    [ConfigStateRef.md § Storage Boundary](../../../Docs/Design/ConfigStateRef.md#storage-boundary)
+*/
+typedef struct PID_Tuning
 {
     PID_Mode_T Mode;
     uint32_t SampleFreq;
@@ -51,7 +55,7 @@ typedef struct PID_Config
     accum32_t Ki;   /* [1/s] */
     accum32_t Kd;   /* [s] */
 }
-PID_Config_T;
+PID_Tuning_T;
 
 typedef struct PID
 {
@@ -63,13 +67,13 @@ typedef struct PID
     int16_t Output;
 
     /*
-        Run-time gains, derived from Config.
-        Config holds the Q17.15 source, a readback through the derived form may lose precision
+        Run-time gains, derived from Tuning.
+        Tuning holds the Q17.15 source, a readback through the derived form may lose precision
     */
     fract16e_t Kp;
     fract16e_t KiPerTick;       /* Ki / SampleFreq, into IntegralAccum */
 
-    PID_Config_T Config; /* hold for runtime storage update */
+    PID_Tuning_T Tuning; /* hold for runtime storage update */
 }
 PID_T;
 
@@ -83,44 +87,44 @@ static inline sign_t PID_SaturationSign(const PID_T * p_pid) { return (sign_t)((
 
 /******************************************************************************/
 /*
-    Config
+    Tuning
 */
 /******************************************************************************/
-/* External storage */
-static inline uint32_t _PID_GetSampleFreq(const PID_Config_T * p_config) { return p_config->SampleFreq; }
-// static inline int32_t _PID_GetKp_Fixed32(const PID_Config_T * p_config) { return p_config->Kp_Fixed32; }
-// static inline int32_t _PID_GetKi_Fixed32(const PID_Config_T * p_config) { return p_config->Ki_Fixed32; }
-// static inline int32_t _PID_GetKd_Fixed32(const PID_Config_T * p_config) { return p_config->Kd_Fixed32; }
+/* External storage: the copy a hardware module's Config holds */
+static inline uint32_t _PID_GetSampleFreq(const PID_Tuning_T * p_tuning) { return p_tuning->SampleFreq; }
+// static inline int32_t _PID_GetKp_Fixed32(const PID_Tuning_T * p_tuning) { return p_tuning->Kp_Fixed32; }
+// static inline int32_t _PID_GetKi_Fixed32(const PID_Tuning_T * p_tuning) { return p_tuning->Ki_Fixed32; }
+// static inline int32_t _PID_GetKd_Fixed32(const PID_Tuning_T * p_tuning) { return p_tuning->Kd_Fixed32; }
 
 
-static inline int32_t _PID_GetKp_Fixed16(const PID_Config_T * p_config) { return p_config->Kp >> 8; }
-static inline int32_t _PID_GetKi_Fixed16(const PID_Config_T * p_config) { return p_config->Ki >> 8; }
-static inline int32_t _PID_GetKd_Fixed16(const PID_Config_T * p_config) { return p_config->Kd >> 8; }
+static inline int32_t _PID_GetKp_Fixed16(const PID_Tuning_T * p_tuning) { return p_tuning->Kp >> 8; }
+static inline int32_t _PID_GetKi_Fixed16(const PID_Tuning_T * p_tuning) { return p_tuning->Ki >> 8; }
+static inline int32_t _PID_GetKd_Fixed16(const PID_Tuning_T * p_tuning) { return p_tuning->Kd >> 8; }
 /*
-    Config setters, Q17.15. Bounded to what the runtime constructors hold:
+    Tuning setters, Q17.15. Bounded to what the runtime constructors hold:
     Kp: fract16e_of takes [0, 2^30), past it the shift is negative.
     Ki: fract16e_of_ratio needs bit_width(Ki) - bit_width(SampleFreq) <= 15, so Ki < SampleFreq * 2^14 (one bit of margin).
     The stored value is the bounded one, so a save reads back what the loop runs.
 */
 static inline int32_t _PID_KpMax_Fixed32(void) { return (int32_t)((1L << 30) - 1L); }
-static inline int32_t _PID_KiMax_Fixed32(const PID_Config_T * p_config) { uint32_t max = p_config->SampleFreq << 14U; return (max < (uint32_t)_PID_KpMax_Fixed32()) ? (int32_t)max : _PID_KpMax_Fixed32(); }
-static inline void _PID_SetKp_Fixed32(PID_Config_T * p_config, int32_t value) { p_config->Kp = math_clamp(value, 0, _PID_KpMax_Fixed32()); }
-static inline void _PID_SetKi_Fixed32(PID_Config_T * p_config, int32_t value) { p_config->Ki = math_clamp(value, 0, _PID_KiMax_Fixed32(p_config)); }
-static inline void _PID_SetKd_Fixed32(PID_Config_T * p_config, int32_t value) { p_config->Kd = value; }
+static inline int32_t _PID_KiMax_Fixed32(const PID_Tuning_T * p_tuning) { uint32_t max = p_tuning->SampleFreq << 14U; return (max < (uint32_t)_PID_KpMax_Fixed32()) ? (int32_t)max : _PID_KpMax_Fixed32(); }
+static inline void _PID_SetKp_Fixed32(PID_Tuning_T * p_tuning, int32_t value) { p_tuning->Kp = math_clamp(value, 0, _PID_KpMax_Fixed32()); }
+static inline void _PID_SetKi_Fixed32(PID_Tuning_T * p_tuning, int32_t value) { p_tuning->Ki = math_clamp(value, 0, _PID_KiMax_Fixed32(p_tuning)); }
+static inline void _PID_SetKd_Fixed32(PID_Tuning_T * p_tuning, int32_t value) { p_tuning->Kd = value; }
 /* Q9.7 */
-static inline void _PID_SetKp_Fixed16(PID_Config_T * p_config, int32_t value) { _PID_SetKp_Fixed32(p_config, value << 8); }
-static inline void _PID_SetKi_Fixed16(PID_Config_T * p_config, int32_t value) { _PID_SetKi_Fixed32(p_config, value << 8); }
-static inline void _PID_SetKd_Fixed16(PID_Config_T * p_config, int32_t value) { _PID_SetKd_Fixed32(p_config, value << 8); }
+static inline void _PID_SetKp_Fixed16(PID_Tuning_T * p_tuning, int32_t value) { _PID_SetKp_Fixed32(p_tuning, value << 8); }
+static inline void _PID_SetKi_Fixed16(PID_Tuning_T * p_tuning, int32_t value) { _PID_SetKi_Fixed32(p_tuning, value << 8); }
+static inline void _PID_SetKd_Fixed16(PID_Tuning_T * p_tuning, int32_t value) { _PID_SetKd_Fixed32(p_tuning, value << 8); }
 
 /*
 */
-static inline uint32_t PID_GetSampleFreq(const PID_T * p_pid) { return p_pid->Config.SampleFreq; }
+static inline uint32_t PID_GetSampleFreq(const PID_T * p_pid) { return p_pid->Tuning.SampleFreq; }
 
 /* Q17.15 */
 /* Accum32 */
-static inline int32_t PID_GetKp_Fixed32(const PID_T * p_pid) { return p_pid->Config.Kp; }
-static inline int32_t PID_GetKi_Fixed32(const PID_T * p_pid) { return p_pid->Config.Ki; }
-static inline int32_t PID_GetKd_Fixed32(const PID_T * p_pid) { return p_pid->Config.Kd; }
+static inline int32_t PID_GetKp_Fixed32(const PID_T * p_pid) { return p_pid->Tuning.Kp; }
+static inline int32_t PID_GetKi_Fixed32(const PID_T * p_pid) { return p_pid->Tuning.Ki; }
+static inline int32_t PID_GetKd_Fixed32(const PID_T * p_pid) { return p_pid->Tuning.Kd; }
 
 /* Q9.7 */
 /* Accum16 */
@@ -130,7 +134,7 @@ static inline uint16_t PID_GetKd_Fixed16(const PID_T * p_pid) { return PID_GetKd
 
 /* Diagnostics */
 static inline int32_t _PID_GetKp_Runtime(const PID_T * p_pid) { return accum32_of_fract16e(p_pid->Kp); }
-static inline int32_t _PID_GetKi_Runtime(const PID_T * p_pid) { return fract16e_mul(p_pid->KiPerTick, p_pid->Config.SampleFreq); }
+static inline int32_t _PID_GetKi_Runtime(const PID_T * p_pid) { return fract16e_mul(p_pid->KiPerTick, p_pid->Tuning.SampleFreq); }
 
 static inline int16_t _PID_GetKp_Fixed16_Runtime(const PID_T * p_pid) { return _PID_GetKp_Runtime(p_pid) >> 8; }
 static inline int16_t _PID_GetKi_Fixed16_Runtime(const PID_T * p_pid) { return _PID_GetKi_Runtime(p_pid) >> 8; }
@@ -139,7 +143,7 @@ static inline int16_t _PID_GetKi_Fixed16_Runtime(const PID_T * p_pid) { return _
 /*!
 */
 /******************************************************************************/
-extern void PID_InitFrom(PID_T * p_pid, const PID_Config_T * p_config);
+extern void PID_InitFrom(PID_T * p_pid, const PID_Tuning_T * p_tuning);
 // extern void PID_Init(PID_T * p_pid);
 extern void PID_CaptureOutputLimits(PID_T * p_pid, int16_t min, int16_t max);
 extern void PID_CaptureOutputHold(PID_T * p_pid, sign_t side, int16_t realized);
@@ -149,7 +153,7 @@ extern void _PID_SetOutputState(PID_T * p_pid, int16_t output);
 extern void PID_SetOutputState(PID_T * p_pid, int16_t output);
 extern void PID_SetOutputLimits(PID_T * p_pid, int16_t min, int16_t max);
 // extern void PID_SetFreq(PID_T * p_pid, uint16_t sampleFreq);
-/* Config through the bounded setters [_PID_SetKp_Fixed32], then the runtime form derived from the stored value */
+/* Tuning through the bounded setters [_PID_SetKp_Fixed32], then the runtime form derived from the stored value */
 extern void PID_SetKp_Fixed32(PID_T * p_pid, int32_t kp_Fixed32);
 extern void PID_SetKi_Fixed32(PID_T * p_pid, int32_t ki_Fixed32);
 extern void PID_SetKd_Fixed32(PID_T * p_pid, int32_t kd_Fixed32);

@@ -97,12 +97,13 @@ invariants. Data objects have no invariants, so every field is writable.
 |---|---|---|---|---|
 | `Module_T` | the primary object, the struct the module's functions take: either a stateful object with behavioral functions, or the `const` descriptor that is the module's full context | the program | its functions; a descriptor's initializer | `PID_T`, `FOC_T`; `Encoder_T`, `Motor_T` |
 | `Module_State_T`, `Module_Context_T` | the mutable runtime a descriptor points to | the program | its module | `Encoder_State_T` at `Encoder_T.P_STATE`; `Motor_Context_T` at `Motor_T.P_MOTOR` |
-| `Module_Config_T` | persisted parameters that can be stored in NVM | persistent | the user, the protocol, an NVM load | `Motor_Config_T` |
+| `Module_Config_T` | persisted parameters that can be stored in NVM; a hardware module's | persistent | the user, the protocol, an NVM load | `Motor_Config_T` |
+| `Module_Tuning_T` | the parameters of a module with no hardware, persisted only as a member of a Config (on trial) | persistent, in that Config | through that Config | `PID_Tuning_T`, `AnglePll_FilterTuning_T` |
 | `Module_Ref_T` | values precomputed from a Config | rebuilt at Init and Reinit | the Init function | `AngleCounter_Ref_T` |
 | `Module_Status_T` | an enum: a function's result, or the condition a module reports | one return; or as long as the module | the function; the module | `NvMemory_Status_T`, `Monitor_Status_T` |
 | `Module_Flags_T` | a bitfield of status or control bits | as long as the module | the module | `Version_Flags_T`, `Motor_FaultFlags_T` |
 
-Config and Ref are detailed in [ConfigStateRef.md](ConfigStateRef.md). A `switch` dispatches on a
+Config, Tuning and Ref are detailed in [ConfigStateRef.md](../Design/ConfigStateRef.md). A `switch` dispatches on a
 `State_T` node of the state machine, on its id `Module_StateId_T`, or on a mode
 ([BooleanState.md](BooleanState.md)). Whether `_State_T` may also name that state is open
 ([§ Not decided](#not-decided)).
@@ -141,7 +142,7 @@ of ids, not a data object (Decision 0012).
 
 | Option | Why not |
 |---|---|
-| `Module_Calib_T`, parameters persisted in the user's units | user units belong to the app; the device stores values in the form it runs on ([ConfigStateRef.md](ConfigStateRef.md#what-the-device-stores)) |
+| `Module_Calib_T`, parameters persisted in the user's units | user units belong to the app; the device stores values in the form it runs on ([ConfigStateRef.md](../Design/ConfigStateRef.md#what-the-device-stores)) |
 
 ---
 

@@ -95,7 +95,7 @@ A product's unit is the product of the bases. It is valid when that product is i
 | `uq16_t` | uint16, 16 | [0, 1) | percent16, ratios |
 | `fract16e_t` | int16 mantissa, shift | mantissa / 2^shift | coefficients at a 32-bit product |
 | `accumulator_state_t` | int32, 15 (`ACCUMULATOR_SHIFT`) | [-65536, 65536) | the integrator state of `Accumulator` and `Ramp`; `float` under `ACCUMULATOR_FLOAT` |
-| PID gains `Kp`, `Ki`, `Kd` | int32, 15 in `PID_Config_T` (`_Fixed32`, Q17.15); `fract16e_t` at run time; uint16, 7 on the var wire (`_Fixed16`, Q9.7, the stored value `>> 8`) | [0, 2^15) stored | the per-tick gain derived on init |
+| PID gains `Kp`, `Ki`, `Kd` | int32, 15 in `PID_Tuning_T` (`_Fixed32`, Q17.15); `fract16e_t` at run time; uint16, 7 on the var wire (`_Fixed16`, Q9.7, the stored value `>> 8`) | [0, 2^15) stored | the per-tick gain derived on init |
 | `thermal_t` | int16 under `THERMISTOR_UNITS_LINEAR`, `_LUT` and by default; `float` under `THERMISTOR_UNITS_FLOAT` | | temperature, the one physical quantity held outside pu |
 | `Linear_T` | int32 `Slope` with a per-instance `SlopeShift`, `X0`, `XDelta` | y = (x − X0) · Slope >> SlopeShift | ADC to user-value maps |
 
@@ -256,6 +256,6 @@ The split would match a float HAL (`real_float.h`, not wired): per-unit values b
 
 - Speed limits. `SpeedLimitForward_Pu` and `SpeedLimitReverse_Pu` follow the speed base, so writing Kv or pole pairs moves the limit in rpm. Relative by intent, or `angle_freq_t`?
 - Speed above 1.0 pu. Resolve to 2.0 in `Angle_ResolveSpeed_Pu` as the counters do, or a base with headroom?
-- PID. [PID_Config_T] stores `Ki` per second with its `SampleFreq`, the per-tick gain derived on init. Keep, or store per tick by rule 4?
+- PID. [PID_Tuning_T] stores `Ki` per second with its `SampleFreq`, the per-tick gain derived on init. Keep, or store per tick by rule 4?
 - Wrap. `angle32_t` state (local), or `-fwrapv` (global, and it hides real overflow from UBSan)?
 

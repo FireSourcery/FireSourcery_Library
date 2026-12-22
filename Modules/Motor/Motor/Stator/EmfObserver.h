@@ -80,7 +80,7 @@ typedef struct EmfObserver_Config
         LockMagMin is the open-loop fallback's runtime control, as IdLimit is field weakening's: at MagFloor it releases the fallback [MOTOR_OPEN_LOOP_FALLBACK_ENABLE]
     */
     AnglePll_FilterTuning_T PllFilterTuning;
-    PID_Config_T Pll;                           /* loop filter, phase error → ω̂ [angle16/dt] */
+    PID_Tuning_T Pll;                           /* loop filter, phase error → ω̂ [angle16/dt] */
 }
 EmfObserver_Config_T;
 

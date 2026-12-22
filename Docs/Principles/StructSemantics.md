@@ -24,8 +24,8 @@ contract from the type, and each kind takes the storage and passing form that su
 |---|---|---|---|---|---|
 | Compile-time context | A generic module's constants paired with its state, folded into each inlined call: static polymorphism | initializer, `const` | FLASH, pointer | `TimerT_T` | [DescriptorTemplate.md](../Patterns/DescriptorTemplate.md), [Descriptor.md](../Patterns/Descriptor.md) |
 | HAL descriptor | A peripheral instance: register base and constants, mixed into each register access | initializer, `const` | FLASH, pointer | `PWM_T` | [DescriptorModule.md](../Patterns/DescriptorModule.md) |
-| Runtime configuration | Parameters selectable at runtime, persisted, read back as written | user, protocol, NVM load | NVM, working copy in RAM; pointer | `MotorController_Config_T` | [ConfigStateRef.md](../Conventions/ConfigStateRef.md) Option 1, [ConfigValidity.md](../Conventions/ConfigValidity.md) |
-| Derived (Ref) | A runtime optimization: coefficients precomputed from config for the step | Init and Reinit only | RAM; pointer to `const`, or by value when built | `Angle_SpeedPuRef_T`, `Linear_T` | [ConfigStateRef.md](../Conventions/ConfigStateRef.md) Option 2, [EquationStruct.md](../Patterns/EquationStruct.md) § Coefficients |
+| Runtime configuration | Parameters selectable at runtime, persisted, read back as written | user, protocol, NVM load | NVM, working copy in RAM; pointer | `MotorController_Config_T` | [ConfigStateRef.md](../Design/ConfigStateRef.md) Option 1, [ConfigValidity.md](../Conventions/ConfigValidity.md) |
+| Derived (Ref) | A runtime optimization: coefficients precomputed from config for the step | Init and Reinit only | RAM; pointer to `const`, or by value when built | `Angle_SpeedPuRef_T`, `Linear_T` | [ConfigStateRef.md](../Design/ConfigStateRef.md) Option 2, [EquationStruct.md](../Patterns/EquationStruct.md) § Coefficients |
 | Runtime model | State with invariants, stepped by its module; the default kind | its module's functions | RAM, pointer | `Motor_Context_T`, `Angle_T` | [EquationStruct.md](../Patterns/EquationStruct.md), [DescriptorModule.md](../Patterns/DescriptorModule.md) |
 | Value | Almost a primitive: a pure function's multiple returns | a pure function, returning | registers, or unpacked into the caller's fields; by value | `struct foc_abc` | [Naming.md](../Conventions/Naming.md) § Types |
 | Data model | Transparent data handed from a producer to a consumer | the producer | RAM, or by value | `Phase_Data_T` | Decision 0003 |
@@ -40,7 +40,7 @@ contract from the type, and each kind takes the storage and passing form that su
   Checked with `arm-none-eabi-gcc` 15.2.1, `-mcpu=cortex-m0plus -O2`, 2026-10-31.
 - **Same shape, different kind:** an argument bundle that is never persisted is a Ref, not a Config
   (`AngleCounter_Ref_T`); the Config holds the published coefficients and the runtime the derived
-  ones (Kp, Ki, Kd in the Config, Kp and KiPerTick in `PID_T`).
+  ones (Kp, Ki, Kd in the `PID_Tuning_T` the Config nests, Kp and KiPerTick in `PID_T`).
 - **A second place is not a second kind.** The Config's NVM image and its RAM working copy are one
   type in two places. A second type is due when the operations differ: persisted and written by the
   user, or rebuilt at Init and never persisted. Simonyi's test: if the same operations apply, the

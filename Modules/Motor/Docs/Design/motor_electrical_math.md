@@ -63,7 +63,7 @@ L is stored as a rate (Inductance as a rate, below), and the var interface carri
 
     F_base = PsiInv · V_base · MOTOR_SPEED_BASE_V_PU / 2^15        Motor_SpeedBase_AngleFreq
 
-`MOTOR_SPEED_BASE_V_PU` is the speed-scaling choice, not motor data: ω_pu = 1.0 where the BEMF reaches that fraction of V_base, and ψ_pu at the speed base equals it. It is 0.5, so these hold with shifts only, and a static_assert holds them to it: VSpeed = ω_pu / 2, no-field-weakening ceiling = VBus_pu, rated = VNominal_pu.
+`MOTOR_SPEED_BASE_V_PU` is the speed-scaling choice, not motor data: ω_pu = 1.0 where the BEMF reaches that fraction of V_base, and ψ_pu at the speed base equals it. It is 0.5, so these hold with shifts only, and a static_assert holds them to it: VSpeed = ω_pu / 2, rated = VNominal_pu. The other speeds a voltage sets: [SpeedUnits.md § Speed pu and Voltage](../Refsheets/SpeedUnits.md#speed-pu-and-voltage).
 
 Kv and rpm are views at the user boundary (`Motor_Config_GetKv` / `SetKv`, the rpm conversions). Each entry form converts to the rate F / V, V phase peak:
 
@@ -201,35 +201,7 @@ All Q15, 32768 = 1.0. ψ_pu, L_pu, and Rs_pu are accum32 and may exceed 1.0.
 
 ## Speed encodings
 
-Canonical: electrical angle16/s. rpm and rad/s are views at the boundary. Mechanical = electrical / P.
-
-Angle: angle16, 65536 per turn, 32768 = π rad. `ANGLE16_PER_RADIAN` = 2^15 / π = 10430.
-
-| Encoding | Type | Unit | At ω_base | From ω [rad/s] |
-|---|---|---|---|---|
-| Frequency | `angle_freq_t` | angle16/s, Hz in Q16 | `Motor_SpeedBase_AngleFreq` | F = ω · 2^15 / π = f · 65536 = erpm · 65536 / 60 |
-| Step | `angle_dt_t` | angle16/Ts | `Motor_SpeedBase_AngleDt` | Δθ = F / Fs |
-| Per-unit | Q15 | ω_base | 32768 | ω_pu = Δθ · 2^15 / Δθ_base |
-| Mechanical rpm | | rpm | `Motor_SpeedBase_Rpm` | rpm = F · 60 / (65536 · P) |
-
-| Unit | To `angle_freq_t` | From `angle_freq_t` |
-|---|---|---|
-| Hz | `ANGLE_FREQ`, `angle_freq` | `angle_freq_to_hz` |
-| erpm | `ANGLE_FREQ_OF_RPM`, `angle_freq_of_rpm` | `rpm_of_angle_freq` |
-| rad/s, scaled | `ANGLE_FREQ_OF_RADS`, `angle16_of_arc(rads, scale)` | `angle16_arc_length(rate, scale)` |
-| angle16/Ts | `angle_freq_of_angle_dt` | `ANGLE_DT_OF_FREQ`, `angle_dt_of_angle_freq` |
-| Mechanical rpm | | `mech_rpm_of_el_angle_freq`, rounds |
-| Turn base | `ANGLE_FREQ_NYQUIST`, `angle_freq_nyquist` = Fs · 2^15 | |
-| Rad base | `ANGLE_FREQ_OF_RADS(Fs)` = Fs · 2^15 / π | |
-
-## Integrator
-
-    θ[k+1] = θ[k] + Δθ,    Δθ_base = F_base / Fs = ω_base · 2^15 / (π · Fs)
-
-| Base | ω_pu → Δθ | Δθ → ω_pu |
-|---|---|---|
-| Speed base | Δθ = ω_pu · Δθ_base / 2^15, `Angle_CaptureSpeed_Pu` | ω_pu = (Δθ · Inv) >> 16, Inv = INT32_MAX / Δθ_base, `Angle_ResolveSpeed_Pu` |
-| Turn base | Δθ = ω_pu | ω_pu = Δθ |
+The speed units, angle dt and speed pu, with their conversions, the integrator step and the other encodings: [SpeedUnits.md](../Refsheets/SpeedUnits.md).
 
 ## Turn base at Fs = 20 kHz
 
