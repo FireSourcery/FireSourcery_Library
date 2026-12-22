@@ -83,7 +83,7 @@ and encoder procedures, and encoder start-up, enter `FAULT` from their sub-state
 | `INTERVENTION` | resolves the current limits, matches the current loop and the output | in the sub-state | PWM |
 | `OPEN_LOOP` | V0, feedback state cleared | in the sub-state | V0 until a sub-state drives |
 | `CALIBRATION` | V0, feedback state cleared, timer reset | in the sub-state | V0 on entry; after a procedure, what it left |
-| `FAULT` | float within the freewheel limit, else V0, for every flag, `RequestV0` included | a float passing the limit goes to V0 | float or V0 |
+| `FAULT` | float within the freewheel limit, else V0, for every flag, `RequestV0` included; float at any speed under a flag of `MOTOR_FAULT_FLOAT_ONLY` | a float passing the limit goes to V0, unless such a flag is set | float or V0 |
 
 - `INIT` waits `MOTOR_STATE_MACHINE_INIT_WAIT` (1500 ms, so the 1 s speed and heat polls run twice). Then
   `Motor_ValidateConfig` limits the align voltage and `Motor_FOC_ValidateConfig` field weakening and the speed limits,
@@ -125,14 +125,16 @@ and encoder procedures, and encoder start-up, enter `FAULT` from their sub-state
 **Phase output ownership.** A state whose `LOOP` produces a voltage writes its duty there, right after computing it
 (`Motor_FOC_WriteDuty`). Hold states (`DEACTIVATED`, `PASSIVE`, `FAULT`, the bare `OPEN_LOOP` and `CALIBRATION`)
 write nothing, so the V0 or float set on entry, or left by a returning sub-state, holds; `FAULT`'s `LOOP` writes
-only V0, when a float passes the freewheel limit. The PWM thread writes no duty.
+only V0, when a float passes the freewheel limit, and its fault input only the float, when a flag of
+`MOTOR_FAULT_FLOAT_ONLY` is set. The PWM thread writes no duty.
 
 **Freewheel limit.** `Motor_IsSpeedFreewheelLimitRange`: |speed| below `Motor_GetSpeedFreewheelLimit_Pu`, the
 rectification onset 2 · V_ref/√3 in the speed base, under `MOTOR_FREEWHEEL_V_MARGIN` (0.95). V_ref is the live bus,
 capped at the overvoltage fault threshold (`VBus_VFaultHigh_Pu`), so a float charging a disconnected bus can't carry the
 limit past the level the system faults at. Above it a floating bridge rectifies the back-EMF into the bus, so `PASSIVE`
 and `FAULT` hold V0 instead, and a release decelerates through `SPEED_ZERO`. Within it V0 gains the bus nothing and
-shorts the windings through the low sides with no current control, so `FAULT` floats there for every flag. Both hold
+shorts the windings through the low sides with no current control, so `FAULT` floats there for every flag. Under a
+flag of `MOTOR_FAULT_FLOAT_ONLY`, `FAULT` floats above the limit too ([Faults](#faults)). Both hold
 states re-check each cycle (`Motor_ProcFreewheelLimit`) and move a float to V0 if the speed passes the limit; the move
 is one way, so the output can't chatter at the limit. The limit trusts the configured Kv (`Motor_SetKv`, M = 2).
 
@@ -216,7 +218,7 @@ under `MOTOR_I_FEEDBACK_ON_PHASE` only, which no preset defines; see [Threads](#
 | `Motor_Calibration_Enter`, `Motor_Calibration_Exit` | `CALIBRATION` with the root, `NULL` |
 | `Motor_StateMachine_SetFault`, `Motor_StateMachine_ClearFault` | `FAULT` with a set, a clear delta |
 | `Motor_StateMachine_TryClearFaultAll` | `FAULT` clearing every flag; returns whether the motor left `FAULT` |
-| `Motor_ForceDisableControl` | writes the passive output directly, unchecked by the machine (`Motor_ActivatePassiveOutput`: float within the freewheel limit, else V0), clears the feedback state, then sends `Z` |
+| `Motor_ForceDisableControl` | writes the passive output directly, unchecked by the machine (`Motor_ActivatePassiveOutput`: float within the freewheel limit or under a flag of `MOTOR_FAULT_FLOAT_ONLY`, else V0), clears the feedback state, then sends `Z` |
 
 - Command values bypass the machine. The `Motor_Set*Cmd*` setters write `UserCmd` in any state, and the active
   state reads it. The sign is in one of two frames: along or against the motor's direction (`Motor_SetICmd`,
@@ -254,9 +256,14 @@ own safe state. `DEACTIVATED` resets it to `NULL`.
 | `InitCheck` | `INIT`, config invalid |
 | `RequestV0` | the controller on overvoltage. Non-latching, held by the requester; the controller's clear removes it. A request: `FAULT` resolves it by speed like any flag, V0 above the freewheel limit, float within |
 | `SafeStopTimeout` | `SAFE_STOP`'s watchdog, with its transition to `FAULT`. After `RequestV0`, so the earlier bits keep their place |
+| `Bridge` | the board, on detecting a switch that cannot be trusted to hold V0: a shorted switch, a desaturation trip. The library has no setter. Set from below the PWM ISR, as every motor input. Latched until a clear, which does not ask the detector. The one flag in `MOTOR_FAULT_FLOAT_ONLY` |
 
 - Set: every state but `INIT` and `FAULT` ORs the set delta and enters `FAULT` if any flag is set. In `FAULT` a set
   accumulates.
+- Output: by speed for every flag, float within the freewheel limit and V0 above it. By type, a flag of
+  `MOTOR_FAULT_FLOAT_ONLY` floats at any speed, since V0 would conduct through the failed bridge
+  (`Motor_IsPassiveFloat`); set while `FAULT` holds V0, it releases the V0. The reasoning:
+  [StateMachineOverview.exp.md § Motor](../Docs/Design/StateMachineOverview.exp.md#motor).
 - Clear: only `FAULT` applies it. It removes the delta, re-polls (`Motor_PollFaultFlags`), and leaves for
   `DEACTIVATED` once no flag remains.
 - Flags alone are inert outside `INIT`: the transition into `FAULT` is what stops the motor. A procedure that finds

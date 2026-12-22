@@ -294,6 +294,15 @@ static inline uint32_t l_h_of_pu_turn(uint32_t fs_hz, uint16_t v_base_V, uint16_
 static inline uint32_t l_pu_of_angle_freq(angle_freq_t base, uint16_t v_base_V, uint16_t i_base_A, angle_freq_t rate) { return ((uint64_t)base << 15) * i_base_A / ((uint64_t)rate * v_base_V); }
 static inline angle_freq_t angle_freq_of_l_pu(angle_freq_t base, uint16_t v_base_V, uint16_t i_base_A, uint32_t l_pu) { return ((uint64_t)base << 15) * i_base_A / ((uint64_t)l_pu * v_base_V); }
 
+/*!
+    @brief      I_sc_pu = ψ / L / I_base = LInv / (PsiInv · I_base). The short-circuit current, the ratio of the two rates.
+    @param[in]  i_base_A - > 0
+    @param[in]  psi_rate - PsiInv [angle16/s / V], > 0
+    @param[in]  l_rate - LInv [angle16/s · A/V], > 0
+    @return     Q15 of i_base_A, unsaturated: past 1.0 where the current passes the base, to 2^46 at the rates' extremes
+*/
+static inline uint64_t i_sc_pu_of_angle_freq(uint16_t i_base_A, angle_freq_t psi_rate, angle_freq_t l_rate) { return ((uint64_t)l_rate << 15) / ((uint64_t)psi_rate * i_base_A); }
+
 /*
     PU identification — direct from FOC-loop quantities. Output uint32 (may exceed FRACT16_MAX).
 

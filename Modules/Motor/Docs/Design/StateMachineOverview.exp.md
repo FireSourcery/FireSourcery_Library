@@ -78,6 +78,39 @@ From [Architecture.md](../../../Framework/StateMachine/Architecture.md):
 - **The freewheel limit is the rated speed**, where the back-EMF reaches the nominal voltage. Below it a floating
   bridge is safe; above it the back-EMF rectifies into the bus, uncontrolled. So above it a release decelerates
   through `SPEED_ZERO`, and `PASSIVE` and `FAULT` hold V0.
+- **The fault output is chosen by speed, and by type where V0 itself is the hazard.** By speed, every flag takes
+  the passive output: float within the freewheel limit, V0 above it. By type, a flag in `MOTOR_FAULT_FLOAT_ONLY`
+  floats at any speed: `Bridge`, a switch that cannot be trusted to hold V0 (a shorted switch, a desaturation trip),
+  where the low-side short would conduct through the failed bridge. `Motor_IsPassiveFloat` states both, so every
+  writer of the passive output follows them, `Motor_ForceDisableControl` included, and a float-only flag set while
+  `FAULT` holds V0 releases it. Rejected: the selection in `Fault_Entry` and `Fault_Proc` alone, which leaves
+  `Motor_ForceDisableControl` free to write V0.
+- **`Bridge` is an input like any other flag.** The library has no detector for it: the board sets it, through
+  `Motor_StateMachine_SetFault`, from a thread below the PWM ISR. A set that preempts `Fault_Proc` between its test
+  and its write can be followed by that write's V0. As every flag, a set during `INIT` is not taken, and a clear
+  removes it without asking the detector, so a detector holds its condition and sends it again.
+- **The speed ceiling with field weakening is the back-EMF a floated bridge stands, raised only where V0 holds at
+  any speed.** Field weakening takes the speed past the point where the back-EMF equals the bus, and a float there,
+  a fault's or a hardware trip's, rectifies the back-EMF into the bus. Up to `Motor_SpeedEmfLimit_Pu` the rectified
+  voltage stays within the board's rating. Above it only V0 keeps the back-EMF off the bus, so the ceiling passes it
+  only where V0 can hold at any speed: where the current it settles at, ψ / Ld, is within the board's rated peak.
+
+| Field weakening | ψ / Ld, `Motor_Isc_Pu` | Speed ceiling |
+|---|---|---|
+| disabled | | the voltage circle |
+| enabled | above the board's rated peak, or the model unset | `Motor_SpeedEmfLimit_Pu`, 2/√3 · V_RATED: the line-to-line back-EMF at the board's rated voltage. A 72 V rating on a 94 V base gives 0.884 of the speed base |
+| enabled | within the board's rated peak | the speed base, `INT16_MAX` (Decision 0007) |
+
+- **The ceiling's limit is the board's, not the bus's**, so the ceiling on a config write and the one at validate
+  read one function, `Motor_Config_SpeedFwLimit_Pu`. The circle they fall back to keeps its two bus references.
+- **The ceiling bounds the speed limits, so it holds where they do.** They act on the speed loop's ramp: a torque
+  or a voltage command is not held to a speed, by this ceiling or by any limit before it. They are clipped to it at
+  `INIT` and on their own write: a ψ, Ld or Kv written afterwards, or identified, moves the ceiling without
+  clipping them until the next `INIT`, as a field weakening limit written afterwards already did.
+- **Not checked by the ceiling:** the transient above ψ / Ld on entering V0, the motor's demagnetization current,
+  and the gate supply holding the low sides on while the bus collapses. No hardware run has entered V0 at speed.
+- **Open:** whether a `MOTOR_FAULT_FLOAT_ONLY` fault being possible keeps the back-EMF limit for every motor. As
+  built it does not: the ceiling reads the short-circuit current alone.
 - **Fault is an ordinary root**, not the engine's fault-state template. Its input carries the set and clear deltas
   in one value (`Motor_FaultCmd_T`, `MotorController_FaultCmd_T`), so no caller reads, modifies and passes back the
   whole flag word. Flags alone are inert outside `INIT`: the transition into `FAULT` is what stops the motor, so a

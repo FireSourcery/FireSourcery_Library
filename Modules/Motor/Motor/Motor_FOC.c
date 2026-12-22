@@ -77,12 +77,13 @@ void Motor_FOC_Reset(Motor_Context_T * p_context)
         alternatively:
             the circle at the live bus, resolved each speed tick: replaces the derate's bus term, moves the limit with every sag
             Motor_SpeedRated_Pu (VNominal, the prior form): the circle only at FOC_V_CIRCLE_PER_V_BUS 1/2, short of it at 0.54
-    With field weakening, INT16_MAX, the speed base. Its electrical bound waits on [ShortCircuitFwBound].
+    With field weakening, [Motor_Config_SpeedFwLimit_Pu]: the board's back-EMF limit, or the speed base where V0 holds at any speed.
+        One reference at both sites: the limit is the board's rating, not the bus.
 */
 static uint16_t Motor_FOC_SpeedLimitCeiling_Pu(Motor_T * p_motor)
 {
 #if defined(MOTOR_FOC_FIELD_WEAKENING_ENABLE)
-    if (Motor_FieldWeakening_IsEnabled(&p_motor->P_MOTOR->Config.FieldWeakening) == true) { return INT16_MAX; }
+    if (Motor_FieldWeakening_IsEnabled(&p_motor->P_MOTOR->Config.FieldWeakening) == true) { return Motor_Config_SpeedFwLimit_Pu(&p_motor->P_MOTOR->Config); }
 #endif
     return Motor_FOC_SpeedVCircleOf_Pu(VBus_VNominal_Pu(p_motor->P_VBUS));
 }

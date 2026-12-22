@@ -791,26 +791,31 @@ const State_T MOTOR_STATE_CALIBRATION =
 */
 /******************************************************************************/
 /*
-    The passive output for every flag, RequestV0 included: float within the freewheel limit, V0 above it.
+    The passive output by speed, RequestV0 included: float within the freewheel limit, V0 above it.
     Within the limit the back-EMF is below the bus, so a floated bridge feeds it nothing,
     while V0 would short the windings through the low sides with no current control.
+    By type: a flag of [MOTOR_FAULT_FLOAT_ONLY] floats at any speed [Motor_IsPassiveFloat].
 */
 static void Fault_Entry(Motor_T * p_motor)
 {
     Motor_ActivatePassiveOutput(p_motor);
 }
 
-/* Escalate only: a floated bridge pushed past the freewheel limit rectifies into the bus. V0 then holds until the clear */
+/* Escalate only: a floated bridge pushed past the freewheel limit rectifies into the bus. V0 then holds until the clear, or a flag of [MOTOR_FAULT_FLOAT_ONLY] */
 static void Fault_Proc(Motor_T * p_motor)
 {
     Motor_ProcFreewheelLimit(p_motor);
 }
 
-/* Fault State: Set accumulates (latches), Clear removes flags and re-verifies */
+/*
+    Fault State: Set accumulates (latches), Clear removes flags and re-verifies.
+    A flag of [MOTOR_FAULT_FLOAT_ONLY] set here releases a V0 held for an earlier flag.
+*/
 static State_T * Fault_InputFault(Motor_T * p_motor, state_value_t faultCmd)
 {
     Motor_FaultCmd_T cmd = { .Value = faultCmd };
     p_motor->P_MOTOR->FaultFlags.Value |= cmd.FaultSet;
+    if (Motor_IsFaultFloatOnly(p_motor->P_MOTOR) == true) { Phase_Deactivate(&p_motor->PHASE); }
     if (cmd.FaultClear != 0U)
     {
         p_motor->P_MOTOR->FaultFlags.Value &= ~cmd.FaultClear;
