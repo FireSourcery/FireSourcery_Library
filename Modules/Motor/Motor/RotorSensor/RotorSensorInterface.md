@@ -208,7 +208,7 @@ stateDiagram-v2
     STATE_ENCODER_HOMING --> FAULT : travel budget spent
 ```
 
-The command-only encoder states ALIGN, VALIDATE_ALIGN and VALIDATE_CLOSED_LOOP mirror the START_UP_* chain and return to OPEN_LOOP instead of RUN. Every sub-state reports its root's id (`PATH_ID.Depth0`); sub-state ids are not allocated.
+The command-only encoder states ALIGN, VALIDATE_ALIGN and VALIDATE_CLOSED_LOOP mirror the START_UP_* chain and return to OPEN_LOOP instead of RUN. Each sub-state is numbered in its parent's enum in `Motor_StateMachine.h` (`Motor_OpenLoopSubStateId_T`, `Motor_CalibrationSubStateId_T`, `Motor_PassiveSubStateId_T`).
 
 ## Not shown / open
 

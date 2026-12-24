@@ -294,8 +294,9 @@ stateDiagram-v2
 
 - The app is `MC_APP_TRACTION`, a `MotorController_App_T` (`ENTER_MAIN`, `PROC_ANALOG_USER`, `INIT`) chosen at
   compile time through `MotorController_T.P_APP`.
-- `STATE_NEUTRAL` and `STATE_DRIVE` are private to `MotorController_Traction.c` and report `MAIN` as their path id.
-  `MotorController_Traction_GetStateId` returns their `Traction_StateId_T` for the var interface.
+- `STATE_NEUTRAL` and `STATE_DRIVE` are private to `MotorController_Traction.c` and numbered from
+  `MC_MAIN_SUB_ID_APP_BASE`, so `MotorController_GetPathId` tells them from `MC_STATE_MAIN_MOTOR_CMD`.
+  `MotorController_Traction_GetStateId` returns the same `Traction_StateId_T` alone, for the var interface.
 - Every input arrives as `MC_STATE_INPUT_APP_USER` with a `Traction_StateInput_T` value; the handler reads its
   operand from `Traction_Input_T`. State commands pass up to `MAIN`.
 
