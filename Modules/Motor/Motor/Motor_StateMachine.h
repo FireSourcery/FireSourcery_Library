@@ -77,6 +77,67 @@ typedef enum Motor_StateId
 }
 Motor_StateId_T;
 
+/*!
+    @brief  Sub-state ids, one enum per parent state. The level of the [State_PathId_T] under that parent.
+    @note   The host decodes these by value: append only, up to [STATE_ID_MAX].
+    @remark The parent's enum numbers every sensor's children, so a path reads the same whichever sensor is active.
+    @see    [Motor_StateMachine.md § Sub-states](Motor_StateMachine.md#sub-states)
+*/
+typedef enum Motor_PassiveSubStateId
+{
+    MOTOR_PASSIVE_SUB_ID_NONE,
+    MOTOR_PASSIVE_SUB_ID_SENSORLESS_COAST,
+}
+Motor_PassiveSubStateId_T;
+
+typedef enum Motor_InterventionSubStateId
+{
+    MOTOR_INTERVENTION_SUB_ID_NONE,
+    MOTOR_INTERVENTION_SUB_ID_TORQUE_ZERO,
+    MOTOR_INTERVENTION_SUB_ID_SPEED_ZERO,
+}
+Motor_InterventionSubStateId_T;
+
+/*! @brief Depth 2, under [MOTOR_INTERVENTION_SUB_ID_SPEED_ZERO] */
+typedef enum Motor_SpeedZeroSubStateId
+{
+    MOTOR_SPEED_ZERO_SUB_ID_NONE,
+    MOTOR_SPEED_ZERO_SUB_ID_SAFE_STOP,
+}
+Motor_SpeedZeroSubStateId_T;
+
+typedef enum Motor_OpenLoopSubStateId
+{
+    MOTOR_OPEN_LOOP_SUB_ID_NONE,
+    MOTOR_OPEN_LOOP_SUB_ID_PHASE_ALIGN,
+    MOTOR_OPEN_LOOP_SUB_ID_ANGLE_ALIGN,
+    MOTOR_OPEN_LOOP_SUB_ID_START_UP_ALIGN,
+    MOTOR_OPEN_LOOP_SUB_ID_RUN,
+    MOTOR_OPEN_LOOP_SUB_ID_SENSORLESS_ALIGN,
+    MOTOR_OPEN_LOOP_SUB_ID_SENSORLESS_START_UP,
+    MOTOR_OPEN_LOOP_SUB_ID_SENSORLESS_FALLBACK,
+    MOTOR_OPEN_LOOP_SUB_ID_ENCODER_ALIGN,
+    MOTOR_OPEN_LOOP_SUB_ID_ENCODER_VALIDATE_ALIGN,
+    MOTOR_OPEN_LOOP_SUB_ID_ENCODER_VALIDATE_CLOSED_LOOP,
+    MOTOR_OPEN_LOOP_SUB_ID_ENCODER_START_UP,
+    MOTOR_OPEN_LOOP_SUB_ID_ENCODER_START_UP_ALIGN,
+    MOTOR_OPEN_LOOP_SUB_ID_ENCODER_START_UP_VALIDATE_ALIGN,
+    MOTOR_OPEN_LOOP_SUB_ID_ENCODER_START_UP_VALIDATE_CLOSED_LOOP,
+}
+Motor_OpenLoopSubStateId_T;
+
+typedef enum Motor_CalibrationSubStateId
+{
+    MOTOR_CALIBRATION_SUB_ID_NONE,
+    MOTOR_CALIBRATION_SUB_ID_ADC,
+    MOTOR_CALIBRATION_SUB_ID_ELECTRICAL,
+    MOTOR_CALIBRATION_SUB_ID_HALL,
+    MOTOR_CALIBRATION_SUB_ID_ENCODER_HOMING,
+    MOTOR_CALIBRATION_SUB_ID_ENCODER_HOMING_ALIGN,
+    MOTOR_CALIBRATION_SUB_ID_SIN_COS,
+}
+Motor_CalibrationSubStateId_T;
+
 /* extern for extension */
 extern const State_T MOTOR_STATE_INIT;
 extern const State_T MOTOR_STATE_DEACTIVATED;
@@ -164,9 +225,6 @@ static inline Motor_StateId_T Motor_GetStateId(const Motor_Context_T * p_motor) 
 /*
     The full path, root nibble first. Unambiguous where a bare leaf id is not: sub-state ids are
     only unique among siblings.
-
-    The motor sub-states carry no ids yet, so each reports its root — see the PATH_ID notes on
-    [MOTOR_STATE_OPEN_LOOP]'s and [MOTOR_STATE_CALIBRATION]'s children.
 */
 static inline state_t Motor_GetPathId(const Motor_Context_T * p_motor) { return StateMachine_GetPathId(&p_motor->StateMachine); }
 

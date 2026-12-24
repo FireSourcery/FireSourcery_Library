@@ -222,8 +222,8 @@ under `MOTOR_I_FEEDBACK_ON_PHASE` only, which no preset defines; see [Threads](#
   state reads it. The sign is in one of two frames: along or against the motor's direction (`Motor_SetICmd`,
   `Motor_SetVoltageCmd`, the `Motoring` setters), or the user forward frame (`Motor_SetTorqueCmd`,
   `Motor_SetSpeedCmd`).
-- Queries: `Motor_GetStateId` (the root), `Motor_GetPathId` (the full path; sub-states carry no ids yet and report
-  their root), `Motor_IsState`, `Motor_IsFault`, `Motor_Calibration_IsComplete`.
+- Queries: `Motor_GetStateId` (the root), `Motor_GetPathId` (the full path, down to the active
+  sub-state), `Motor_IsState`, `Motor_IsFault`, `Motor_Calibration_IsComplete`.
 - `Motor_IsConfig` (`DEACTIVATED`, `CALIBRATION`, `FAULT`) is still defined but gates nothing. Write admission is the
   controller's (Decision 0001).
 
@@ -310,8 +310,17 @@ stateDiagram-v2
 
 ## Sub-states
 
-Sub-states are `const State_T` in the file that owns them, mounted on a published root. None carries a sub-state
-id yet.
+Sub-states are `const State_T` in the file that owns them, mounted on a published root. Each is numbered in its
+parent's enum in `Motor_StateMachine.h`, whichever file defines it, so the host decodes `Motor_GetPathId` without
+knowing the active sensor. The ids are a wire format: a new state is appended, and none is renumbered.
+
+| Parent | Enum | Ids used, of 15 |
+|---|---|---|
+| `PASSIVE` | `Motor_PassiveSubStateId_T` | 1 |
+| `INTERVENTION` | `Motor_InterventionSubStateId_T` | 2 |
+| `INTERVENTION` / `SPEED_ZERO` | `Motor_SpeedZeroSubStateId_T` | 1 |
+| `OPEN_LOOP` | `Motor_OpenLoopSubStateId_T` | 14 |
+| `CALIBRATION` | `Motor_CalibrationSubStateId_T` | 6 |
 
 ### `OPEN_LOOP`
 

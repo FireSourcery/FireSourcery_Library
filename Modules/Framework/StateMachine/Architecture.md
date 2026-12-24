@@ -369,7 +369,9 @@ Id `0` at depth ≥ 1 means "no state at this level". That is why depth can be r
 
 A node that leaves `PATH_ID` at zero reads as root id 0, which is a valid path, so omission is not detectable by inspection. `State_IsPathIdValid` rebuilds the id by walking `P_PARENT` and accepts either an exact match or, for a substate, a match against the parent id. The second form is how an unnumbered substate reports as its root until an id is allocated. `StateMachine_GetPathId` asserts that check.
 
-`MC_STATE_LOCK_CALIBRATE_ADC` is the numbered form: `.PATH_ID = { .Depth0 = MC_STATE_ID_LOCK, .Depth1 = MC_LOCK_SUB_ID_CALIBRATE_ADC }`. Motor open-loop and calibration children still publish only the root nibble, so `Motor_GetPathId` returns the root id while those leaves are active.
+`MC_STATE_LOCK_CALIBRATE_ADC` is the numbered form: `.PATH_ID = { .Depth0 = MC_STATE_ID_LOCK, .Depth1 = MC_LOCK_SUB_ID_CALIBRATE_ADC }`.
+
+Each parent's id space has one owner: an enum named for the parent, in the header that publishes it. A parent that takes children from a layer it does not know splits its space by a fixed base in that enum: `MC_STATE_MAIN` keeps 1 to 7 and gives an app 8 to 15 (`MC_MAIN_SUB_ID_APP_BASE`), so a state added on either side does not renumber the other's.
 
 ---
 
@@ -425,7 +427,7 @@ A root:
 A leaf:
 
 1. Set `P_PARENT`, `P_TOP`, and `DEPTH`. Do not reuse a parent input id as if it were globally unique.
-2. Set `PATH_ID` to the parent path, or to the parent path plus a depth-n id starting at 1.
+2. Append an id to the parent's sub-state enum. Set `ID` to it, and `PATH_ID` to the parent path plus the same id at `DEPTH`.
 3. Define `ENTRY` and, if the leaf completes on its own, `NEXT`. Leave `LOOP` as the leaf behavior; a parent `LOOP` runs in the same cycle only if this leaf's `NEXT` returns `NULL` and the walk is leaf-first.
 4. Enter it by returning its address from a parent handler, or from a `[StateMachine_TransitionCmd_T]` whose `P_START` is an ancestor. Do not `ForceTransition` to a leaf if the ancestors' entries must run.
 

@@ -147,8 +147,8 @@ static State_T * Calibration_End(Motor_T * p_motor)
 
 static const State_T CALIBRATION_STATE_HALL =
 {
-    .ID         = 0U,
-    .PATH_ID      = { .Depth0 = MOTOR_STATE_ID_CALIBRATION }, /* sub-state id not yet allocated: reports as the root state */
+    .ID         = MOTOR_CALIBRATION_SUB_ID_HALL,
+    .PATH_ID    = { .Depth0 = MOTOR_STATE_ID_CALIBRATION, .Depth1 = MOTOR_CALIBRATION_SUB_ID_HALL },
     .P_TOP      = &MOTOR_STATE_CALIBRATION,
     .P_PARENT   = &MOTOR_STATE_CALIBRATION,
     .DEPTH      = 1U,

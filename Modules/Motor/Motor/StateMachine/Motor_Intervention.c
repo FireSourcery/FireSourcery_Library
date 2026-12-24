@@ -98,7 +98,8 @@ static State_T * TorqueZero_Next(Motor_T * p_motor)
 /* alternatively substate passive */
 const State_T INTERVENTION_STATE_TORQUE_ZERO =
 {
-    .PATH_ID      = { .Depth0 = MOTOR_STATE_ID_INTERVENTION }, /* sub-state id not yet allocated: reports as the root state */
+    .ID         = MOTOR_INTERVENTION_SUB_ID_TORQUE_ZERO,
+    .PATH_ID    = { .Depth0 = MOTOR_STATE_ID_INTERVENTION, .Depth1 = MOTOR_INTERVENTION_SUB_ID_TORQUE_ZERO },
 
     .P_TOP      = &MOTOR_STATE_INTERVENTION,
     .P_PARENT   = &MOTOR_STATE_INTERVENTION,
@@ -167,7 +168,8 @@ static const State_Input_T SPEED_ZERO_TRANSITION_TABLE[MOTOR_TRANSITION_TABLE_LE
 
 const State_T INTERVENTION_STATE_SPEED_ZERO =
 {
-    .PATH_ID      = { .Depth0 = MOTOR_STATE_ID_INTERVENTION }, /* sub-state id not yet allocated: reports as the root state */
+    .ID         = MOTOR_INTERVENTION_SUB_ID_SPEED_ZERO,
+    .PATH_ID    = { .Depth0 = MOTOR_STATE_ID_INTERVENTION, .Depth1 = MOTOR_INTERVENTION_SUB_ID_SPEED_ZERO },
     .P_TOP      = &MOTOR_STATE_INTERVENTION,
     .P_PARENT   = &MOTOR_STATE_INTERVENTION,
     .DEPTH      = 1U,
@@ -223,7 +225,8 @@ static const State_Input_T SAFE_STOP_TRANSITION_TABLE[MOTOR_TRANSITION_TABLE_LEN
 
 const State_T INTERVENTION_STATE_SAFE_STOP =
 {
-    .PATH_ID      = { .Depth0 = MOTOR_STATE_ID_INTERVENTION }, /* sub-state id not yet allocated: reports as the root state */
+    .ID         = MOTOR_SPEED_ZERO_SUB_ID_SAFE_STOP,
+    .PATH_ID    = { .Depth0 = MOTOR_STATE_ID_INTERVENTION, .Depth1 = MOTOR_INTERVENTION_SUB_ID_SPEED_ZERO, .Depth2 = MOTOR_SPEED_ZERO_SUB_ID_SAFE_STOP },
     .P_TOP      = &MOTOR_STATE_INTERVENTION,
     .P_PARENT   = &INTERVENTION_STATE_SPEED_ZERO,
     .DEPTH      = 2U,

@@ -43,7 +43,8 @@ static void PhaseAlign_Entry(Motor_T * p_motor) { Phase_ActivateOutput(&p_motor-
 */
 static const State_T OPEN_LOOP_STATE_PHASE_ALIGN =
 {
-    .PATH_ID    = { .Depth0 = MOTOR_STATE_ID_OPEN_LOOP }, /* sub-state id not yet allocated: reports as the root state */
+    .ID         = MOTOR_OPEN_LOOP_SUB_ID_PHASE_ALIGN,
+    .PATH_ID    = { .Depth0 = MOTOR_STATE_ID_OPEN_LOOP, .Depth1 = MOTOR_OPEN_LOOP_SUB_ID_PHASE_ALIGN },
     .P_TOP      = &MOTOR_STATE_OPEN_LOOP,
     .P_PARENT   = &MOTOR_STATE_OPEN_LOOP,
     .DEPTH      = 1U,
@@ -105,7 +106,8 @@ static void AngleAlign_Proc(Motor_T * p_motor)
 */
 static const State_T OPEN_LOOP_STATE_ANGLE_ALIGN =
 {
-    .PATH_ID    = { .Depth0 = MOTOR_STATE_ID_OPEN_LOOP }, /* sub-state id not yet allocated: reports as the root state */
+    .ID         = MOTOR_OPEN_LOOP_SUB_ID_ANGLE_ALIGN,
+    .PATH_ID    = { .Depth0 = MOTOR_STATE_ID_OPEN_LOOP, .Depth1 = MOTOR_OPEN_LOOP_SUB_ID_ANGLE_ALIGN },
     .P_TOP      = &MOTOR_STATE_OPEN_LOOP,
     .P_PARENT   = &MOTOR_STATE_OPEN_LOOP,
     .DEPTH      = 1U,
@@ -147,7 +149,8 @@ static void Run_Proc(Motor_T * p_motor)
 */
 static const State_T OPEN_LOOP_STATE_RUN =
 {
-    .PATH_ID    = { .Depth0 = MOTOR_STATE_ID_OPEN_LOOP }, /* sub-state id not yet allocated: reports as the root state */
+    .ID         = MOTOR_OPEN_LOOP_SUB_ID_RUN,
+    .PATH_ID    = { .Depth0 = MOTOR_STATE_ID_OPEN_LOOP, .Depth1 = MOTOR_OPEN_LOOP_SUB_ID_RUN },
     .P_TOP      = &MOTOR_STATE_OPEN_LOOP,
     .P_PARENT   = &MOTOR_STATE_OPEN_LOOP,
     .DEPTH      = 1U,
@@ -175,7 +178,8 @@ static State_T * StartUpAlign_Next(Motor_T * p_motor) { return (TimerT_Periodic_
 */
 static const State_T OPEN_LOOP_STATE_START_UP_ALIGN =
 {
-    .PATH_ID    = { .Depth0 = MOTOR_STATE_ID_OPEN_LOOP }, /* sub-state id not yet allocated: reports as the root state */
+    .ID         = MOTOR_OPEN_LOOP_SUB_ID_START_UP_ALIGN,
+    .PATH_ID    = { .Depth0 = MOTOR_STATE_ID_OPEN_LOOP, .Depth1 = MOTOR_OPEN_LOOP_SUB_ID_START_UP_ALIGN },
     .P_TOP      = &MOTOR_STATE_OPEN_LOOP,
     .P_PARENT   = &MOTOR_STATE_OPEN_LOOP,
     .DEPTH      = 1U,
