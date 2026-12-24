@@ -33,7 +33,7 @@ The speed base puts $\omega_{pu} = 1.0$ where the phase-peak back-EMF reaches $V
 | Line-to-line back-EMF | $2v_{LL}/\sqrt{3}$ | |
 | Speed base | 1.0, at $v = 0.5$ | `MOTOR_SPEED_BASE_V_PU`, `Motor_SpeedBase_AngleFreq` |
 | Rated speed | $V_{nominal}$ | `Motor_SpeedRated_Pu` |
-| The current loop's circle, radius $r$ per bus | $2 r V_{bus}$ | `Motor_SpeedVCircleOf_Pu`, `Motor_SpeedVLimit_Pu`; $r$ = `FOC_V_CIRCLE_PER_V_BUS` |
+| The current loop's circle, radius $r$ per bus | $2 r V_{bus}$ | `Motor_FOC_SpeedVCircleOf_Pu`, `Motor_FOC_SpeedVLimit_Pu`; $r$ = `FOC_V_CIRCLE_PER_V_BUS` |
 | Freewheel limit, where a floated bridge starts to charge the bus | $2 V_{ref} m/\sqrt{3}$ | `Motor_GetSpeedFreewheelLimit_Pu`; $V_{ref}$ and $m$: [Motor_StateMachine.md](../../Motor/Motor_StateMachine.md), Freewheel limit |
 
 - **The map holds at the configured ψ.** Kv sets the speed base, so a motor whose real ψ differs has another back-EMF at the same speed pu. `VSpeedAdjustment` scales the estimate in `Motor_GetVSpeed_Pu`; nothing else applies it. Kv's convention: [motor_electrical_math.md § Kv convention](../Design/motor_electrical_math.md#kv-convention).
