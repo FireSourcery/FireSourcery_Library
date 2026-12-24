@@ -75,7 +75,7 @@ From [Architecture.md](../../../Framework/StateMachine/Architecture.md):
 | `SAFE_STOP` | SS1-d (IEC 61800-5-2), CiA 402 Quick Stop option 1; no safety-rated monitoring channel |
 | `TORQUE_ZERO` | none: it never converges, it inhibits motoring |
 
-- **The freewheel limit is the rated speed**, where the back-EMF reaches the nominal voltage. Below it a floating
+- **The freewheel limit sits under the rectification onset**, where the line-to-line back-EMF reaches the bus. Below it a floating
   bridge is safe; above it the back-EMF rectifies into the bus, uncontrolled. So above it a release decelerates
   through `SPEED_ZERO`, and `PASSIVE` and `FAULT` hold V0.
 - **Fault is an ordinary root**, not the engine's fault-state template. Its input carries the set and clear deltas

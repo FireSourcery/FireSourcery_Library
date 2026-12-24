@@ -439,7 +439,7 @@ void Motor_FOC_Reset(Motor_Context_T * p_context)
 }
 
 /*
-    Speed limit ceiling, at validate. The same rule as [_Motor_SpeedLimitCeiling] at the configured bus in place of the board rating.
+    Speed limit ceiling, at validate, Decision 0017. The same rule as [_Motor_SpeedLimitCeiling] at the configured bus in place of the board rating.
     Without field weakening (sensorless included: IfwLimit held 0 [Motor_Config_ValidateFwSensorMode]), the voltage circle at the nominal bus [Motor_FOC_SpeedVCircleOf_Pu].
         Static: the runtime derate [VBus_GetSpeedDerate] scales it with the live bus, so between the floor and nominal the limit follows the circle.
         alternatively:
