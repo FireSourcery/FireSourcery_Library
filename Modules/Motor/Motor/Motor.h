@@ -594,7 +594,7 @@ static inline int32_t _Motor_GetVSpeed_Pu(Motor_T * p_motor) { return Motor_GetS
 static inline int32_t Motor_GetVSpeed_Pu(Motor_T * p_motor) { return fract16_mul(_Motor_GetVSpeed_Pu(p_motor), p_motor->P_MOTOR->Config.VSpeedAdjustment); }
 
 /*
-    Freewheel limit: the rectification onset, where the line-to-line back-EMF reaches the bus, 2 · V_ref/√3 in speed pu, under [MOTOR_FREEWHEEL_V_MARGIN].
+    Freewheel limit, Decision 0017: the rectification onset, where the line-to-line back-EMF reaches the bus, 2 · V_ref/√3 in speed pu, under [MOTOR_FREEWHEEL_V_MARGIN].
     V_ref is the live bus, capped at the overvoltage fault threshold: a float that charges a disconnected bus raises the bus with the speed,
     and the cap stops the limit following it past the level the system faults at.
     alternatively:
@@ -604,7 +604,7 @@ static inline int32_t Motor_GetVSpeed_Pu(Motor_T * p_motor) { return fract16_mul
         a fixed reference alone: floats into a lower live bus, uncontrolled charging
         Motor_SpeedRated_Pu (the rated form): floats past the onset whenever VBus < 0.866 VNominal
     The configured ψ, not the actual: VSpeedAdjustment is not applied. It scales the back-EMF only down (<= 1, the resume match), which would raise the limit.
-    No hysteresis: every reader escalates one way, float to V0 [Motor_ProcFreewheelLimit], so the output cannot chatter at the limit.
+    No hysteresis: the per-cycle check escalates one way, float to V0 [Motor_ProcFreewheelLimit], so it cannot chatter at the limit. The return to float is an input [Passive_InputControl].
 */
 static inline ufract16_t _Motor_VFreewheelRef(Motor_T * p_motor) { return math_min(VBus_Pu(p_motor->P_VBUS), VBus_VFaultHigh_Pu(p_motor->P_VBUS)); }
 static inline uint16_t Motor_GetSpeedFreewheelLimit_Pu(Motor_T * p_motor) { return Motor_SpeedOfVPhase_Pu(fract16_mul(fract16_mul(_Motor_VFreewheelRef(p_motor), FRACT16_1_DIV_SQRT3), MOTOR_FREEWHEEL_V_MARGIN)); }

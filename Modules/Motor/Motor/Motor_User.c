@@ -148,7 +148,7 @@ void Motor_ApplySafeStop(Motor_T * p_motor) { StateMachine_HSM_Input(&p_motor->S
 
     The bridge takes the passive output whether or not the state accepts the release [Motor_ActivatePassiveOutput]:
     float within the freewheel limit, V0 above it.
-    @note A floated bridge is unsafe above the rated speed: the back-emf exceeds the bus, the body diodes rectify it
+    @note A floated bridge is unsafe above the freewheel limit: the back-emf exceeds the bus, the body diodes rectify it
     into the bus, and the braking current is uncontrolled. V0 holds the phases shorted instead.
 
     The release then moves the state: PASSIVE within the limit, SPEED_ZERO above it, which drives the gates V0 activated.

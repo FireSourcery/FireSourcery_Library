@@ -78,7 +78,7 @@ and encoder procedures, and encoder start-up, enter `FAULT` from their sub-state
 |---|---|---|---|
 | `INIT` | resets `SysTime_Millis` | — | unchanged |
 | `DEACTIVATED` | float, duties to 50 %, feedback state cleared, direction `NULL`, timer reset | captures the back-EMF angle (`Motor_FOC_ProcCaptureAngleVBemf`) | float |
-| `PASSIVE` | float within the freewheel limit, else V0; feedback state cleared; timer reset | captures the back-EMF angle, so `RUN` can resume at speed | float or V0 |
+| `PASSIVE` | float within the freewheel limit, else V0; feedback state cleared; timer reset | captures the back-EMF angle, so `RUN` can resume at speed; a float passing the limit goes to V0 | float or V0 |
 | `RUN` | resolves the current (or voltage) and speed limits, then matches the loops to the present output | the current loop, or the voltage path, on the speed loop's output, or on `UserCmd`; writes the duty | PWM |
 | `INTERVENTION` | resolves the current limits, matches the current loop and the output | in the sub-state | PWM |
 | `OPEN_LOOP` | V0, feedback state cleared | in the sub-state | V0 until a sub-state drives |
@@ -124,7 +124,7 @@ and encoder procedures, and encoder start-up, enter `FAULT` from their sub-state
 
 **Phase output ownership.** A state whose `LOOP` produces a voltage writes its duty there, right after computing it
 (`Motor_FOC_WriteDuty`). Hold states (`DEACTIVATED`, `PASSIVE`, `FAULT`, the bare `OPEN_LOOP` and `CALIBRATION`)
-write nothing, so the V0 or float set on entry, or left by a returning sub-state, holds; `FAULT`'s `LOOP` writes
+write nothing, so the V0 or float set on entry, or left by a returning sub-state, holds; `PASSIVE`'s and `FAULT`'s `LOOP` write
 only V0, when a float passes the freewheel limit. The PWM thread writes no duty.
 
 **Freewheel limit.** `Motor_IsSpeedFreewheelLimitRange`: |speed| below `Motor_GetSpeedFreewheelLimit_Pu`, the
@@ -133,8 +133,10 @@ capped at the overvoltage fault threshold (`VBus_VFaultHigh_Pu`), so a float cha
 limit past the level the system faults at. Above it a floating bridge rectifies the back-EMF into the bus, so `PASSIVE`
 and `FAULT` hold V0 instead, and a release decelerates through `SPEED_ZERO`. Within it V0 gains the bus nothing and
 shorts the windings through the low sides with no current control, so `FAULT` floats there for every flag. Both hold
-states re-check each cycle (`Motor_ProcFreewheelLimit`) and move a float to V0 if the speed passes the limit; the move
-is one way, so the output can't chatter at the limit. The limit trusts the configured Kv (`Motor_SetKv`, M = 2).
+states re-check each cycle (`Motor_ProcFreewheelLimit`) and move a float to V0 if the speed passes the limit. The check
+moves one way only, so it can't chatter at the limit, and the V0 it sets holds as the speed falls: `PASSIVE` floats
+again on a `Z` input within the limit, `FAULT` not before its clear. The limit trusts the configured Kv (`Motor_SetKv`,
+M = 2). The options not taken: Decision 0017.
 
 ## Inputs
 
