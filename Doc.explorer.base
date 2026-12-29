@@ -1,0 +1,47 @@
+filters:
+  and:
+    - file.inFolder(this.file.folder)
+    - file.ext == "md"
+    - type == "doc"
+    - file.path != this.file.path
+    - not:
+        - file.basename.endsWith(".template")
+        - file.inFolder(".trash")
+properties:
+  file.name:
+    displayName: Doc
+  file.folder:
+    displayName: Folder
+  note.description:
+    displayName: Description
+  note.status:
+    displayName: Status
+  note.updated:
+    displayName: Updated
+views:
+  - type: table
+    name: By folder
+    groupBy:
+      property: file.folder
+      direction: ASC
+    order:
+      - file.name
+      - description
+      - status
+      - updated
+    sort:
+      - property: file.name
+        direction: ASC
+    columnSize:
+      file.name: 103
+      note.description: 108
+      note.status: 156
+  - type: table
+    name: Recently updated
+    order:
+      - file.name
+      - description
+      - updated
+    sort:
+      - property: updated
+        direction: DESC

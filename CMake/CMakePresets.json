@@ -1,0 +1,39 @@
+{
+    "version": 6,
+    "configurePresets": [
+        {
+            "name": "Test",
+            "generator": "Unix Makefiles",
+            "binaryDir": "${sourceParentDir}/Build/Test",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_C_COMPILER": "clang"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "Test",
+            "configurePreset": "Test",
+            "jobs": 8
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "Test",
+            "configurePreset": "Test",
+            "output": { "outputOnFailure": true },
+            "execution": { "noTestsAction": "error" }
+        }
+    ],
+    "workflowPresets": [
+        {
+            "name": "Test",
+            "steps": [
+                { "type": "configure", "name": "Test" },
+                { "type": "build", "name": "Test" },
+                { "type": "test", "name": "Test" }
+            ]
+        }
+    ]
+}

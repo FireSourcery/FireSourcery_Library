@@ -138,6 +138,7 @@ Peripheral interrupts (UART, CAN, encoder edges) call their module's `*_ISR` han
 ## Directory Map
 
 ```text
+├── CMake/                                          ## host unit test build
 ├── Docs/                                           ## architecture notes and findings, index Docs/README.md
 ├── External/                                       ## vendor headers
 │   ├── CMSIS/                                      ## Cortex-M core
