@@ -43,7 +43,6 @@
 /* optionally resolve as a config field, or get global */
 /* approximate limit without coupling VBusNominal */
 static inline uint16_t _Motor_SpeedRatedLimit(const Motor_Config_T * p_config) { (void)p_config; return Motor_Board_VRated_Pu(); }
-static inline uint16_t _Motor_SpeedFwLimit(const Motor_Config_T * p_config) { (void)p_config; return INT16_MAX; }
 
 /*
     The no-FW reach at the board rating: the voltage circle at Motor_Board_VRated_Pu [Motor_FOC_SpeedVCircleOf_Pu].
@@ -54,11 +53,11 @@ static inline uint16_t _Motor_SpeedFwLimit(const Motor_Config_T * p_config) { (v
 */
 static inline uint16_t _Motor_SpeedVCircleLimit(const Motor_Config_T * p_config) { (void)p_config; return Motor_FOC_SpeedVCircleOf_Pu(Motor_Board_VRated_Pu()); }
 
-/* Speed limit bound on write. Field weakening extends past the circle, as [Motor_FOC_SpeedLimitCeiling_Pu] */
+/* Speed limit bound on write. Field weakening extends past the circle to [Motor_SpeedEmfLimit_Pu], as [Motor_FOC_SpeedLimitCeiling_Pu] */
 static inline uint16_t _Motor_SpeedLimitCeiling(const Motor_Config_T * p_config)
 {
 #if defined(MOTOR_FOC_FIELD_WEAKENING_ENABLE)
-    return Motor_FieldWeakening_IsEnabled(&p_config->FieldWeakening) ? _Motor_SpeedFwLimit(p_config) : _Motor_SpeedVCircleLimit(p_config);
+    return Motor_FieldWeakening_IsEnabled(&p_config->FieldWeakening) ? Motor_SpeedEmfLimit_Pu() : _Motor_SpeedVCircleLimit(p_config);
 #else
     return _Motor_SpeedVCircleLimit(p_config);
 #endif

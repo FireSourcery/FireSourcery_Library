@@ -114,9 +114,10 @@
 #define MOTOR_OPEN_LOOP_FALLBACK_DISABLE
 #endif
 
-// #if !defined(MOTOR_I_SUPPLY_LIMITS_ON_SPEED) && !defined(MOTOR_I_SUPPLY_LIMITS_ON_VBUS)  && !defined(MOTOR_I_SUPPLY_LIMITS_ON_MAIN)
-// #define MOTOR_I_SUPPLY_LIMITS_ON_SPEED
-// #endif
+/* No default: a build that names no thread would run without the bus derates [Motor_FOC_ResolveISupplyLimits] */
+#if !defined(MOTOR_I_SUPPLY_LIMITS_ON_SPEED) && !defined(MOTOR_I_SUPPLY_LIMITS_ON_VBUS) && !defined(MOTOR_I_SUPPLY_LIMITS_ON_MAIN) && !defined(MOTOR_I_SUPPLY_LIMITS_DISABLE)
+#error "Select the thread that resolves the supply limits, MOTOR_I_SUPPLY_LIMITS_ON_*, or MOTOR_I_SUPPLY_LIMITS_DISABLE"
+#endif
 
 
 #ifndef MOTOR_CALIBRATION_BUFFER_SIZE
@@ -600,7 +601,7 @@ static inline int32_t Motor_GetVSpeed_Pu(Motor_T * p_motor) { return fract16_mul
     alternatively:
         the live bus alone (the prior form): with the bus disconnected the test sits on its edge while the bus rises
         min(live, VNominal): V0 also above nominal on a charged pack, where a float is safe
-        min(live, Motor_Board_VRated_Pu): the board rating as the cap [ShortCircuitFwBound]
+        min(live, Motor_Board_VRated_Pu): the board rating as the cap [Motor_SpeedEmfLimit_Pu]
         a fixed reference alone: floats into a lower live bus, uncontrolled charging
         Motor_SpeedRated_Pu (the rated form): floats past the onset whenever VBus < 0.866 VNominal
     The configured ψ, not the actual: VSpeedAdjustment is not applied. It scales the back-EMF only down (<= 1, the resume match), which would raise the limit.

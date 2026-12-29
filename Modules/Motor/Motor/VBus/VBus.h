@@ -274,17 +274,11 @@ static inline void VBus_InitDerateSlopes(VBus_T * p_vbus)
     p_vbus->IDerateOverVSlope = fract16_div((int32_t)p_vbus->Config.IDerateOverVFloor - FRACT16_MAX, overSpan);
 }
 
-/*
-    Re-derive from both held partitions. Live state untouched.
-    Call after writing either partition in place.
-    Monitor last, its mode resolves once the derate slopes are consistent.
+/*!
+    @brief  Re-derive from both held partitions, the overvoltage thresholds held to the board's limit. Live state untouched.
+    @note   Call after writing either partition in place.
 */
-static inline void VBus_Reinit(VBus_T * p_vbus)
-{
-    p_vbus->MonitorState.Config.Nominal = Motor_Board_V_PuOfVolts(p_vbus->Config.VSupplyNominal_V);
-    VBus_InitDerateSlopes(p_vbus);
-    RangeMonitor_InitFrom(&p_vbus->MonitorState, NULL);
-}
+extern void VBus_Reinit(VBus_T * p_vbus);
 
 /*
     Per partition. Monitor partition first at boot: the derate slopes divide by its threshold spans.

@@ -194,6 +194,13 @@ static inline angle_freq_t _Motor_Electrical_RateOfSi(int32_t si, uint32_t scale
 /* The speed at a phase-peak back-EMF, speed_pu = 2 · v_pu, saturated at the speed base: the feedback saturates there too [Angle_ResolveSpeed_Pu] */
 static inline uint16_t Motor_SpeedOfVPhase_Pu(ufract16_t vPhase) { return math_min((uint32_t)vPhase * FRACT16_SCALE / MOTOR_SPEED_BASE_V_PU, INT16_MAX); }
 
+/*!
+    @brief  speed_pu = 2 · V_RATED_pu / √3. The speed at which the line-to-line back-EMF reaches the board's rated voltage: the speed ceiling with field weakening.
+    @note   A ceiling of the speed limits, which act on the speed loop: a torque or voltage command is not held to it.
+    @remark A floated bridge rectifies the back-EMF into the bus. A hardware trip that resets the MCU floats it at any speed, so the ceiling does not count on V0.
+*/
+static inline uint16_t Motor_SpeedEmfLimit_Pu(void) { return Motor_SpeedOfVPhase_Pu(fract16_mul(Motor_Board_VRated_Pu(), FRACT16_1_DIV_SQRT3)); }
+
 
 /*
     Speed Pu base scaled to V_pu, bounds PID input.  optionally User interface use angle dt.

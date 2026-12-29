@@ -51,7 +51,8 @@ typedef const struct Motor_Board
     volatile uint16_t V_RATED_PU;
     volatile uint16_t I_RATED_PEAK_PU;
     volatile uint16_t I_RATED_FW_PU;
-    volatile uint16_t _RESV[3U];
+    volatile uint16_t V_LIMIT_PU; /* The highest bus the board stands, [Motor_Board_VLimit_Pu] */
+    volatile uint16_t _RESV[2U];
     // volatile uint16_t F_MOD_HZ; /* Der */
 }
 Motor_Board_T;
@@ -87,6 +88,12 @@ static inline int16_t Motor_Board_IRatedRms_Amps(void) { return Motor_Board_IRat
 /******************************************************************************/
 static inline bool _Motor_Board_IsValid(uint16_t value) { return ((value != 0U) && (value != 0xFFFFU)); }
 static inline bool _Motor_Board_IsValidRated(uint16_t value) { return ((value != 0U) && (value <= FRACT16_SCALE)); } /* (0, 1.0] of the base */
+
+/*!
+    @brief  V_LIMIT_PU: the highest bus the board stands, set by its lowest-rated part on the bus.
+    @note   Unset, 0 or erased, on a board programmed before the field: 1.22 · V_RATED, the fault level it ran at.
+*/
+static inline uint16_t Motor_Board_VLimit_Pu(void) { return _Motor_Board_IsValidRated(MOTOR_BOARD.V_LIMIT_PU) ? MOTOR_BOARD.V_LIMIT_PU : math_min(Motor_Board_VRated_Pu() + fract16_mul(Motor_Board_VRated_Pu(), FRACT16(0.22F)), FRACT16_MAX); }
 
 static inline bool Motor_Board_IsValid(void)
 {

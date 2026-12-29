@@ -23,7 +23,7 @@ flowchart TB
         CF["Config.ILimitMotoring_Pu, ILimitGenerating_Pu · NVM, config write"]
         DR["ILimit.Motoring, .Generating = derate × Config<br/>derate = min(heat group, OptDin)<br/>MotorController_ProcILimits · main 1 s"]
         MG["interval_of_sign(Direction, min(ILimit, Config) Mot, Gen)<br/>NULL Direction gives 0:0<br/>Motor_ILimitInterval · tick, entry"]
-        SW["ISupplyLimits, Cw:Ccw by power flow<br/>Motor_FOC_ResolveISupplyLimits · entry, and the thread MOTOR_I_SUPPLY_LIMITS_ON_* selects; none selected: open from Motor_Init"]
+        SW["ISupplyLimits, Cw:Ccw by power flow<br/>Motor_FOC_ResolveISupplyLimits · entry, and the thread MOTOR_I_SUPPLY_LIMITS_ON_* selects; _DISABLE: open from Motor_Init"]
         SL["VBus_ILimitInterval = −IChargeLimit × OV ramp .. IDischargeLimit × UV ramp<br/>VBus_Config, live VBus_Pu"]
         RI["Motor_ResolveILimits = Motor_ILimitInterval ∩ ISupplyLimits<br/>→ TorqueRamp limits, PidSpeed output limits · tick, entry"]
         TR["TorqueRamp: Ramp_ProcNextOf clamps the request into its limits · cycle<br/>iqReq"]
@@ -63,7 +63,7 @@ The V side's output bands are recomputed inside the PI call every cycle, so a ch
 | `IdLimit`, `IdGain` | `Motor_FOC_InitParams` | main (the electrical config vars); PWM (`Init_Next`, the electrical calibration's commit) | on write |
 | `ILimit` pair | `MotorController_ProcILimits` → `Motor_SetILimitDerates` | main, the 1 s block | 1 s |
 | `Motor_ILimitInterval`, `Motor_ResolveILimits` | `Run_OnSpeed` (through `Motor_ResolveFeedbackLimits`), `TorqueZero_CaptureSpeed`, `SpeedZero_CaptureSpeed`; `Run_Entry`, `Intervention_Entry`, the encoder start-up entry | PWM speed tick; the entry's context | 1 ms, and on entry |
-| `ISupplyLimits` | `Motor_FOC_ResolveISupplyLimits` | entry under every selection; then `_ON_SPEED`: the speed tick (`Motor_FOC_ResolveISupplyLimitsOnSpeed`); `_ON_VBUS`: the 1 ms ISR (`_MotorController_VBus_Thread`); `_ON_MAIN`: main's 1 ms block (`MotorController_Main_Thread`); none: never after `Motor_Init`'s open window | 1 ms, or never |
+| `ISupplyLimits` | `Motor_FOC_ResolveISupplyLimits` | entry under every selection; then `_ON_SPEED`: the speed tick (`Motor_FOC_ResolveISupplyLimitsOnSpeed`); `_ON_VBUS`: the 1 ms ISR (`_MotorController_VBus_Thread`); `_ON_MAIN`: main's 1 ms block (`MotorController_Main_Thread`); `_DISABLE`: never after `Motor_Init`'s open window | 1 ms, or never |
 | `VBus_ILimitInterval` | `VBus_IDischargeLimit_Pu`, `VBus_IChargeLimit_Pu` | inside the supply resolve | with it |
 | TorqueRamp clamp | `Ramp_ProcNextOf` | PWM, the LOOP | every cycle |
 | PidSpeed output limits | `_Motor_ApplyILimits` | with `Motor_ResolveILimits` | tick, entry |
@@ -82,11 +82,11 @@ The V side's output bands are recomputed inside the PI call every cycle, so a ch
 | `MOTOR_FOC_FIELD_WEAKENING_ENABLE` / `_DISABLE` | enabled | disabled: idReq = 0, no seed | `IdFw` |
 | `FOC_DECOUPLE_ENABLE` / `_DISABLE` | disabled | enabled: `FOC_ProcIFeedback_Decouple`, the feedforward subtracted from both bands, Vd clamped to ±vCircle after the sum | PidId, PidIq bands |
 | `VBUS_I_LIMIT_POWER_BALANCE` / `_PHASE_BOUND` / `_V_DERATE` | POWER_BALANCE | exact i_q window at (v_d, i_d, v_q) / 2/√3·I_dc circle keyed by the speed sign / UV and OV ramps on the Config limits keyed by Direction | `ISupplyLimits` law |
-| `MOTOR_I_SUPPLY_LIMITS_ON_SPEED` / `_ON_VBUS` / `_ON_MAIN` | none | the resolving thread; none also compiles the entry resolve out, so the window stays `interval_symmetric(0, FRACT16_MAX)` from `Motor_Init` | `ISupplyLimits` rate |
+| `MOTOR_I_SUPPLY_LIMITS_ON_SPEED` / `_ON_VBUS` / `_ON_MAIN` / `_DISABLE` | no default: a build that names none is an `#error` | the resolving thread; `_DISABLE` also compiles the entry resolve out, so the window stays `interval_symmetric(0, FRACT16_MAX)` from `Motor_Init` | `ISupplyLimits` rate |
 | `PHASE_SVPWM_MIDCLAMP` / `_MIDCLAMP_CEILING` / `_CLAMP` | MIDCLAMP | the zero-sequence placement at the write; not a limit itself, it sets the low-side window the radius is chosen against (`PHASE_SVPWM_DUTY_CEILING`, `PHASE_SVPWM_CLAMP_K`) | the radius |
 | `MOTOR_VOLTAGE_CONTROL_MODE_ENABLE` | off | on: the voltage modes run `Motor_FOC_ProcAngleV`, TorqueRamp limits in V from `Motor_ResolveVLimits` | TorqueRamp |
 
-Of the two presets in the tree, one selects `_ON_MAIN` with `POWER_BALANCE`, `MIDCLAMP_CEILING` and a 0.54 radius; the other selects none of the `MOTOR_I_SUPPLY_LIMITS_ON_*`, so its window never closes.
+Of the two presets in the tree, one selects `_ON_MAIN` and the other `_ON_VBUS`, both with `V_DERATE`, `MIDCLAMP` and a 1/2 radius.
 
 ## Not shown / open
 
