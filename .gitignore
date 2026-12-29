@@ -55,6 +55,9 @@ dkms.conf
 Build/
 *.log
 
+# This machine's paths. Template: CMake/CMakeUserPresets.example.json
+CMake/CMakeUserPresets.json
+
 .Test/
 
 .vscode/*

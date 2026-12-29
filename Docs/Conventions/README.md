@@ -92,4 +92,4 @@ before this shape converts when next touched.
 | [LeadingDot.md](LeadingDot.md) | A leading `.` marks a folder or file outside the library proper; tools and reviews skip it |
 | [Naming.md](Naming.md) | A name says what the thing is, and a qualifier only refines it. An underscore separates scope segments, case separates the words inside one: `Motor_FOC_ProcAngleV` reads Motor › FOC › ProcAngleV |
 | [UnitOfInclusion.md](UnitOfInclusion.md) | A file is the unit of inclusion: a group of functions a user takes or leaves together is a file of its own, and including that file is the selection |
-| [UnitTests.md](UnitTests.md) | A module's host unit test sits beside it as `<Module>.test.c`, on Unity, with its build line at the head of the file |
+| [UnitTests.md](UnitTests.md) | A module's host unit test sits beside it as `<Module>.test.c`, on Unity, and is listed in `CMake/CMakeLists.txt`; one command builds and runs them all |

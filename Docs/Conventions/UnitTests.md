@@ -4,7 +4,7 @@ type: convention
 
 # Unit tests
 
-A module's host unit test sits beside the module as `<Module>.test.c`, on Unity, with its build line at the head of the file.
+A module's host unit test sits beside the module as `<Module>.test.c`, on Unity, and is listed in `CMake/CMakeLists.txt`.
 
 ## Backed by
 
@@ -27,8 +27,9 @@ The owner, 2026-12-15, "for now".
 | What | Where |
 |---|---|
 | A module's test | `<Module>.test.c` beside the module: `Math/PID/PID.test.c`, `Framework/Ring/RingT.test.c`, `Peripheral/ADC/ADC_Batch.test.c` |
-| Unity | `<unity>`, a checkout of [ThrowTheSwitch/Unity](https://github.com/ThrowTheSwitch/Unity) outside this repo, at release tag `v2.7.0` |
-| A HAL's host double | `Peripheral/HAL/Platform/Test/`, selected with `-DHAL_PERIPHERAL_PATH_PLATFORM=Test` |
+| The build | `CMake/`: `CMakeLists.txt` lists each test with its sources, on CTest |
+| Unity | [ThrowTheSwitch/Unity](https://github.com/ThrowTheSwitch/Unity) at the release `CMake/CMakeLists.txt` names, downloaded by `FetchContent` or built from a local checkout |
+| A HAL's host double | `Peripheral/HAL/Platform/Test/`, selected with `HAL_PERIPHERAL_PATH_PLATFORM=Test`, which `library_test` defines |
 | Build output | `Build/Test/`, git-ignored |
 | A worked example, not a test | `Docs/Design/`, once complete |
 | A motor simulation | not a unit test: `Motor/Docs/Simulation/<topic>/` |
@@ -36,22 +37,26 @@ The owner, 2026-12-15, "for now".
 ## Build
 
 ```sh
-# from the library root; <unity> is the Unity checkout
-clang -std=c23 -O1 -fgnuc-version=4.2.1 -IModules -I<unity>/src \
-    Modules/Math/PID/PID.test.c Modules/Math/PID/PID.c Modules/Math/Fixed/fixed.c <unity>/src/unity.c -o Build/Test/PID.test.exe
+# from CMake/: configure, build and run every test
+cmake --workflow --preset Test
 ```
 
-- **Firmware never links a test.** Firmware builds list their sources (Kelly_KMC `CMake/CMakeLists.txt`), so a
-  `.test.c` beside its module stays out of them.
-- **`-fgnuc-version=4.2.1` is needed with host clang.** Without it `Math/Fixed/fixed.c` takes the C23 `<stdbit.h>`
-  path, which the host's library lacks.
+| To | Do |
+|---|---|
+| Set up a machine | Have CMake 3.25 or later, `make`, and LLVM's `bin` on the `PATH` |
+| Keep the paths off the `PATH`, or build a local Unity checkout | Copy `CMakeUserPresets.example.json` to `CMakeUserPresets.json` (git-ignored), set its two paths, and use preset `TestLocal` |
+| Add a test | One `library_test(<module> [<source>...])` in `CMake/CMakeLists.txt`, naming the sources it exercises |
+| Run one test again | `ctest --preset Test -R <name>`, after `cmake --build --preset Test` |
+| Move to a new Unity release | Change `GIT_TAG` in `CMake/CMakeLists.txt`, and check the same tag out in a local checkout |
+
+- **Firmware never links a test.** Firmware builds list their sources (Kelly_KMC `CMake/CMakeLists.txt`), so a `.test.c` beside its module stays out of them.
+- **A local checkout is built at whatever version it has checked out.** `GIT_TAG` applies only to the copy CMake downloads.
+
 ## Not yet
 
-- **Moved, not yet reworked (2026-12-15).** `Math/Fixed/fract16.test.c` (its old Makefile beside it as
-  `fract16.test.mk`) and `Framework/Ring/RingT.test.c` still carry their old build lines. Each is brought up to date
-  when next touched.
-- **Built and passing, not yet on Unity (2026-12-19).** `Peripheral/ADC/ADC_Batch.test.c` and `ADC_Sequence.test.c`
-  carry the build line above and their own `CHECK` macro.
+- **`Framework/Ring/RingT.test.c` does not compile (2026-12-28).** It calls `RingT_PushBackOverwriteArray`, which `RingT.h` does not have. It is not in `CMake/CMakeLists.txt`.
+- **`Math/Fixed/fract16.test.c` is moved, not yet reworked (2026-12-15).** It includes `../unity/unity.h`, a path that no longer exists, and its old Makefile is beside it as `fract16.test.mk`. It is not in `CMake/CMakeLists.txt`.
+- **`Peripheral/ADC/ADC_Batch.test.c` and `ADC_Sequence.test.c` are not yet on Unity (2026-12-19).** They run with the others, on their own `CHECK` macro.
 
 ## Open
 

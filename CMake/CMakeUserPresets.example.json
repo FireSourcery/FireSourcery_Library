@@ -1,0 +1,39 @@
+{
+    "version": 6,
+    "configurePresets": [
+        {
+            "name": "TestLocal",
+            "inherits": "Test",
+            "environment": {
+                "PATH": "<LLVM>/bin;$penv{PATH}"
+            },
+            "cacheVariables": {
+                "FETCHCONTENT_SOURCE_DIR_UNITY": "<Unity checkout>"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "TestLocal",
+            "inherits": "Test",
+            "configurePreset": "TestLocal"
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "TestLocal",
+            "inherits": "Test",
+            "configurePreset": "TestLocal"
+        }
+    ],
+    "workflowPresets": [
+        {
+            "name": "TestLocal",
+            "steps": [
+                { "type": "configure", "name": "TestLocal" },
+                { "type": "build", "name": "TestLocal" },
+                { "type": "test", "name": "TestLocal" }
+            ]
+        }
+    ]
+}

@@ -1,12 +1,6 @@
 /*
     Host unit test for UserAIn.c, on Unity.
 
-    Build and run from the library root:
-        clang -std=c23 -O1 -fgnuc-version=4.2.1 -IModules -I<unity>/src -DHAL_PERIPHERAL_PATH_PLATFORM=Test \
-            Modules/Transducer/UserIn/UserAIn.test.c Modules/Transducer/UserIn/UserAIn.c Modules/Transducer/UserIn/UserDIn.c \
-            Modules/Math/Linear/Linear.c Modules/Math/Fixed/fixed.c <unity>/src/unity.c -o Build/Test/UserAIn.test.exe
-        Build/Test/UserAIn.test.exe
-
     The chain under test, filter then zero hysteresis then map by mode: UserAIn.md § The chain.
 */
 #include "Transducer/UserIn/UserAIn.h"

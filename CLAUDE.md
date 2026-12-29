@@ -43,7 +43,7 @@
 ## Build & Toolchain
 - **Compiler:** ARM GCC (`arm-none-eabi-gcc` 15.2.1)
 - **Target Architecture:** ARM Cortex-M4/M0+
-- **Build:** none in this repo, sources only (`Build/` is empty, `library.json` is parked). It compiles inside the board project that consumes it; verify a change in that build.
+- **Build:** host unit tests only, from `CMake/`: `cmake --workflow --preset Test`, or `TestLocal` where `CMakeUserPresets.json` holds the machine's paths. [Docs/Conventions/UnitTests.md](Docs/Conventions/UnitTests.md). Firmware compiles inside the board project that consumes the library; verify a change in that build too. `library.json` is parked.
 - **C Standard:** C23
 
 ## Key Conventions

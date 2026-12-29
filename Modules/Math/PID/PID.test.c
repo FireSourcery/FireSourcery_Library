@@ -1,11 +1,6 @@
 /*
     Host unit test for PID.c, on Unity.
 
-    Build and run from the library root:
-        clang -std=c23 -O1 -fgnuc-version=4.2.1 -IModules -I<unity>/src \
-            Modules/Math/PID/PID.test.c Modules/Math/PID/PID.c Modules/Math/Fixed/fixed.c <unity>/src/unity.c -o Build/Test/PID.test.exe
-        Build/Test/PID.test.exe
-
     The clamp under test is the sliding form, Decision 0004.
     The cascade tests are the speed loop's hold at the Iq loop's bound, PID_CaptureOutputHold, Decision 0014.
 */
