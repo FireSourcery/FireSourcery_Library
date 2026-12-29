@@ -27,7 +27,7 @@ The owner, 2026-12-15, "for now".
 | What | Where |
 |---|---|
 | A module's test | `<Module>.test.c` beside the module: `Math/PID/PID.test.c`, `Framework/Ring/RingT.test.c`, `Peripheral/ADC/ADC_Batch.test.c` |
-| Unity | `External/Unity/`, vendored (ThrowTheSwitch, MIT) |
+| Unity | `<unity>`, a checkout of [ThrowTheSwitch/Unity](https://github.com/ThrowTheSwitch/Unity) outside this repo, at release tag `v2.7.0` |
 | A HAL's host double | `Peripheral/HAL/Platform/Test/`, selected with `-DHAL_PERIPHERAL_PATH_PLATFORM=Test` |
 | Build output | `Build/Test/`, git-ignored |
 | A worked example, not a test | `Docs/Design/`, once complete |
@@ -36,9 +36,9 @@ The owner, 2026-12-15, "for now".
 ## Build
 
 ```sh
-# from the library root
-clang -std=c23 -O1 -fgnuc-version=4.2.1 -IModules -IExternal/Unity \
-    Modules/Math/PID/PID.test.c Modules/Math/PID/PID.c Modules/Math/Fixed/fixed.c External/Unity/unity.c -o Build/Test/PID.test.exe
+# from the library root; <unity> is the Unity checkout
+clang -std=c23 -O1 -fgnuc-version=4.2.1 -IModules -I<unity>/src \
+    Modules/Math/PID/PID.test.c Modules/Math/PID/PID.c Modules/Math/Fixed/fixed.c <unity>/src/unity.c -o Build/Test/PID.test.exe
 ```
 
 - **Firmware never links a test.** Firmware builds list their sources (Kelly_KMC `CMake/CMakeLists.txt`), so a
