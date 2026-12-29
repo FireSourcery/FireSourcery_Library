@@ -1,11 +1,6 @@
 /*
     Host unit test for Motor_Electrical.h, on Unity.
 
-    Build and run from the library root:
-        clang -std=c23 -O1 -fgnuc-version=4.2.1 -IModules -IExternal/Unity \
-            Modules/Motor/Motor/Components/Motor_Electrical.test.c External/Unity/unity.c -o Build/Test/Motor_Electrical.test.exe
-        Build/Test/Motor_Electrical.test.exe
-
     The board: a 94 V, 625 A base, rated 72 V and 226 A peak.
 */
 #include "Motor/Motor/Components/Motor_Electrical.h"
