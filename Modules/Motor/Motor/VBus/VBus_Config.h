@@ -54,7 +54,7 @@ typedef struct VBus_Config
 
     /* Derate floor scales — fraction of the respective limit at the ramp's saturated end */
     uint16_t IDerateUnderVFloor;   /* I-limit scale at VLowDerate  (e.g. 0.30). Floor for VBus_IDerate_UnderV ramp */
-    uint16_t IDerateOverVFloor;    /* Regen-I scale at VHighDerate (e.g. 0.10). Floor for VBus_IDerate_OverV  ramp (regen) */
+    uint16_t IDerateOverVFloor;    /* Regen-I scale at VHighDerate (e.g. 0). Floor for VBus_IDerate_OverV  ramp (regen) */
     uint16_t SpeedDerateFloor;     /* Speed-limit scale clamp (e.g. 0.70) — back-EMF headroom preserved even at low VBus. Floor for speed derate (back-EMF ceiling) */
 }
 VBus_Config_T;
@@ -72,14 +72,14 @@ VBus_Config_T;
         Nominal        3.70 V → 100%             (Nominal)
         BMS cutoff     3.00 V →  81% of nominal  (FaultUnderLimit)
     Hardware / pre-cutoff margins (tunable per platform):
-        FET-OV margin  +7% above fresh    → 122%  (FaultOverLimit)
+        OV margin      over lead-acid boost, 14.7 V on 12 V or 122.5% → 125%  (FaultOverLimit), within the board's limit [VBus_MonitorConfig_LimitToBoard]
         Pre-UV margin  +10% above cutoff  →  89%  (Warning.LimitLow) — I-derate ramp start
         Warning hyst   3% of nominal       (~1 V at 37 V)
 */
 #define VBUS_MONITOR_CONFIG_LIION(VNominal, VMax) (VMonitor_Config_T) \
 {                                                                                                               \
     .Nominal                = ((VNominal) * ACCUM32(1.000F) / (VMax)),  /* 100% — 37 V VSupplyRef */              \
-    .Fault.LimitHigh        = ((VNominal) * ACCUM32(1.220F) / (VMax)),  /* 122% — 45 V — FET/cap margin */        \
+    .Fault.LimitHigh        = ((VNominal) * ACCUM32(1.250F) / (VMax)),  /* 125% — 46 V — over any charge level */ \
     .Warning.LimitHigh      = ((VNominal) * ACCUM32(1.135F) / (VMax)),  /* 114% — 42 V — fresh, regen chop */     \
     .Warning.LimitLow       = ((VNominal) * ACCUM32(0.890F) / (VMax)),  /*  89% — 33 V — I-derate start */        \
     .Fault.LimitLow         = ((VNominal) * ACCUM32(0.810F) / (VMax)),  /*  81% — 30 V — BMS cutoff */            \
@@ -96,7 +96,7 @@ VBus_Config_T;
     .IDischargeLimit_Pu = VBUS_I_DC_OF_I_PHASE(IRatedPeak),  /* the board's rating until set to the pack's */ \
     .IChargeLimit_Pu    = VBUS_I_DC_OF_I_PHASE(IRatedPeak),                              \
     .IDerateUnderVFloor = FRACT16(0.30F),  /* 30% I-max at ramp bottom */                \
-    .IDerateOverVFloor  = FRACT16(0.10F),  /* 10% regen at ramp top */                   \
+    .IDerateOverVFloor  = FRACT16(0.0F),   /* no regen at ramp top, the fault */         \
     .SpeedDerateFloor   = FRACT16(0.70F),  /* speed clamp never below 70% */             \
 }
 
@@ -158,6 +158,16 @@ static inline bool VBus_Config_IsValid(const VBus_Config_T * p_config)
         && (p_config->IDerateUnderVFloor <= INT16_MAX)
         && (p_config->IDerateOverVFloor  <= INT16_MAX)
         && (p_config->SpeedDerateFloor   <= INT16_MAX));
+}
+
+/*!
+    @brief  Hold the overvoltage thresholds within the board's limit, Motor_Board_VLimit_Pu(): the fault at the limit, the warning at 0.95 of it.
+    @remark The fault protects the board, the warning the pack. 0.95 keeps the regen ramp at least 5 % of the limit wide.
+*/
+static inline void VBus_MonitorConfig_LimitToBoard(VMonitor_Config_T * p_monitorConfig)
+{
+    p_monitorConfig->Fault.LimitHigh   = math_min(p_monitorConfig->Fault.LimitHigh,   Motor_Board_VLimit_Pu());
+    p_monitorConfig->Warning.LimitHigh = math_min(p_monitorConfig->Warning.LimitHigh, fract16_mul(Motor_Board_VLimit_Pu(), FRACT16(0.95F)));
 }
 
 /* The derate ramps span [Fault:Warning], nonzero on both sides */

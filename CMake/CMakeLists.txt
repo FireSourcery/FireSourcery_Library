@@ -60,3 +60,8 @@ library_test(Transducer/UserIn/UserAIn
 )
 library_test(Peripheral/ADC/ADC_Batch)
 library_test(Peripheral/ADC/ADC_Sequence)
+library_test(Motor/Motor/VBus/VBus
+    Transducer/Monitor/Base/RangeMonitor.c
+    Transducer/Monitor/Base/Monitor.c
+)
+library_test(Motor/Motor/Components/Motor_Electrical)

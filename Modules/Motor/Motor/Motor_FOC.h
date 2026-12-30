@@ -139,8 +139,8 @@ extern void Motor_FOC_ResolveISupplyLimits(Motor_T * p_motor);
     The supply window is resolved periodically on the selected thread, and on entry under the Direction the state runs with:
         MOTOR_I_SUPPLY_LIMITS_ON_SPEED  the speed tick, [Motor_FOC_ResolveISupplyLimitsOnSpeed]
         MOTOR_I_SUPPLY_LIMITS_ON_VBUS   the VBus thread, 1 ms
-        MOTOR_I_SUPPLY_LIMITS_ON_MAIN   the main thread, 16 ms
-        none                            never resolved, the window stays open from [Motor_Init]
+        MOTOR_I_SUPPLY_LIMITS_ON_MAIN   the main thread, 1 ms
+        MOTOR_I_SUPPLY_LIMITS_DISABLE   never resolved, the window stays open from [Motor_Init]
 */
 static inline void Motor_FOC_ResolveISupplyLimitsOnEntry(Motor_T * p_motor)
 {

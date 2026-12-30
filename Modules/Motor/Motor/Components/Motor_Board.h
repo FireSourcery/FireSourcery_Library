@@ -58,6 +58,15 @@ static inline uint16_t Motor_Board_VRated_Pu(void) { return MOTOR_BOARD.V_RATED_
 static inline uint16_t Motor_Board_IRatedPeak_Pu(void) { return MOTOR_BOARD.I_RATED_PEAK_PU; }
 static inline uint16_t Motor_Board_IRatedFw_Pu(void) { return MOTOR_BOARD.I_RATED_FW_PU; }
 static inline uint16_t Motor_Board_VRated_Volts(void) { return (Motor_Board_VRated_Pu() * Motor_Board_VMaxVolts() + (32768 / 2)) / 32768; }
+
+/*!
+    @brief      The highest bus the board stands, min(1.25 · V_RATED, 0.98 · V_MAX).
+    @return     [0:32112]
+    @note       A board whose bus parts stand less than 1.25 · V_RATED takes a lower V_RATED.
+    @remark     The ADC reads up to 32760, so a limit at V_MAX would never trip.
+*/
+static inline uint16_t Motor_Board_VLimit_Pu(void) { return math_min(Motor_Board_VRated_Pu() * 5 / 4, FRACT16(0.98F)); }
+
 static inline int16_t Motor_Board_IRatedPeak_Amps(void) { return (Motor_Board_IRatedPeak_Pu() * Motor_Board_IMaxAmps() + (32768 / 2)) / 32768; }
 static inline int16_t Motor_Board_IRatedRms_Amps(void) { return Motor_Board_IRatedPeak_Pu() * Motor_Board_IMaxAmps() / FRACT16_SQRT2; }
 
