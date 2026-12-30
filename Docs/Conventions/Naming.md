@@ -6,31 +6,8 @@ type: convention
 
 How names are built. An underscore separates scope segments, and case separates the words inside a
 segment, so `Motor_FOC_ProcAngleV` reads Motor › FOC › ProcAngleV. Upper case gives a second
-delimiter, which leaves the underscore free to mark scope.
-
----
-
-## What a name says
-
-**A name says what the thing is, not how it relates to something else.** A qualifier names a
-relation: the rate a value is measured against, a direction, where the thing is used. It may come
-after the name to refine it, but never takes the name's place. Names then sort by concept, the way
-an object's methods sit under the object.
-
-**Backed by** a principle that has no file yet ([README.md](README.md)).
-
-| A name for | Says what it is | Instead of |
-|---|---|---|
-| A quantity's unit or base | `_pu_turn`, `_pu_rad`: the angle per Ts at ω_pu = 1.0, in turns or in radians (2026-10-15) | `_pu_nyquist`, a qualifier; `_pu_tick`, which names time for an angle base |
-| Each of two asymmetric operations | what triggers it, whether it answers a request, what goes in and what comes out | a direction pair: Tx/Rx, Producer/Consumer (2026-09-27) |
-| A function | its group before the verb, its variant after ([§ Functions](#functions)) | `StateMachine_CallInput_Branch` |
-| A compound | the noun first, then its qualifiers ([§ Word order](#word-order)) | a qualifier first: MinOutput |
-
-**Asymmetric operations get asymmetric names.** For the CAN handlers, the Rx handler takes a peer's
-frame as a request and may answer it. The Tx builder turns node state into a frame on the node's
-own clock, unsolicited. A direction pair would name them as mirror images, and they are not. Look
-in the library's vocabulary first (`Protocol_Req_T`, `Protocol_ProcReqResp_T`). Then try standard
-terms: J1939-21 Request, Command and Broadcast-Response, or OSI confirmed and unconfirmed services.
+delimiter, which leaves the underscore free to mark scope. What a name says, before how it is built:
+[WhatANameSays.md](WhatANameSays.md).
 
 ---
 

@@ -2,7 +2,7 @@
 Speed loop windup at the voltage circle: the cascade as built, and the holds compared for Decision 0014,
 mirroring the C functions.
 
-    pid_proc_pi, pid_set_output_limits, pid_capture_output_limits, pid_saturation_sign, pid_capture_output_hold
+    pid_proc_pi, pid_set_output_limits, pid_capture_output_limits, pid_saturation_sign, pid_capture_inner_saturation
                          Math/PID/PID.c, PID.h (the sliding clamp, Decision 0004)
     pid_proc_pi_hold     form A2, the proposal's PID_ProcPIHold: CalcPI skips the increment toward the pinned side
     ramp_next            Math/Ramp/Ramp.c
@@ -16,7 +16,7 @@ Forms:
     A2      integrator hold: the speed PI's integral does not move toward the pinned side
     B       reference fallback: while the ramp leads the speed toward the pinned side, the ramp's output resets to the speed
     A1+B    both, as the proposal's fourth option
-    A1i     A1 with the cap lowered to the measured Iq, so the request cannot stay above what the loop delivers: the form built,
+    A1i     A1 with the cap at the measured Iq, so the request cannot stay above what the loop delivers: the form built,
             Motor_CaptureSpeedHold (2026-12-15)
 
 Units: the controller in fract16 per unit (32768 = 1.0) as the firmware holds it, the plant in SI.
@@ -120,10 +120,10 @@ def pid_set_output_limits(pid, lo, hi):
 def pid_saturation_sign(pid):
     return 1 if pid.output == pid.output_max else (-1 if pid.output == pid.output_min else 0)
 
-def pid_capture_output_hold(pid, side, realized):
-    """ PID_CaptureOutputHold: on side, the band stops at the lower of the present output and realized (A1i; A1 passes the output itself) """
-    if side > 0: pid_capture_output_limits(pid, pid.output_min, math_clamp(min(pid.output, realized), pid.output_min, pid.output_max))
-    elif side < 0: pid_capture_output_limits(pid, math_clamp(max(pid.output, realized), pid.output_min, pid.output_max), pid.output_max)
+def pid_capture_inner_saturation(pid, side, realized):
+    """ PID_CaptureInnerSaturation: on side, the band stops at realized, within the band (A1i passes the measured Iq, A1 the output itself) """
+    if side > 0: pid.output_max = math_clamp(realized, pid.output_min, pid.output_max)
+    elif side < 0: pid.output_min = math_clamp(realized, pid.output_min, pid.output_max)
 
 def pid_saturation_sign_margin(pid, margin):
     """ The proposal's other saturation signal: within margin of the bound. margin 0 is PID_SaturationSign """
@@ -223,8 +223,8 @@ def simulate(scenario, form, noise_amps=0.0, seed=1, log_every=10, margin=0.0):
             pid_set_output_limits(pid_speed, i_lo, i_hi)
             torque_ramp.lo, torque_ramp.hi = i_lo, i_hi
             pinned = pid_saturation_sign_margin(pid_iq, margin_pu)    # the Iq PI's last cycle
-            if "A1i" in parts: pid_capture_output_hold(pid_speed, pinned, iq_meas)          # Motor_CaptureSpeedHold, as built
-            elif "A1" in parts: pid_capture_output_hold(pid_speed, pinned, pid_speed.output)
+            if "A1i" in parts: pid_capture_inner_saturation(pid_speed, pinned, iq_meas)          # Motor_CaptureSpeedHold, as built
+            elif "A1" in parts: pid_capture_inner_saturation(pid_speed, pinned, pid_speed.output)
             if "B" in parts:
                 if (pinned != 0) and (math_sign(speed_ramp.output - speed) == pinned): speed_ramp.output = float(speed)
             setpoint = speed_ramp.proc_next_of(speed_target)

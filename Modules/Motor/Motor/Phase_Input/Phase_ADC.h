@@ -164,15 +164,57 @@ static void Phase_ADC_Mark(Phase_ADC_T * p_analog, Phase_Bitmask_T state)
     Capture on [Phase_Input_T]
 */
 
-static inline void Phase_ADC_CaptureV(volatile Phase_Input_T * p_phase, Phase_Index_T channel, adc_result_t adcu)
+static inline void _Phase_ADC_CaptureV(volatile Phase_Input_T * p_phase, Phase_Index_T channel, adc_result_t adcu)
 {
     // assert(adcu <= PHASE_ADC_V_MAX_ADCU);
     Phase_Capture(&p_phase->V, channel, Phase_ADC_VPuOf(adcu));
 }
 
-static inline void Phase_ADC_CaptureVa(volatile Phase_Input_T * p_phase, adc_result_t adcu) { Phase_ADC_CaptureV(p_phase, PHASE_INDEX_A, adcu); }
-static inline void Phase_ADC_CaptureVb(volatile Phase_Input_T * p_phase, adc_result_t adcu) { Phase_ADC_CaptureV(p_phase, PHASE_INDEX_B, adcu); }
-static inline void Phase_ADC_CaptureVc(volatile Phase_Input_T * p_phase, adc_result_t adcu) { Phase_ADC_CaptureV(p_phase, PHASE_INDEX_C, adcu); }
+static inline void Phase_ADC_CaptureVa(volatile Phase_Input_T * p_phase, adc_result_t adcu) { _Phase_ADC_CaptureV(p_phase, PHASE_INDEX_A, adcu); }
+static inline void Phase_ADC_CaptureVb(volatile Phase_Input_T * p_phase, adc_result_t adcu) { _Phase_ADC_CaptureV(p_phase, PHASE_INDEX_B, adcu); }
+static inline void Phase_ADC_CaptureVc(volatile Phase_Input_T * p_phase, adc_result_t adcu) { _Phase_ADC_CaptureV(p_phase, PHASE_INDEX_C, adcu); }
+
+static inline Phase_Data_T Phase_Vabc_PuOfAdcu(adc_result_t a, adc_result_t b, adc_result_t c)
+{
+    return (Phase_Data_T)
+    {
+        .Values =
+        {
+            .A = Phase_ADC_VPuOf(a),
+            .B = Phase_ADC_VPuOf(b),
+            .C = Phase_ADC_VPuOf(c),
+        },
+        .Flags.Bits = PHASE_ID_ABC,
+    };
+}
+
+
+
+
+static inline void _Phase_ADC_CaptureI(volatile Phase_Input_T * p_phase, const Phase_Triplet_T * p_zeros, Phase_Index_T channel, adc_result_t adcu)
+{
+    // assert(adcu <= PHASE_ADC_I_MAX_ADCU);
+    Phase_Capture(&p_phase->I, channel, Phase_ADC_IPuOf(p_zeros->Values[channel], adcu));
+}
+
+static inline void Phase_ADC_CaptureIa(volatile Phase_Input_T * p_phase, const Phase_Triplet_T * p_zeros, adc_result_t adcu) { _Phase_ADC_CaptureI(p_phase, p_zeros, PHASE_INDEX_A, adcu); }
+static inline void Phase_ADC_CaptureIb(volatile Phase_Input_T * p_phase, const Phase_Triplet_T * p_zeros, adc_result_t adcu) { _Phase_ADC_CaptureI(p_phase, p_zeros, PHASE_INDEX_B, adcu); }
+static inline void Phase_ADC_CaptureIc(volatile Phase_Input_T * p_phase, const Phase_Triplet_T * p_zeros, adc_result_t adcu) { _Phase_ADC_CaptureI(p_phase, p_zeros, PHASE_INDEX_C, adcu); }
+
+
+static inline Phase_Data_T Phase_Iabc_PuOfAdcu(const Phase_Triplet_T * p_zeros, adc_result_t a, adc_result_t b, adc_result_t c)
+{
+    return (Phase_Data_T)
+    {
+        .Values =
+        {
+            .A = Phase_ADC_IPuOf(p_zeros->Values[PHASE_INDEX_A], a),
+            .B = Phase_ADC_IPuOf(p_zeros->Values[PHASE_INDEX_B], b),
+            .C = Phase_ADC_IPuOf(p_zeros->Values[PHASE_INDEX_C], c),
+        },
+        .Flags.Bits = PHASE_ID_ABC,
+    };
+}
 
 
 /*
@@ -192,34 +234,6 @@ __attribute__((noinline)) static void _Phase_ADC_SolveI(volatile Phase_Data_T * 
     p_i->Flags.Bits = PHASE_ID_ABC;
 }
 
-static inline void Phase_ADC_CaptureI(volatile Phase_Input_T * p_phase, const Phase_Triplet_T * p_zeros, Phase_Index_T channel, adc_result_t adcu)
-{
-    // assert(adcu <= PHASE_ADC_I_MAX_ADCU);
-    Phase_Capture(&p_phase->I, channel, Phase_ADC_IPuOf(p_zeros->Values[channel], adcu));
-#if defined(PHASE_ADC_I_SENSOR_LOW_SIDE)
-    _Phase_ADC_SolveI(&p_phase->I);
-#endif
-}
-
-static inline void Phase_ADC_CaptureIa(volatile Phase_Input_T * p_phase, const Phase_Triplet_T * p_zeros, adc_result_t adcu) { Phase_ADC_CaptureI(p_phase, p_zeros, PHASE_INDEX_A, adcu); }
-static inline void Phase_ADC_CaptureIb(volatile Phase_Input_T * p_phase, const Phase_Triplet_T * p_zeros, adc_result_t adcu) { Phase_ADC_CaptureI(p_phase, p_zeros, PHASE_INDEX_B, adcu); }
-static inline void Phase_ADC_CaptureIc(volatile Phase_Input_T * p_phase, const Phase_Triplet_T * p_zeros, adc_result_t adcu) { Phase_ADC_CaptureI(p_phase, p_zeros, PHASE_INDEX_C, adcu); }
-
-
-static inline Phase_Data_T Phase_Iabc_PuOfAdcu(const Phase_Triplet_T * p_zeros, adc_result_t a, adc_result_t b, adc_result_t c)
-{
-    return (Phase_Data_T)
-    {
-        .Values =
-        {
-            .A = Phase_ADC_IPuOf(p_zeros->Values[PHASE_INDEX_A], a),
-            .B = Phase_ADC_IPuOf(p_zeros->Values[PHASE_INDEX_B], b),
-            .C = Phase_ADC_IPuOf(p_zeros->Values[PHASE_INDEX_C], c),
-        },
-        .Flags.Bits = PHASE_ID_ABC,
-    };
-}
-
 /*
     One batch's I set of ADCU: [phases] the phases converted, the others' values stale.
     Low-side sensing converts 2 of 3 [Motor_ADC_MarkI], and the third is solved. All 3 leave it as converted.
@@ -231,20 +245,5 @@ static inline void Phase_ADC_CaptureIBatch(volatile Phase_Input_T * p_phase, con
 }
 
 
-
-
-static inline Phase_Data_T Phase_Vabc_PuOfAdcu(adc_result_t a, adc_result_t b, adc_result_t c)
-{
-    return (Phase_Data_T)
-    {
-        .Values =
-        {
-            .A = Phase_ADC_VPuOf(a),
-            .B = Phase_ADC_VPuOf(b),
-            .C = Phase_ADC_VPuOf(c),
-        },
-        .Flags.Bits = PHASE_ID_ABC,
-    };
-}
 
 

@@ -46,10 +46,12 @@ function(library_test MODULE)
     add_test(NAME ${NAME} COMMAND ${NAME}.test)
 endfunction()
 
+library_test(Framework/Ring/RingT)
 library_test(Math/PID/PID
     Math/PID/PID.c
     Math/Fixed/fixed.c
 )
+library_test(Motor/Motor/Math/motor_electrical_math)
 library_test(Transducer/UserIn/UserAIn
     Transducer/UserIn/UserAIn.c
     Transducer/UserIn/UserDIn.c

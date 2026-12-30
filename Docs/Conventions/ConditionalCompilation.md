@@ -17,6 +17,9 @@ the default build never compiles.
   - prevents a cross product: the callers call `FOC_ProcIFeedback`, so no caller is written once per
     variant;
   - is a configuration case: a build has the decoupling or not.
+
+  The variants are named by what they are, so the function that selects may be named by its use:
+  [WhatANameSays.md](WhatANameSays.md#the-wrapper-named-by-its-use).
 - **A runtime mode a build may leave out selects through a predicate.** Where the option enables a
   choice made at runtime, the `#if` picks the predicate's body and the callers branch on it.
   `Motor_FeedbackMode_IsVoltage`, `Motor/Motor/Motor.h`, is `Current == 0` with

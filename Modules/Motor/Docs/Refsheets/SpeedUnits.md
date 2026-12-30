@@ -6,7 +6,7 @@ type: refsheet
 
 The motor holds an electrical speed in two units: **speed pu**, a fraction of the speed base, which the back-EMF sets, and **angle dt**, the electrical angle per control period.
 Both derive from one frequency in `angle_freq_t`.
-Why there are two bases: [motor_electrical_math.md § Two complementary bases](../Design/motor_electrical_math.md#two-complementary-bases).
+Why there are two bases: [TwoBases.md](../Design/MotorElectrical/TwoBases.md#two-complementary-bases).
 
 ## The Two Units
 
@@ -36,7 +36,7 @@ The speed base puts $\omega_{pu} = 1.0$ where the phase-peak back-EMF reaches $V
 | The current loop's circle, radius $r$ per bus | $2 r V_{bus}$ | `Motor_FOC_SpeedVCircleOf_Pu`, `Motor_FOC_SpeedVLimit_Pu`; $r$ = `FOC_V_CIRCLE_PER_V_BUS` |
 | Freewheel limit, where a floated bridge starts to charge the bus | $2 V_{ref} m/\sqrt{3}$ | `Motor_GetSpeedFreewheelLimit_Pu`; $V_{ref}$ and $m$: [Motor_StateMachine.md](../../Motor/Motor_StateMachine.md), Freewheel limit |
 
-- **The map holds at the configured ψ.** Kv sets the speed base, so a motor whose real ψ differs has another back-EMF at the same speed pu. `VSpeedAdjustment` scales the estimate in `Motor_GetVSpeed_Pu`; nothing else applies it. Kv's convention: [motor_electrical_math.md § Kv convention](../Design/motor_electrical_math.md#kv-convention).
+- **The map holds at the configured ψ.** Kv sets the speed base, so a motor whose real ψ differs has another back-EMF at the same speed pu. `VSpeedAdjustment` scales the estimate in `Motor_GetVSpeed_Pu`; nothing else applies it. Kv's convention: [KvConvention.md](../Design/MotorElectrical/KvConvention.md).
 - **Angle dt reaches voltage through the motor's ψ at the turn base,** $v = \Delta\theta \cdot \psi_{turn}$: `FOC_CaptureSpeed` writes it to `OmegaPsi`. At $\Delta\theta_{base}$ it is 0.5, as at speed pu 1.0.
 
 ## Conversion

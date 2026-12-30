@@ -96,17 +96,19 @@ void PID_CaptureOutputLimits(PID_T * p_pid, int16_t min, int16_t max)
 }
 
 /*!
-    The realizable reference, for an outer PI over a saturated inner one: on [side], the band stops at the lower of
-    the present output and what the inner loop delivers [realized], so a request it cannot act on does not accumulate.
-    The sliding clamp moves the integral with the bound. Lapses when the caller sets the persistent band again.
-    @param[in] side +1 lowers OutputMax, -1 raises OutputMin, 0 leaves the band
+    @brief      The band's bound on [side] moves to [realized], what a saturated inner loop delivers, within the band.
+    @param[in]  side     - +1 lowers OutputMax, -1 raises OutputMin, 0 leaves the band
+    @param[in]  realized - the inner loop's measured value, in the units of Output
+    @note       Lapses when the caller sets the persistent band again, PID_SetOutputLimits().
+    @remark     A request the inner loop cannot act on does not accumulate: the sliding clamp moves the integral with the bound.
 */
-void PID_CaptureOutputHold(PID_T * p_pid, sign_t side, int16_t realized)
+void PID_CaptureInnerSaturation(PID_T * p_pid, sign_t side, int16_t realized)
 {
     switch (side)
     {
-        case SIGN_POSITIVE: PID_CaptureOutputLimits(p_pid, p_pid->OutputMin, math_clamp(math_min(p_pid->Output, realized), p_pid->OutputMin, p_pid->OutputMax)); break;
-        case SIGN_NEGATIVE: PID_CaptureOutputLimits(p_pid, math_clamp(math_max(p_pid->Output, realized), p_pid->OutputMin, p_pid->OutputMax), p_pid->OutputMax); break;
+        case SIGN_POSITIVE: p_pid->OutputMax = math_clamp(realized, p_pid->OutputMin, p_pid->OutputMax); break;
+        case SIGN_NEGATIVE: p_pid->OutputMin = math_clamp(realized, p_pid->OutputMin, p_pid->OutputMax); break;
+        case SIGN_ZERO: break; /* leave the band */
         default: break;
     }
 }

@@ -188,8 +188,7 @@ static inline angle_freq_t angle_freq_of_psi_pu(angle_freq_t base, uint16_t v_ba
 
 /* Kv rounds to nearest, inverting the truncated rate */
 static inline angle_freq_t angle_freq_of_kv(uint16_t kv, uint8_t polePairs) { return angle_freq_of_rpm((uint32_t)kv * polePairs * 2U); }
-static inline uint16_t kv_of_angle_freq(angle_freq_t rate, uint8_t polePairs) { return rpm_of_angle_freq(rate) / (polePairs * 2U); }
-static inline uint16_t kv_of_angle_freq_round(angle_freq_t rate, uint8_t polePairs) { return (rpm_of_angle_freq(rate) + polePairs) / (polePairs * 2U); }
+static inline uint16_t kv_of_angle_freq(angle_freq_t rate, uint8_t polePairs) { return (rpm_of_angle_freq(rate) + polePairs) / (polePairs * 2U); }
 // static inline uint16_t kv_of_angle_freq(angle_freq_t rate, uint8_t polePairs) { return ((uint64_t)rate * SECONDS_PER_MINUTE + (uint64_t)polePairs * ANGLE16_PER_REVOLUTION) / ((uint64_t)polePairs * 2U * ANGLE16_PER_REVOLUTION); }
 
 
@@ -242,7 +241,8 @@ static inline uint32_t psi_pu_of_emf_rate(uint16_t v_base_V, uint32_t omega_base
     @brief  Kt — Torque Constant [Nm/A]
 
         FOC peak-iq:        Kt = (3/2) · P · ψ_f          T_em = Kt · iq
-        Motor-constant:     Kt [Nm/A_rms] = 60 / (2π · Kv) = Ke_mech (numerically)
+        RMS:                Kt_rms = √2 · Kt          [Nm/A_rms]
+        60 / (2π · Kv) is Ke_mech, not Kt: Kt = 1.5 · Ke_mech / M [Kv]
 */
 /******************************************************************************/
 // static inline uint32_t kt_unm_per_amp_of_psi(uint32_t psi_uWb, uint8_t polePairs) { return 3UL * psi_uWb * polePairs / 2UL; }
@@ -376,9 +376,12 @@ static inline uint32_t v_of_kv_rpm(uint16_t kv, uint32_t rpm) { return rpm / kv;
 /* Ke [mV/krpm] in the Kv basis: Ke = 1000 / Kv */
 static inline uint32_t rpm_of_ke_v(uint32_t ke_mV_per_krpm, uint32_t volts) { return (uint64_t)volts * 1000000UL / ke_mV_per_krpm; }
 
-/* Kv basis conversions — parse vendor specs into internal phase-peak. */
-static inline uint16_t kv_phase_of_kv_ll(uint16_t kv_ll_pk) { return v_ll_of_phase(kv_ll_pk); }
-static inline uint16_t kv_ll_of_kv_phase(uint16_t kv_phase) { return v_phase_of_ll(kv_phase); }
+/*!
+    @brief      A line-to-line peak Kv as the Kv *_of_kv takes, rpm per bus volt: Kv = Kv_LL · √3/2, to nearest.
+    @see        [KvConvention.md](../../Docs/Design/MotorElectrical/KvConvention.md)
+*/
+static inline uint16_t kv_of_kv_ll(uint16_t kv_ll_pk) { return ((uint32_t)kv_ll_pk * FRACT16_SQRT3_DIV_2 + FRACT16_SCALE / 2) / FRACT16_SCALE; }
+static inline uint16_t kv_ll_of_kv(uint16_t kv) { return ((uint32_t)kv * FRACT16_SCALE + FRACT16_SQRT3_DIV_2 / 2) / FRACT16_SQRT3_DIV_2; }
 
 /* [V·s/rad]. generic for caller compose  */
 static inline uint32_t ke_vrads_of(uint16_t kv, uint32_t scale) { return ((uint64_t)scale * FRACT16_SCALE * 60U / (2 * FRACT16_PI)) / (kv); }
@@ -415,7 +418,7 @@ static inline uint16_t kv_of_ke_pu_turn(uint32_t fs_hz, uint16_t v_base_V, uint3
 static inline uint32_t psi_pu_turn_of_kv(uint32_t fs_hz, uint16_t v_base_V, uint8_t polePairs, uint16_t kv) { return ke_pu_turn_of_kv(fs_hz, v_base_V, kv) / ((uint32_t)polePairs * 2); }
 static inline uint16_t kv_of_psi_pu_turn(uint32_t fs_hz, uint16_t v_base_V, uint8_t polePairs, uint32_t psi_pu) { return kv_of_ke_pu_turn(fs_hz, v_base_V, psi_pu * polePairs * 2); }
 
-/* FOC directly from Kv — pole pairs cancel: Kt = 1.5·P·ψ_f = 1.5·P·60/(2π·Kv·P) = 1.5·Ke_mech. */
+/* FOC directly from Kv — pole pairs cancel: Kt = 1.5·P·ψ_f = 1.5·P·60/(2π·Kv·P·M) = 1.5·Ke_mech / M. */
 // static inline accum32_t kt_nm_per_amp_of(uint16_t kv, scale) { return ((uint64_t)60 * FRACT16_SQRT3_DIV_2 * FRACT16_SCALE / kv * 2 * FRACT16_PI); }
 // static inline uint32_t kt_unm_per_a_of_kv(uint16_t kv_rpm_per_V) { return 3UL * ke_mech_uvsrad_of_kv(kv_rpm_per_V) / 2UL; }
 // static inline uint32_t kt_rms_unm_per_a_of_kv(uint16_t kv_rpm_per_V) { return ke_mech_uvsrad_of_kv(kv_rpm_per_V); }

@@ -181,7 +181,7 @@ static inline bool Motor_FOC_IsSpeedVLimited(Motor_T * p_motor) { return (math_a
 */
 static inline void Motor_FOC_CaptureSpeedHold(Motor_Context_T * p_motor)
 {
-    PID_CaptureOutputHold(&p_motor->PidSpeed, PID_SaturationSign(&p_motor->Foc.PidIq), FOC_Iq(&p_motor->Foc));
+    PID_CaptureInnerSaturation(&p_motor->PidSpeed, PID_SaturationSign(&p_motor->Foc.PidIq), FOC_Iq(&p_motor->Foc));
 }
 
 

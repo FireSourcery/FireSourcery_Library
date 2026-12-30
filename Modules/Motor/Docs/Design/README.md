@@ -29,10 +29,24 @@ before that shape and take its front matter and fields when next touched.
 | [LimitChain.md](LimitChain.md) | The whole chain in one picture: the V side (the modulation circle, the d band, the q budget, the VLimit half-plane, the PidIq band, the field-weakening target and `IdFw`) and the I side (motoring and generating by Direction, the supply window by the sign of v_q, the torque ramp's limits), meeting at the current PI. |
 | [LimitPhysics.md](LimitPhysics.md) | Which bound binds where, and why each frame needs its key. |
 | [ModulationLimit.md](ModulationLimit.md) | The current loop's modulation limit is its v_dq circle radius, `FOC_V_CIRCLE_PER_V_BUS`. |
-| [motor_electrical_math.md](motor_electrical_math.md) | ψ_pu and L_pu are per-unit at a speed base. |
 | [StateMachineOverview.exp.md](StateMachineOverview.exp.md) | The design behind [StateMachineOverview.md](StateMachineOverview.md): the engine conventions both machines rely on, and the decisions, with the options rejected. |
 | [StateMachineOverview.md](StateMachineOverview.md) | Motor control runs two hierarchical state machines on one engine, [Framework/StateMachine](../../../Framework/StateMachine/Architecture.md): an `MSM_MACHINE` per motor, and one `MCSM_MACHINE` for the controller, which holds the system states and, under `MC_STATE_MAIN`, the app's sub-states. |
 | [VLimitPolicy.md](VLimitPolicy.md) | The q-axis voltage band of the current loop: where [FOC_T] `VLimit` lets v_q go each cycle, and what that does to current control. |
+
+### MotorElectrical/
+
+| Document | About |
+|---|---|
+| [MotorElectrical/Motor_Electrical.md](MotorElectrical/Motor_Electrical.md) | ω_base comes from the board's V_MAX: SpeedBase [rpm] = Kv * V_MAX. The notes behind [Motor_Electrical.h](../../Motor/Components/Motor_Electrical.h) and `Motor_UnitBasis_T`. |
+| [MotorElectrical/TwoBases.md](MotorElectrical/TwoBases.md) | ψ_pu and L_pu are per-unit at a speed base: the turn base and the speed base. |
+| [MotorElectrical/SpeedBase.md](MotorElectrical/SpeedBase.md) | The stored speed constant, a BEMF speed per volt, and the speed base derived from it. |
+| [MotorElectrical/KvConvention.md](MotorElectrical/KvConvention.md) | Kv, Ke, ψ and Kt, per bus volt and line-to-line. |
+| [MotorElectrical/InductanceRate.md](MotorElectrical/InductanceRate.md) | L takes the shape of ψ: the rate is the speed at which the reactance X = ω · L reaches 1 Ω. |
+| [MotorElectrical/BaseConversion.md](MotorElectrical/BaseConversion.md) | How the conversions route through one core, and the open round-trip rounding. |
+| [MotorElectrical/ElectricalStorage.md](MotorElectrical/ElectricalStorage.md) | FOC and the sensorless observer hold no unit bases and no model config: what is stored, and the view each gets. |
+| [MotorElectrical/PerUnitQuantities.md](MotorElectrical/PerUnitQuantities.md) | The bases, the per-unit quantities and the voltage terms, as tables. |
+| [MotorElectrical/TurnBase.md](MotorElectrical/TurnBase.md) | The turn base at Fs = 20 kHz, and the bases by k. |
+| [MotorElectrical/InductanceEncodings.md](MotorElectrical/InductanceEncodings.md) | Worked example: ω · L · I_base / V_base at three encodings. |
 
 ### Sensorless/
 

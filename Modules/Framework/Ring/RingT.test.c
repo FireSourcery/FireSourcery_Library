@@ -290,12 +290,12 @@ static void test_overwrite_array(void)
     /* fits with room to spare: nothing lost */
     RingT_Clear(U32, p_ring);
     const uint32_t a3[3] = { 1U, 2U, 3U };
-    CHECK(RingT_PushBackOverwriteArray(U32, p_ring, a3, 3U) == 0U);
+    CHECK(RingT_PushBackArrayOverwrite(U32, p_ring, a3, 3U) == 0U);
     CHECK(RingT_GetFullCount(U32, p_ring) == 3U);
 
     /* needs to evict: 8 held max, 3 present + 6 incoming -> evict 1 */
     const uint32_t a6[6] = { 10U, 11U, 12U, 13U, 14U, 15U };
-    CHECK(RingT_PushBackOverwriteArray(U32, p_ring, a6, 6U) == 1U);
+    CHECK(RingT_PushBackArrayOverwrite(U32, p_ring, a6, 6U) == 1U);
     CHECK(RingT_GetFullCount(U32, p_ring) == LEN);
     CHECK(*(uint32_t *)RingT_Front(U32, p_ring) == 2U);           /* 1 was evicted */
     CHECK(*(uint32_t *)RingT_Back(U32, p_ring) == 15U);
@@ -303,13 +303,13 @@ static void test_overwrite_array(void)
     /* count larger than capacity: leading source units are skipped, ring keeps the last LEN */
     RingT_Clear(U32, p_ring);
     const uint32_t a12[12] = { 0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U, 8U, 9U, 10U, 11U };
-    CHECK(RingT_PushBackOverwriteArray(U32, p_ring, a12, 12U) == 4U);   /* 4 source units skipped */
+    CHECK(RingT_PushBackArrayOverwrite(U32, p_ring, a12, 12U) == 4U);   /* 4 source units skipped */
     CHECK(RingT_GetFullCount(U32, p_ring) == LEN);
     for (size_t i = 0U; i < LEN; i++) { CHECK(*(uint32_t *)RingT_At(U32, p_ring, i) == 4U + i); }
 
     /* exactly capacity into a full ring: every held unit is evicted */
     const uint32_t a8[8] = { 20U, 21U, 22U, 23U, 24U, 25U, 26U, 27U };
-    CHECK(RingT_PushBackOverwriteArray(U32, p_ring, a8, LEN) == LEN);
+    CHECK(RingT_PushBackArrayOverwrite(U32, p_ring, a8, LEN) == LEN);
     for (size_t i = 0U; i < LEN; i++) { CHECK(*(uint32_t *)RingT_At(U32, p_ring, i) == 20U + i); }
 
     /* wrapped destination */
@@ -317,7 +317,7 @@ static void test_overwrite_array(void)
     uint32_t scratch;
     for (uint32_t i = 0U; i < 6U; i++) { CHECK(RingT_PushBack(U32, p_ring, &i)); }
     for (uint32_t i = 0U; i < 6U; i++) { CHECK(RingT_PopFront(U32, p_ring, &scratch)); }
-    CHECK(RingT_PushBackOverwriteArray(U32, p_ring, a6, 6U) == 0U);
+    CHECK(RingT_PushBackArrayOverwrite(U32, p_ring, a6, 6U) == 0U);
     CHECK(RingT_GetFullCount(U32, p_ring) == 6U);
     for (size_t i = 0U; i < 6U; i++) { CHECK(*(uint32_t *)RingT_At(U32, p_ring, i) == 10U + i); }
 }

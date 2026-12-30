@@ -54,9 +54,8 @@ cmake --workflow --preset Test
 
 ## Not yet
 
-- **`Framework/Ring/RingT.test.c` does not compile (2026-12-28).** It calls `RingT_PushBackOverwriteArray`, which `RingT.h` does not have. It is not in `CMake/CMakeLists.txt`.
 - **`Math/Fixed/fract16.test.c` is moved, not yet reworked (2026-12-15).** It includes `../unity/unity.h`, a path that no longer exists, and its old Makefile is beside it as `fract16.test.mk`. It is not in `CMake/CMakeLists.txt`.
-- **`Peripheral/ADC/ADC_Batch.test.c` and `ADC_Sequence.test.c` are not yet on Unity (2026-12-19).** They run with the others, on their own `CHECK` macro.
+- **`Framework/Ring/RingT.test.c`, `Peripheral/ADC/ADC_Batch.test.c` and `ADC_Sequence.test.c` are not yet on Unity (2026-12-29).** They run with the others, on their own `CHECK` macro.
 
 ## Open
 

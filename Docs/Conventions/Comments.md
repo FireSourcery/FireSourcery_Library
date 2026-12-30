@@ -174,6 +174,7 @@ A whole retired file follows [LeadingDot.md](LeadingDot.md) rule 4 instead: a do
 - [svpwm_math.h](../../Modules/Motor/Motor/Math/svpwm_math.h): the license lines, the file block, and every function and macro block, linking [svpwm_math.md](../../Modules/Motor/Motor/Math/svpwm_math.md) beside it.
   Its parked code is in the backlog's `svpwm_math_parked.h`.
 - [Blinky.h](../../Modules/Transducer/Blinky/Blinky.h), with [Blinky.md](../../Modules/Transducer/Blinky/Blinky.md) beside it.
+- The headers in [Components/](../../Modules/Motor/Motor/Components/), whose longer notes are in [Motor_Electrical.md](../../Modules/Motor/Docs/Design/MotorElectrical/Motor_Electrical.md).
 
 ## From
 
@@ -188,7 +189,7 @@ API in source comments with the design in separate files is Linux's split betwee
 
 ## Not Yet
 
-Every file but `svpwm_math.h` and `Blinky.h` is in the old form: prose `/*!` blocks, comments inside bodies, and the full GPL notice.
+Every file but those under Instance is in the old form: prose `/*!` blocks, comments inside bodies, and the full GPL notice.
 
 ## Open
 

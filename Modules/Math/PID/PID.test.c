@@ -2,7 +2,7 @@
     Host unit test for PID.c, on Unity.
 
     The clamp under test is the sliding form, Decision 0004.
-    The cascade tests are the speed loop's hold at the Iq loop's bound, PID_CaptureOutputHold, Decision 0014.
+    The cascade tests are the speed loop's hold at the Iq loop's bound, PID_CaptureInnerSaturation, Decision 0014.
 */
 #include "Math/PID/PID.h"
 #include "Math/math_general.h"
@@ -55,23 +55,25 @@ void test_SaturationSign_SideOfBand(void)
     PID_SetOutputState(&pid, 0);        TEST_ASSERT_EQUAL_INT(SIGN_ZERO,     PID_SaturationSign(&pid));
 }
 
-/* The pinned side's bound drops to the lower of the present output and the realized value; the other side and side 0 leave the band */
-void test_CaptureOutputHold_CapsPinnedSide(void)
+/* The pinned side's bound moves to the realized value, within the band, wherever the present output is; the other side and side 0 leave the band */
+void test_CaptureInnerSaturation_CapsPinnedSide(void)
 {
     PID_SetOutputLimits(&pid, -1000, 1000);
     PID_SetOutputState(&pid, 600);
-    PID_CaptureOutputHold(&pid, SIGN_POSITIVE, 400);    TEST_ASSERT_EQUAL_INT16(400, pid.OutputMax);    TEST_ASSERT_EQUAL_INT16(-1000, pid.OutputMin);
+    PID_CaptureInnerSaturation(&pid, SIGN_POSITIVE, 400);    TEST_ASSERT_EQUAL_INT16(400, pid.OutputMax);    TEST_ASSERT_EQUAL_INT16(-1000, pid.OutputMin);
     PID_SetOutputLimits(&pid, -1000, 1000);
-    PID_CaptureOutputHold(&pid, SIGN_POSITIVE, 800);    TEST_ASSERT_EQUAL_INT16(600, pid.OutputMax);
+    PID_CaptureInnerSaturation(&pid, SIGN_POSITIVE, 800);    TEST_ASSERT_EQUAL_INT16(800, pid.OutputMax);
     PID_SetOutputLimits(&pid, -1000, 1000);
-    PID_CaptureOutputHold(&pid, SIGN_POSITIVE, -5000);  TEST_ASSERT_EQUAL_INT16(-1000, pid.OutputMax);  /* within the band */
+    PID_CaptureInnerSaturation(&pid, SIGN_POSITIVE, -5000);  TEST_ASSERT_EQUAL_INT16(-1000, pid.OutputMax);  /* within the band */
     PID_SetOutputLimits(&pid, -1000, 1000);
-    PID_CaptureOutputHold(&pid, SIGN_ZERO, 0);          TEST_ASSERT_EQUAL_INT16(1000, pid.OutputMax);   TEST_ASSERT_EQUAL_INT16(-1000, pid.OutputMin);
+    PID_CaptureInnerSaturation(&pid, SIGN_ZERO, 0);          TEST_ASSERT_EQUAL_INT16(1000, pid.OutputMax);   TEST_ASSERT_EQUAL_INT16(-1000, pid.OutputMin);
 
     PID_SetOutputState(&pid, -500);
-    PID_CaptureOutputHold(&pid, SIGN_NEGATIVE, -200);   TEST_ASSERT_EQUAL_INT16(-200, pid.OutputMin);   TEST_ASSERT_EQUAL_INT16(1000, pid.OutputMax);
+    PID_CaptureInnerSaturation(&pid, SIGN_NEGATIVE, -200);   TEST_ASSERT_EQUAL_INT16(-200, pid.OutputMin);   TEST_ASSERT_EQUAL_INT16(1000, pid.OutputMax);
     PID_SetOutputLimits(&pid, -1000, 1000);
-    PID_CaptureOutputHold(&pid, SIGN_NEGATIVE, -800);   TEST_ASSERT_EQUAL_INT16(-500, pid.OutputMin);
+    PID_CaptureInnerSaturation(&pid, SIGN_NEGATIVE, -800);   TEST_ASSERT_EQUAL_INT16(-800, pid.OutputMin);
+    PID_SetOutputLimits(&pid, -1000, 1000);
+    PID_CaptureInnerSaturation(&pid, SIGN_NEGATIVE, 5000);   TEST_ASSERT_EQUAL_INT16(1000, pid.OutputMin);   /* within the band */
 }
 
 /******************************************************************************/
@@ -196,7 +198,7 @@ static void Cascade_Init(void)
 static void Cascade_Step(int16_t wReq, int16_t vMax, bool hold)
 {
     PID_SetOutputLimits(&cascade.Outer, -OUTER_LIMIT, OUTER_LIMIT);
-    if (hold == true) { PID_CaptureOutputHold(&cascade.Outer, PID_SaturationSign(&cascade.Inner), CascadeCurrent()); }
+    if (hold == true) { PID_CaptureInnerSaturation(&cascade.Outer, PID_SaturationSign(&cascade.Inner), CascadeCurrent()); }
     int16_t iReq = PID_ProcPI(&cascade.Outer, CascadeSpeed(), wReq);
 
     for (int k = 0; k < INNER_PER_OUTER; k++)
@@ -307,7 +309,7 @@ int main(void)
     RUN_TEST(test_PID_SetKp_Fixed32);
     RUN_TEST(test_PID_SetKi_Fixed32);
     RUN_TEST(test_SaturationSign_SideOfBand);
-    RUN_TEST(test_CaptureOutputHold_CapsPinnedSide);
+    RUN_TEST(test_CaptureInnerSaturation_CapsPinnedSide);
     RUN_TEST(test_SlidingClamp_BandConsistent);
     RUN_TEST(test_SlidingClamp_FallingCeilingReleases);
     RUN_TEST(test_SlidingClamp_NoOverflow);

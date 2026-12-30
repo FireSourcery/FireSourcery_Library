@@ -167,7 +167,7 @@ static inline int32_t hysteresis_clamp_filter(int32_t threshold_upper, int32_t t
 */
 static int32_t hysteresis_delta_filter(uint32_t hysteresis, int32_t prev_output, int32_t input)
 {
-    return (abs(input - prev_output) > hysteresis) ? input : prev_output;
+    return ((uint32_t)abs(input - prev_output) > hysteresis) ? input : prev_output;
 }
 
 

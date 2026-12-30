@@ -146,7 +146,7 @@ static inline int16_t _PID_GetKi_Fixed16_Runtime(const PID_T * p_pid) { return _
 extern void PID_InitFrom(PID_T * p_pid, const PID_Tuning_T * p_tuning);
 // extern void PID_Init(PID_T * p_pid);
 extern void PID_CaptureOutputLimits(PID_T * p_pid, int16_t min, int16_t max);
-extern void PID_CaptureOutputHold(PID_T * p_pid, sign_t side, int16_t realized);
+extern void PID_CaptureInnerSaturation(PID_T * p_pid, sign_t side, int16_t realized);
 extern int16_t PID_ProcPI(PID_T * p_pid, int16_t feedback, int16_t setpoint);
 extern void PID_Reset(PID_T * p_pid);
 extern void _PID_SetOutputState(PID_T * p_pid, int16_t output);
@@ -163,8 +163,3 @@ extern void PID_SetKd_Fixed16(PID_T * p_pid, uint16_t kd_Fixed16);
 
 
 
-// #if      defined(PID_K_INT)
-// #elif    defined(PID_K_FLOAT)
-// #else
-//     #define PID_K_INT
-// #endif
