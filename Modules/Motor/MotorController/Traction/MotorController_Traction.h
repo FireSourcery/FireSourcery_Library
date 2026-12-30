@@ -53,14 +53,13 @@ typedef enum Traction_StateInput
 }
 Traction_StateInput_T;
 
-/*
-    Traction's states are sub-states of [MC_STATE_MAIN] and so are numbered in
-    [MotorController_MainSubStateId_T] with MAIN's other children, rather than in a namespace of
-    their own. A separate enum starting at 0 collided with "no sub-state".
+/*!
+    @brief  Sub-states of [MC_STATE_MAIN], numbered in the app's range of [MotorController_MainSubStateId_T].
+    @note   The host decodes these by value: append only.
 */
 typedef enum Traction_StateId
 {
-    TRACTION_STATE_ID_DRIVE /* = _MC_STATE_ID_END */,
+    TRACTION_STATE_ID_DRIVE = MC_MAIN_SUB_ID_APP_BASE,
     TRACTION_STATE_ID_NEUTRAL,
 }
 Traction_StateId_T;

@@ -4,7 +4,7 @@ Every state of one motor's `MSM_MACHINE`, roots and leaves, with each hand-off a
 that [Motor_StateMachine.md](Motor_StateMachine.md) draws at the root level only. Derived from the state definitions and
 the engine's walk; the engine itself is in [Framework/StateMachine/Architecture.md](../../Framework/StateMachine/Architecture.md),
 the thread picture in [InputVsLoop.md](../Docs/Design/InputVsLoop.md). Leaves are `const State_T` private to
-the file that owns them; none carries a sub-state id yet, so `Motor_GetPathId` reports the root while a leaf is active.
+the file that owns them; each is numbered in its parent's enum in `Motor_StateMachine.h`, so `Motor_GetPathId` names the active leaf.
 
 Phase output values are written by suffix: `Z` floats every phase (`Phase_Deactivate`), `V0` turns every low side on
 (`Phase_ActivateV0`), `T0` is 50 % duty on every phase (`Phase_ActivateT0`), `PWM` drives the bridge. "Release" is

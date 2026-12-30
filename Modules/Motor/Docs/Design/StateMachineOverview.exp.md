@@ -20,6 +20,8 @@ From [Architecture.md](../../../Framework/StateMachine/Architecture.md):
 - `EXIT` is compiled out (`STATE_MACHINE_EXIT_FUNCTION_ENABLE` is not defined), so transition work is in `ENTRY`.
   Returning from a leaf to its own root does not re-run the root's `ENTRY`.
 - A sub-state id is unique only among its siblings; `*_GetPathId` packs the whole path, 4 bits per level.
+  Each parent's ids are one enum in the header that publishes it; `MAIN`'s is split at `MC_MAIN_SUB_ID_APP_BASE`
+  between the controller and the app.
 
 ## Design decisions
 

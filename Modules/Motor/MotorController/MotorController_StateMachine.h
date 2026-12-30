@@ -54,18 +54,20 @@ typedef enum MotorController_StateId
 }
 MotorController_StateId_T;
 
-/*
-    Sub-states of [MC_STATE_MAIN] defined by [MotorController] itself. Depth 1 of the [State_PathId_T].
+/*!
+    @brief  Sub-states of [MC_STATE_MAIN], and the split of its id space. Depth 1 of the [State_PathId_T].
 
-    An app mounts its own sub-states under MAIN too ([Traction_StateId_T]), numbered in its own
-    header — this enum does not, and should not, know them. That leaves MAIN's depth-1 id space
-    shared between two enums that are unaware of each other, so their values can collide.
-    Unresolved; [MotorController_App_T] is where a base or range would be allocated.
+            [1 : MC_MAIN_SUB_ID_APP_BASE - 1]               the controller's, numbered here
+            [MC_MAIN_SUB_ID_APP_BASE : STATE_ID_MAX]        the app's, numbered in its own header, e.g. [Traction_StateId_T]
+
+    @note   The host decodes these by value: append only, and the base does not move.
+    @remark A fixed base, so a state added here does not renumber an app's.
 */
 typedef enum MotorController_MainSubStateId
 {
     MC_MAIN_SUB_ID_NONE,       /* bare MAIN. 0 is "no sub-state" at every depth >= 1 */
     MC_MAIN_SUB_ID_MOTOR_CMD,
+    MC_MAIN_SUB_ID_APP_BASE = 8, /* first id of the mounted app */
 }
 MotorController_MainSubStateId_T;
 

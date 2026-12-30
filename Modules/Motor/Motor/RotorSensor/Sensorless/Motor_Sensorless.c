@@ -100,7 +100,8 @@ static const State_Input_T COAST_TRANSITION_TABLE[MOTOR_TRANSITION_TABLE_LENGTH]
 
 static const State_T SENSORLESS_COAST =
 {
-    .PATH_ID    = { .Depth0 = MOTOR_STATE_ID_PASSIVE }, /* sub-state id not yet allocated: reports as the root state */
+    .ID       = MOTOR_PASSIVE_SUB_ID_SENSORLESS_COAST,
+    .PATH_ID  = { .Depth0 = MOTOR_STATE_ID_PASSIVE, .Depth1 = MOTOR_PASSIVE_SUB_ID_SENSORLESS_COAST },
 
     .P_TOP    = &MOTOR_STATE_PASSIVE,
     .P_PARENT = &MOTOR_STATE_PASSIVE,
@@ -141,7 +142,8 @@ static State_T * Align_Next(Motor_T * p_motor)
 
 static const State_T SENSORLESS_ALIGN =
 {
-    .PATH_ID    = { .Depth0 = MOTOR_STATE_ID_OPEN_LOOP }, /* sub-state id not yet allocated: reports as the root state */
+    .ID       = MOTOR_OPEN_LOOP_SUB_ID_SENSORLESS_ALIGN,
+    .PATH_ID  = { .Depth0 = MOTOR_STATE_ID_OPEN_LOOP, .Depth1 = MOTOR_OPEN_LOOP_SUB_ID_SENSORLESS_ALIGN },
 
     .P_TOP    = &MOTOR_STATE_OPEN_LOOP,
     .P_PARENT = &MOTOR_STATE_OPEN_LOOP,
@@ -202,7 +204,8 @@ static State_T * StartUp_Next(Motor_T * p_motor)
 
 static const State_T SENSORLESS_START_UP =
 {
-    .PATH_ID    = { .Depth0 = MOTOR_STATE_ID_OPEN_LOOP }, /* sub-state id not yet allocated: reports as the root state */
+    .ID       = MOTOR_OPEN_LOOP_SUB_ID_SENSORLESS_START_UP,
+    .PATH_ID  = { .Depth0 = MOTOR_STATE_ID_OPEN_LOOP, .Depth1 = MOTOR_OPEN_LOOP_SUB_ID_SENSORLESS_START_UP },
 
     .P_TOP    = &MOTOR_STATE_OPEN_LOOP,
     .P_PARENT = &MOTOR_STATE_OPEN_LOOP,
@@ -231,7 +234,8 @@ static void Fallback_Entry(Motor_T * p_motor)
 
 static const State_T SENSORLESS_FALLBACK =
 {
-    .PATH_ID    = { .Depth0 = MOTOR_STATE_ID_OPEN_LOOP }, /* sub-state id not yet allocated: reports as the root state */
+    .ID       = MOTOR_OPEN_LOOP_SUB_ID_SENSORLESS_FALLBACK,
+    .PATH_ID  = { .Depth0 = MOTOR_STATE_ID_OPEN_LOOP, .Depth1 = MOTOR_OPEN_LOOP_SUB_ID_SENSORLESS_FALLBACK },
 
     .P_TOP    = &MOTOR_STATE_OPEN_LOOP,
     .P_PARENT = &MOTOR_STATE_OPEN_LOOP,
