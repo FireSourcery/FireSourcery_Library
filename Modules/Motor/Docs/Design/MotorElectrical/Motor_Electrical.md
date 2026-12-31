@@ -123,3 +123,74 @@ stay as a generic model to unify origin for derived values.
 Non inverted [V/(rad/s)] form, independent of ω_base
 Turn base [V_base · Ts / π]/[<I_base>], identification in samples.
 ```
+
+## Shelved
+
+From [Motor_Electrical.h](../../../Motor/Components/Motor_Electrical.h).
+
+### Circle Radius in the Tuning
+
+Sat in `Motor_FieldWeakeningTuning_T`, first member. The radius is the board's rating, `Motor_Board_IRatedPeak_Pu()`, which `Motor_FieldWeakening_IsMax()` returns.
+
+```c
+fract16_t IsMax;     /* Current circle radius */
+```
+
+### Rad Base
+
+Sat after `_Motor_Electrical_RateOfSi()`. The model gives ψ and L at the turn base only. The one reader of a rad base, `Stator_Winding_Init()`, converts from it.
+
+```c
+#define MOTOR_ANGLE_FREQ_RAD     ANGLE_FREQ_OF_RADS(MOTOR_CONTROL_FREQ)  /* 1 rad per Ts. ω_base = Fs [rad/s] */
+/* L_rad = L / (R_base · Ts) = Fs · 2^30 · I_base / (π · LInv · V_base) */
+static inline uint32_t Motor_Ld_PuRad(const Motor_Electrical_T * p_electrical)  { return l_pu_of_angle_freq(MOTOR_ANGLE_FREQ_RAD, Motor_Board_VMaxVolts(), Motor_Board_IMaxAmps(), p_electrical->LdInv); }
+static inline uint32_t Motor_Psi_PuRad(const Motor_Electrical_T * p_electrical) { return psi_pu_of_angle_freq(MOTOR_ANGLE_FREQ_RAD, Motor_Board_VMaxVolts(), p_electrical->PsiInv); }
+```
+
+### Non-Inverted Model
+
+Sat after the rad base. It would be a second model of the same motor, tied to Fs and the board base, which the reciprocals in `Motor_Electrical_T` are free of. `Motor_Electrical_PuOfSi()` also names members `Motor_Stator_T` does not have.
+
+```c
+/*
+    Non-inverted form
+    Fs, V_pu, I_pu rad base. Still independent of ω_base
+
+    same shape for SI and PU
+*/
+typedef struct
+{
+    uint8_t PolePairs;
+    uint32_t Psi;    /* [V_base · Ts] */
+    uint32_t Ld;     /* [V_base / I_base · Ts] */
+    uint32_t Lq;
+    uint32_t Rs;
+}
+Motor_Stator_T;
+
+/*
+    SI -> PU on the board base [Motor_Board_T].
+*/
+static inline uint32_t Motor_Electrical_RsPu(const Motor_Stator_T * p_si) { return rs_pu_of_ohm(Motor_Board_VMaxVolts(), Motor_Board_IMaxAmps(), p_si->Rs, 1000000UL); }
+
+static inline Motor_Stator_T Motor_Electrical_PuOfSi(const Motor_Stator_T * p_si)
+{
+    return (Motor_Stator_T)
+    {
+        .PolePairs          = p_si->PolePairs,
+        .PsiInv             = p_si->PsiInv, /* or SI use Hz or rad/s */
+        .LdInv              = p_si->LdInv,
+        .LqInv              = p_si->LqInv,
+        .Rs                 = rs_pu_of_ohm(Motor_Board_VMaxVolts(), Motor_Board_IMaxAmps(), p_si->Rs, 1000000UL),
+    };
+}
+```
+
+### Speed by Rated Type
+
+Sat after `Motor_Speed_RpmOfPu()`. `Motor_Rated_T` does not exist. `el_angle_dt_of_mech_rpm()` and `mech_rpm_of_el_angle_dt()` take the pole pairs directly.
+
+```c
+static inline int16_t Motor_Rated_AngleOfRpm(const Motor_Rated_T * p_rated, accum32_t speed_rpm) { return el_angle_dt_of_mech_rpm(MOTOR_CONTROL_FREQ, p_rated->PolePairs, speed_rpm); }
+static inline int16_t Motor_Rated_RpmOfAngle(const Motor_Rated_T * p_rated, accum32_t speed_angle16) { return mech_rpm_of_el_angle_dt(MOTOR_CONTROL_FREQ, p_rated->PolePairs, speed_angle16); }
+```

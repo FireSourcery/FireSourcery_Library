@@ -15,7 +15,7 @@ A comment is a Doxygen doc block on a declaration, written as one-line propertie
 | 5 | Anything longer lives in a doc, keyed by concept; the block links it with `@see` | case tables, derivations and theory in headers, and one concept explained again in every function that uses it | [InformationExpert.md](../Principles/InformationExpert.md) |
 | 6 | Parallel clauses are rows | a table written as a sentence | |
 | 7 | The license is an SPDX tag and a copyright line that links the license | the full GPL notice in each file | the GPL's "How to Apply These Terms"; SPDX |
-| 8 | Commented-out code leaves the file, for the local backlog | code parked as `//` lines in a live file | [LeadingDot.md](LeadingDot.md) rule 4, for a whole retired file |
+| 8 | Commented-out code leaves the file, for the `## Shelved` section of the note beside it | code parked as `//` lines in a live file | [LeadingDot.md](LeadingDot.md) rule 4, for a whole retired file |
 
 ---
 
@@ -164,7 +164,18 @@ Under rule 5 these rows now sit in svpwm_math.md, as a table.
 
 ## 8. Commented-Out Code Leaves the File
 
-Code parked as `//` lines moves to the local backlog folder that `CLAUDE.local.md` names, into a file named for its source, which says where each piece sat.
+Code set aside, or rejected for now, moves to a `## Shelved` section, the last in the note beside its source and named for it: `Motor_Board.h`'s is in `Motor_Board.md`.
+A source whose file block already links its note elsewhere uses that one, as `Motor_Electrical.h` does; a source without a note gets one.
+
+| Each piece gives | |
+|---|---|
+| The code or note | In its original words, in a `c` block under its own `###` heading, even when it is one line |
+| Where it sat | The declaration it was in or after |
+| Why not now | The reason, in a sentence or two |
+
+- **"Shelved", not "parked":** in the motor docs, Parked is the Park transform.
+- **A sketch with no source file stays in the local backlog** that `CLAUDE.local.md` names.
+
 A whole retired file follows [LeadingDot.md](LeadingDot.md) rule 4 instead: a dot folder beside its topic, or deleted.
 
 ---
@@ -172,13 +183,14 @@ A whole retired file follows [LeadingDot.md](LeadingDot.md) rule 4 instead: a do
 ## Instance
 
 - [svpwm_math.h](../../Modules/Motor/Motor/Math/svpwm_math.h): the license lines, the file block, and every function and macro block, linking [svpwm_math.md](../../Modules/Motor/Motor/Math/svpwm_math.md) beside it.
-  Its parked code is in the backlog's `svpwm_math_parked.h`.
 - [Blinky.h](../../Modules/Transducer/Blinky/Blinky.h), with [Blinky.md](../../Modules/Transducer/Blinky/Blinky.md) beside it.
 - The headers in [Components/](../../Modules/Motor/Motor/Components/), whose longer notes are in [Motor_Electrical.md](../../Modules/Motor/Docs/Design/MotorElectrical/Motor_Electrical.md).
+- For rule 8, short pieces in [Motor_Board.md § Shelved](../../Modules/Motor/Motor/Components/Motor_Board.md#shelved), longer ones in [Motor_OpenLoop.md § Shelved](../../Modules/Motor/Motor/StateMachine/Motor_OpenLoop.md#shelved).
 
 ## From
 
 The owner's ruling, 2026-12-19 to 2026-12-21, after a trial on `svpwm_math.h` and `Blinky.h` and a Doxygen 1.18.0 build of both; the options not taken are in Decision 0016.
+The `## Shelved` section is the owner's, 2026-12-30.
 The block's form is Doxygen's ([doxygen.nl](https://www.doxygen.nl/manual/docblocks.html)).
 API in source comments with the design in separate files is Linux's split between kernel-doc and `Documentation/` ([kernel-doc](https://docs.kernel.org/doc-guide/kernel-doc.html)); Linux also allows small warnings inside a body, which this rule moves to the block.
 

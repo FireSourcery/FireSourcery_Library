@@ -113,3 +113,24 @@ Each row is $s + k(1 - s)$ at that $s$; the last column solves it for $r$.
 
 #### The macros round their own constants because `FRACT16_SQRT3_DIV_2` and `FRACT16_1_DIV_SQRT3` are objects, which GCC folds only in initializers.
 An object passed as an argument keeps its comparison to run time at -O0.
+
+## Shelved
+
+### C23 Constant
+
+Sat after `_SVPWM_1_DIV_SQRT3`, as the C23 form of the macro constant. It does not compile: a `constexpr` integer needs an integer constant expression, and GCC 15.2 does not take the rounded float for one.
+
+```c
+constexpr int32_t SVPWM_SQRT3_DIV_2 = _SVPWM_FRACT16_OF(0.86602540378443865);
+```
+
+### Midclamp from Phase Voltages
+
+Sat at the end of the file. `Phase_WriteSvpwm()` in [Phase_Svpwm.h](../Phase/Phase_Svpwm.h) normalizes for every placement, and this covers midclamp only.
+
+```c
+static inline struct svpwm_abc svpwm_midclamp_vbus(uint32_t vBusInv_pu, fract16_t vA, fract16_t vB, fract16_t vC)
+{
+    return svpwm_midclamp(svpwm_norm_vbus_inv(vBusInv_pu, vA), svpwm_norm_vbus_inv(vBusInv_pu, vB), svpwm_norm_vbus_inv(vBusInv_pu, vC));
+}
+```
